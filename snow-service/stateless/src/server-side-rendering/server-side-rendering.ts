@@ -8,7 +8,7 @@ import { ServerStyleSheet } from 'styled-components';
 const nodeRequire =
   typeof require === 'function' ? require : createRequire(__filename);
 
-export function addServerSideRendering (app: Express, handlebarsEngine: any) {
+export function addServerSideRendering(app: Express, handlebarsEngine: any) {
   const devEnv = app.get('env') === 'development';
   const viewsDir = app.get('views');
   // Serve the views directory so we can include the component's script on the page
@@ -60,10 +60,12 @@ export function addServerSideRendering (app: Express, handlebarsEngine: any) {
         ...options,
         ...ssrOptions,
         // React is configured as an "external" so we can share a cached, CDN-delivered version between pages.
-        reactSource: `//unpkg.com/react@16/umd/react.${devEnv ? 'development' : 'production.min'
-          }.js`,
-        reactDomSource: `//unpkg.com/react-dom@16/umd/react-dom.${devEnv ? 'development' : 'production.min'
-          }.js`,
+        reactSource: `//unpkg.com/react@16/umd/react.${
+          devEnv ? 'development' : 'production.min'
+        }.js`,
+        reactDomSource: `//unpkg.com/react-dom@16/umd/react-dom.${
+          devEnv ? 'development' : 'production.min'
+        }.js`,
         rootComponentSource: relativeViewFilePath,
         // Supply props for rendering / hydration
         props: JSON.stringify(props),

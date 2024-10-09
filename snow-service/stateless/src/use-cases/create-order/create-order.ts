@@ -27,7 +27,7 @@ export async function createOrderUseCase(newOrder: NewOrder): Promise<Order> {
   await createOrder(order);
 
   logger.info(
-    `order created with id ${order.id} and created date: ${order.created}`
+    `order created with id ${order.id} and created date: ${order.created}`,
   );
 
   return order;

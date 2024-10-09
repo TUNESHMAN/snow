@@ -1,1 +1,1 @@
-export * from './dynamodb-factory-adapter'
+export * from './dynamodb-factory-adapter';

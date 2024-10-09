@@ -1,4 +1,4 @@
-name: Deploy Environent
+name: Deploy Environment
 
 on:
   workflow_dispatch:
@@ -30,21 +30,16 @@ jobs:
         with:
           role-to-assume: ${{ secrets.DEPLOYMENT_ROLE }}
           role-session-name: GitHub_to_AWS_via_FederatedOIDC
-          aws-region: us-east-1
+          aws-region: eu-west-2
 
       - name: Use Node.js and install dependencies
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm install
-        working-directory: ./flight-search
-      - run: npm install
-        working-directory: ./flight-search-client
-
-      - name: Set GITHUB_BRANCH env from branch name
-        run: echo "GITHUB_BRANCH=$(echo ${{ github.ref }} | cut -d'/' -f3)" >> $GITHUB_ENV
+        working-directory: ./snow-service
 
       - name: Deploy Stack
-        run: STAGE=${{env.GITHUB_BRANCH}} npm run deploy -- --require-approval never
-        working-directory: ./flight-search
+        run: npm run deploy --require-approval never
+        working-directory: ./snow-service
 

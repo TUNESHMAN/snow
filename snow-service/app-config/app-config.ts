@@ -1,199 +1,173 @@
 import { Region, Stage } from '../types';
 
 export interface EnvironmentConfig {
-  stage: Stage;
-  serviceName: string;
-  metricNamespace: string;
-  britishAirwaysHotelPackagesApi: string;
-  britishAirwaysSearchUrl: string;
-  britishAirwaysSearchApi: string;
-  britishAirwaysLowPriceByMonthApi: string;
-  logging: {
-    logLevel: 'DEBUG' | 'INFO' | 'ERROR';
-    logEvent: 'true' | 'false';
-  };
-  api: {
-    domainName: string;
-    domainCertificateArn: string;
-  };
-  client: {
-    bucketName: string;
-  };
-  auth: {
-    scopes: string[];
+  shared: {
+    stage: Stage;
+    serviceName: string;
+    metricNamespace: string;
+    logging: {
+      logLevel: 'DEBUG' | 'INFO' | 'ERROR';
+      logEvent: 'true' | 'false';
+    };
   };
   env: {
     account: string;
     region: string;
   };
+  stateless: {
+    api: {
+      domainName: string;
+      domainCertificateArn: string;
+    };
+  }
+  stateful: {
+    addonTableName: string;
+    forgeTableName: string;
+    installationTableName: string
+  }
 }
 
 export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
   switch (stage) {
     case Stage.test:
       return {
-        logging: {
-          logLevel: 'DEBUG',
-          logEvent: 'true',
+        shared: {
+          logging: {
+            logLevel: 'DEBUG',
+            logEvent: 'true',
+          },
+          serviceName: `snow-service-${Stage.test}`,
+          metricNamespace: `snow-${Stage.test}`,
+          stage: Stage.test,
         },
-        serviceName: `flights-search-service-${Stage.test}`,
-        metricNamespace: `flight-search-${Stage.test}`,
-        britishAirwaysHotelPackagesApi:
-          'https://www.britishairways.com/solr/hotelPackages/select',
-        britishAirwaysSearchApi:
-          'https://www.britishairways.com/solr/lpbd/select',
-        britishAirwaysLowPriceByMonthApi:
-          'https://www.britishairways.com/solr/lpbm/select',
-        britishAirwaysSearchUrl:
-          'https://www.britishairways.com/travel/home/public/en_gb/',
-        stage: Stage.test,
-        api: {
-          domainName: 'voyager.leightonlabs.com',
-          domainCertificateArn:
-            'arn:aws:acm:us-east-1:637423484803:certificate/4ff6801e-320f-4209-be78-07e2e54bf468',
-        },
-        client: {
-          bucketName: `${Stage.test}-voyager-leightonlabs-client`,
-        },
-        auth: {
-          scopes: ['email', 'openid', 'profile'],
+        stateless: {
+          api: {
+            domainName: 'snow.leightonlabs.com',
+            domainCertificateArn:
+              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+          },
         },
         env: {
-          account: '637423484803', // ai-poc-develop
-          region: Region.virgina,
+          account: '209479303682',
+          region: Region.london,
         },
+        stateful: {
+          addonTableName: `AddonSettings-${Stage.test}`,
+          forgeTableName: `ForgeSettings-${Stage.test}`,
+          installationTableName: `InstallationClientKeys-${Stage.test}`,
+        }
       };
     case Stage.staging:
       return {
-        logging: {
-          logLevel: 'DEBUG',
-          logEvent: 'true',
+        shared: {
+          logging: {
+            logLevel: 'DEBUG',
+            logEvent: 'true',
+          },
+          serviceName: `snow-service-${Stage.staging}`,
+          metricNamespace: `snow-${Stage.staging}`,
+          stage: Stage.staging,
         },
-        serviceName: `flights-search-service-${Stage.staging}`,
-        metricNamespace: `flight-search-${Stage.staging}`,
-        britishAirwaysHotelPackagesApi:
-          'https://www.britishairways.com/solr/hotelPackages/select',
-        britishAirwaysSearchApi:
-          'https://www.britishairways.com/solr/lpbd/select',
-        britishAirwaysLowPriceByMonthApi:
-          'https://www.britishairways.com/solr/lpbm/select',
-        britishAirwaysSearchUrl:
-          'https://www.britishairways.com/travel/home/public/en_gb/',
-        stage: Stage.staging,
-        api: {
-          domainName: 'voyager.leightonlabs.com',
-          domainCertificateArn:
-            'arn:aws:acm:us-east-1:637423484803:certificate/4ff6801e-320f-4209-be78-07e2e54bf468',
-        },
-        client: {
-          bucketName: `${Stage.staging}-voyager-leightonlabs-client`,
-        },
-        auth: {
-          scopes: ['email', 'openid', 'profile'],
+        stateless: {
+          api: {
+            domainName: 'snow.leightonlabs.com',
+            domainCertificateArn:
+              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+          },
         },
         env: {
-          account: process.env.CDK_DEFAULT_ACCOUNT as string,
-          region: Region.virgina,
+          account: '209479303682',
+          region: Region.london,
         },
+        stateful: {
+          addonTableName: `AddonSettings-${Stage.staging}`,
+          forgeTableName: `ForgeSettings-${Stage.staging}`,
+          installationTableName: `InstallationClientKeys-${Stage.staging}`,
+        }
       };
     case Stage.prod:
       return {
-        logging: {
-          logLevel: 'INFO',
-          logEvent: 'false',
+        shared: {
+          logging: {
+            logLevel: 'INFO',
+            logEvent: 'true',
+          },
+          serviceName: `snow-service-${Stage.prod}`,
+          metricNamespace: `snow-${Stage.prod}`,
+          stage: Stage.prod,
         },
-        serviceName: `flights-search-service-${Stage.prod}`,
-        metricNamespace: `flight-search-${Stage.prod}`,
-        britishAirwaysHotelPackagesApi:
-          'https://www.britishairways.com/solr/hotelPackages/select',
-        britishAirwaysSearchApi:
-          'https://www.britishairways.com/solr/lpbd/select',
-        britishAirwaysLowPriceByMonthApi:
-          'https://www.britishairways.com/solr/lpbm/select',
-        britishAirwaysSearchUrl:
-          'https://www.britishairways.com/travel/home/public/en_gb/',
-        stage: Stage.prod,
-        api: {
-          domainName: 'voyager.leightonlabs.com',
-          domainCertificateArn:
-            'arn:aws:acm:us-east-1:637423484803:certificate/4ff6801e-320f-4209-be78-07e2e54bf468',
-        },
-        client: {
-          bucketName: `${Stage.prod}-voyager-leightonlabs-client`,
-        },
-        auth: {
-          scopes: ['email', 'openid', 'profile'],
+        stateless: {
+          api: {
+            domainName: 'snow.leightonlabs.com',
+            domainCertificateArn:
+              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+          },
         },
         env: {
-          account: process.env.CDK_DEFAULT_ACCOUNT as string,
-          region: Region.virgina,
+          account: '209479303682',
+          region: Region.london,
         },
+        stateful: {
+          addonTableName: `AddonSettings-${Stage.prod}`,
+          forgeTableName: `ForgeSettings-${Stage.prod}`,
+          installationTableName: `InstallationClientKeys-${Stage.prod}`,
+        }
       };
     case Stage.develop:
       return {
-        logging: {
-          logLevel: 'DEBUG',
-          logEvent: 'true',
+        shared: {
+          logging: {
+            logLevel: 'DEBUG',
+            logEvent: 'true',
+          },
+          serviceName: `snow-service-${Stage.develop}`,
+          metricNamespace: `snow-${Stage.develop}`,
+          stage: Stage.develop,
         },
-        serviceName: `flights-search-service-${Stage.develop}`,
-        metricNamespace: `flight-search-${Stage.develop}`,
-        britishAirwaysHotelPackagesApi:
-          'https://www.britishairways.com/solr/hotelPackages/select',
-        britishAirwaysSearchApi:
-          'https://www.britishairways.com/solr/lpbd/select',
-        britishAirwaysLowPriceByMonthApi:
-          'https://www.britishairways.com/solr/lpbm/select',
-        britishAirwaysSearchUrl:
-          'https://www.britishairways.com/travel/home/public/en_gb/',
-        stage: Stage.develop,
-        api: {
-          domainName: 'voyager.leightonlabs.com',
-          domainCertificateArn:
-            'arn:aws:acm:us-east-1:637423484803:certificate/4ff6801e-320f-4209-be78-07e2e54bf468',
-        },
-        client: {
-          bucketName: `${Stage.develop}-voyager-leightonlabs-client`,
-        },
-        auth: {
-          scopes: ['email', 'openid', 'profile'],
+        stateless: {
+          api: {
+            domainName: 'snow.leightonlabs.com',
+            domainCertificateArn:
+              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+          },
         },
         env: {
-          account: '637423484803', // ai-poc-develop
-          region: Region.virgina,
+          account: '209479303682',
+          region: Region.london,
         },
+        stateful: {
+          addonTableName: `AddonSettings-${Stage.develop}`,
+          forgeTableName: `ForgeSettings-${Stage.develop}`,
+          installationTableName: `InstallationClientKeys-${Stage.develop}`,
+        }
       };
-    default: // pr (ephemeral)
+    default:
       return {
-        logging: {
-          logLevel: 'DEBUG',
-          logEvent: 'true',
+        shared: {
+          logging: {
+            logLevel: 'DEBUG',
+            logEvent: 'true',
+          },
+          serviceName: `snow-service-${stage}`,
+          metricNamespace: `snow-${stage}`,
+          stage: stage,
         },
-        serviceName: `flights-search-service-${stage}`,
-        metricNamespace: `flight-search-${stage}`,
-        britishAirwaysHotelPackagesApi:
-          'https://www.britishairways.com/solr/hotelPackages/select',
-        britishAirwaysSearchApi:
-          'https://www.britishairways.com/solr/lpbd/select',
-        britishAirwaysLowPriceByMonthApi:
-          'https://www.britishairways.com/solr/lpbm/select',
-        britishAirwaysSearchUrl:
-          'https://www.britishairways.com/travel/home/public/en_gb/',
-        stage: stage,
-        api: {
-          domainName: 'voyager.leightonlabs.com',
-          domainCertificateArn:
-            'arn:aws:acm:us-east-1:637423484803:certificate/4ff6801e-320f-4209-be78-07e2e54bf468',
-        },
-        client: {
-          bucketName: `${stage}-voyager-leightonlabs-client`,
-        },
-        auth: {
-          scopes: ['email', 'openid', 'profile'],
+        stateless: {
+          api: {
+            domainName: 'snow.leightonlabs.com',
+            domainCertificateArn:
+              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+          },
         },
         env: {
-          account: '637423484803', // ai-poc-develop
-          region: Region.virgina,
+          account: '209479303682',
+          region: Region.london,
         },
+        stateful: {
+          addonTableName: `AddonSettings-${stage}`,
+          forgeTableName: `ForgeSettings-${stage}`,
+          installationTableName: `InstallationClientKeys-${stage}`,
+        }
       };
   }
 };

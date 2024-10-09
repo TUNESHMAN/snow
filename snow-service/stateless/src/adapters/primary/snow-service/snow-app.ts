@@ -8,13 +8,20 @@ import ace, { AddOn } from 'atlassian-connect-express';
 import path from 'path';
 import helmet from 'helmet';
 import nocache from 'nocache';
-import { dynamodbAdapter, Options } from '../../../shared/dynamodb-factory-adapter/dynamodb-factory-adapter'
+import {
+  dynamodbAdapter,
+  Options,
+} from '../../../shared/dynamodb-factory-adapter/dynamodb-factory-adapter';
 import { addServerSideRendering } from '../../../server-side-rendering';
 import { engine } from 'express-handlebars';
 import routes from '../../../routes/routes';
 import { Request } from 'express';
 
-ace.store.register("dynamodb", (logger: Console, opts: unknown) => dynamodbAdapter(logger, opts as Options) as any);
+ace.store.register(
+  'dynamodb',
+  (logger: Console, opts: unknown) =>
+    dynamodbAdapter(logger, opts as Options) as any,
+);
 const app: Express = express();
 const addon: AddOn = ace(app);
 
@@ -48,7 +55,10 @@ app.use(addon.middleware());
 
 const viewsDir = path.join('views');
 
-const handlebarsEngine = app.engine('.hbs', engine({ extname: '.hbs', layoutsDir: viewsDir }));
+const handlebarsEngine = app.engine(
+  '.hbs',
+  engine({ extname: '.hbs', layoutsDir: viewsDir }),
+);
 app.set('view engine', '.hbs');
 app.set('views', viewsDir);
 
@@ -61,7 +71,7 @@ app.use(nocache());
 
 routes(app, addon);
 
-function redactJwtTokens (req: Request) {
+function redactJwtTokens(req: Request) {
   const url = req.originalUrl || req.url || '';
   const params = new URLSearchParams(url);
   let redacted = url;

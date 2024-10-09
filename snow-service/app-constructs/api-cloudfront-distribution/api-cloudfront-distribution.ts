@@ -78,11 +78,11 @@ export class ApiCloudFrontDistribution extends Construct {
 
     const edgeLambdas: cloudFront.EdgeLambda[] = props.edgeFunction
       ? [
-          {
-            functionVersion: props.edgeFunction.currentVersion,
-            eventType: cloudFront.LambdaEdgeEventType.VIEWER_REQUEST,
-          },
-        ]
+        {
+          functionVersion: props.edgeFunction.currentVersion,
+          eventType: cloudFront.LambdaEdgeEventType.VIEWER_REQUEST,
+        },
+      ]
       : [];
 
     const fixedProps: FixedApiCloudFrontDistributionProps = {
@@ -91,7 +91,7 @@ export class ApiCloudFrontDistribution extends Construct {
         edgeLambdas,
         responseHeadersPolicy:
           // https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-response-headers-policies.html#managed-response-headers-policies-security
-          cloudFront.ResponseHeadersPolicy.SECURITY_HEADERS,
+          cloudFront.ResponseHeadersPolicy.CORS_ALLOW_ALL_ORIGINS_WITH_PREFLIGHT,
         origin: new origins.RestApiOrigin(this.api, {
           originPath: '/api',
           readTimeout: cdk.Duration.seconds(60),

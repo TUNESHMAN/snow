@@ -1,0 +1,105 @@
+import fs from 'fs';
+import path from 'path';
+
+const atlassianConnectConfig = {
+  key: `SNOW-${process.env.STAGE}`,
+  name: `SNOW-${process.env.STAGE}`,
+  description: `SNOW ${process.env.STAGE}`,
+  baseUrl: `https://api-${process.env.STAGE}.snow.leightonlabs.com`,
+  authentication: {
+    type: 'jwt',
+  },
+  lifecycle: {
+    installed: '/installed',
+  },
+  scopes: ['READ'],
+  apiMigrations: {
+    'signed-install': true,
+  },
+  modules: {
+    generalPages: [
+      {
+        key: 'hello-world-page-jira',
+        location: 'system.top.navigation.bar',
+        name: {
+          value: 'Hello World',
+        },
+        url: '/hello-world',
+        conditions: [
+          {
+            condition: 'user_is_logged_in',
+          },
+        ],
+      },
+      {
+        key: 'hello-world-page-confluence',
+        location: 'system.header/left',
+        name: {
+          value: 'Hello World',
+        },
+        url: '/hello-world',
+        conditions: [
+          {
+            condition: 'user_is_logged_in',
+          },
+        ],
+      },
+    ],
+  },
+};
+
+const aceConfig = {
+  development: {
+    port: 3000,
+    errorTemplate: true,
+    store: {
+      adapter: 'dynamodb',
+      region: 'eu-west-2',
+      connectionTimeout: 2500, // milliseconds
+      timeout: 2500, // milliseconds
+      maxRetries: 4,
+    },
+  },
+  production: {
+    port: '$PORT',
+    errorTemplate: true,
+    localBaseUrl: `https://api-${process.env.STAGE}.snow.leightonlabs.com`,
+    store: {
+      adapter: 'dynamodb',
+      region: 'eu-west-2',
+      connectionTimeout: 2500, // milliseconds
+      timeout: 2500, // milliseconds
+      maxRetries: 4,
+    },
+    whitelist: [
+      '*.jira-dev.com',
+      '*.atlassian.net',
+      '*.atlassian.com',
+      '*.jira.com',
+    ],
+  },
+  product: 'jira',
+};
+
+const atlassianConnectConfigfilePath = path.join(
+  __dirname,
+  'atlassian-connect.json',
+);
+const aceConfigfilePath = path.join(__dirname, 'config.json');
+
+fs.writeFileSync(
+  atlassianConnectConfigfilePath,
+  JSON.stringify(atlassianConnectConfig, null, 2),
+  'utf-8',
+);
+
+fs.writeFileSync(
+  aceConfigfilePath,
+  JSON.stringify(aceConfig, null, 2),
+  'utf-8',
+);
+
+console.log(
+  `Atlassian connect configuration file generated at ${atlassianConnectConfigfilePath}`,
+);
+console.log(`Ace configuration file generated at ${aceConfigfilePath}`);

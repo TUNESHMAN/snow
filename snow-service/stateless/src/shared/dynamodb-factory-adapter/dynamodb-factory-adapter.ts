@@ -14,8 +14,12 @@ import {
   PutItemCommandInput,
   DeleteItemCommandInput,
   ScanCommandInput,
-  UpdateItemCommandInput
-} from "@aws-sdk/client-dynamodb";
+  UpdateItemCommandInput,
+} from '@aws-sdk/client-dynamodb';
+import { config } from '../../config';
+const addonTableName = config.get('addonTableName');
+const forgeTableName = config.get('forgeTableName');
+const installationTableName = config.get('installationTableName');
 
 type Logger = {
   info: (message: string) => void;
@@ -29,131 +33,129 @@ export type Options = {
 
 type Item = Record<string, AttributeValue>;
 
-function getAsObject<T> (val: T | string): T | object | string {
-  if (typeof val === "string") {
+function getAsObject<T>(val: T | string): T | object | string {
+  if (typeof val === 'string') {
     try {
       val = JSON.parse(val);
     } catch (e) {
-      console.log(e)
+      console.log(e);
     }
   }
   return val;
 }
 
-function getAsString (val: Record<string, any>): string {
-  if (typeof val === "string") {
+function getAsString(val: Record<string, any>): string {
+  if (typeof val === 'string') {
     return val;
   }
   return JSON.stringify(val);
 }
 
-function toDynamoDBOpts (opts: Options): Options {
+function toDynamoDBOpts(opts: Options): Options {
   const dynamoDBOpts = { ...opts };
   delete dynamoDBOpts.table;
   return dynamoDBOpts;
 }
 
 class DynamoDBAdapter {
-  InstallationClientKeyTable = "InstallationClientKeys";
-  SettingsTable = "ForgeSettings";
+  InstallationClientKeyTable = installationTableName;
+  SettingsTable = forgeTableName;
   client: DynamoDBClient;
   table: string;
   logger: Logger;
 
   constructor(logger: Logger, opts: Options) {
     this.client = new DynamoDBClient(toDynamoDBOpts(opts));
-    this.table = opts.table || "AddonSettings";
+    this.table = addonTableName;
     this.logger = logger;
 
     this._prepareDb();
   }
 
-  async _prepareDb () {
+  async _prepareDb() {
     await Promise.all([
       this._createTableIfNotExists({
         AttributeDefinitions: [
           {
-            AttributeName: "clientKey",
-            AttributeType: "S"
+            AttributeName: 'clientKey',
+            AttributeType: 'S',
           },
           {
-            AttributeName: "key",
-            AttributeType: "S"
-          }
+            AttributeName: 'key',
+            AttributeType: 'S',
+          },
         ],
         KeySchema: [
           {
-            AttributeName: "clientKey",
-            KeyType: "HASH"
+            AttributeName: 'clientKey',
+            KeyType: 'HASH',
           },
           {
-            AttributeName: "key",
-            KeyType: "RANGE"
-          }
+            AttributeName: 'key',
+            KeyType: 'RANGE',
+          },
         ],
-        BillingMode: "PAY_PER_REQUEST",
-        TableName: this.table
+        BillingMode: 'PAY_PER_REQUEST',
+        TableName: this.table,
       }),
       this._createTableIfNotExists({
         AttributeDefinitions: [
           {
-            AttributeName: "installationId",
-            AttributeType: "S"
-          }
+            AttributeName: 'installationId',
+            AttributeType: 'S',
+          },
         ],
         KeySchema: [
           {
-            AttributeName: "installationId",
-            KeyType: "HASH"
-          }
+            AttributeName: 'installationId',
+            KeyType: 'HASH',
+          },
         ],
-        BillingMode: "PAY_PER_REQUEST",
-        TableName: this.InstallationClientKeyTable
+        BillingMode: 'PAY_PER_REQUEST',
+        TableName: this.InstallationClientKeyTable,
       }),
       this._createTableIfNotExists({
         AttributeDefinitions: [
           {
-            AttributeName: "installationId",
-            AttributeType: "S"
+            AttributeName: 'installationId',
+            AttributeType: 'S',
           },
           {
-            AttributeName: "key",
-            AttributeType: "S"
-          }
+            AttributeName: 'key',
+            AttributeType: 'S',
+          },
         ],
         KeySchema: [
           {
-            AttributeName: "installationId",
-            KeyType: "HASH"
+            AttributeName: 'installationId',
+            KeyType: 'HASH',
           },
           {
-            AttributeName: "key",
-            KeyType: "RANGE"
-          }
+            AttributeName: 'key',
+            KeyType: 'RANGE',
+          },
         ],
-        BillingMode: "PAY_PER_REQUEST",
-        TableName: this.SettingsTable
-      })
+        BillingMode: 'PAY_PER_REQUEST',
+        TableName: this.SettingsTable,
+      }),
     ]);
   }
 
-  async _createTableIfNotExists (createTableInput: CreateTableCommandInput) {
+  async _createTableIfNotExists(createTableInput: CreateTableCommandInput) {
     const { TableName } = createTableInput;
     try {
-      await this.client.send(
-        new DescribeTableCommand({ TableName })
-      );
+      await this.client.send(new DescribeTableCommand({ TableName }));
     } catch (error) {
       if (error instanceof ResourceNotFoundException) {
         this.logger.info(
-          `DynamoDB table not found: ${TableName}, attempting to create...`
+          `DynamoDB table not found: ${TableName}, attempting to create...`,
         );
         try {
           await this.client.send(new CreateTableCommand(createTableInput));
         } catch (error) {
           this.logger.error(`Failed to create table: ${TableName}`, error);
           this.logger.info(
-            "Please see README for instructions on how to create the table manually."
+            'Please see README for instructions on how to create the table manually.',
           );
         }
       } else {
@@ -162,25 +164,29 @@ class DynamoDBAdapter {
     }
   }
 
-  async get (key: string, clientKey: string): Promise<object & { installationId?: string } | string | undefined> {
+  async get(
+    key: string,
+    clientKey: string,
+  ): Promise<(object & { installationId?: string }) | string | undefined> {
     const res = await this.client.send(
       new GetItemCommand({
         TableName: this.table,
         Key: {
           clientKey: { S: clientKey },
-          key: { S: key }
+          key: { S: key },
         },
-        ConsistentRead: true
-      } as GetItemCommandInput)
+        ConsistentRead: true,
+      } as GetItemCommandInput),
     );
 
     return getAsObject(res?.Item?.val?.S);
   }
 
-  async saveInstallation (val: Record<string, any>, clientKey: string) {
-    const clientSetting = await this.set("clientInfo", val, clientKey);
+  async saveInstallation(val: Record<string, any>, clientKey: string) {
+    const clientSetting = await this.set('clientInfo', val, clientKey);
 
-    const forgeInstallationId = typeof clientSetting === "string" ? '' : clientSetting?.installationId;
+    const forgeInstallationId =
+      typeof clientSetting === 'string' ? '' : clientSetting?.installationId;
     if (forgeInstallationId) {
       await this.associateInstallations(forgeInstallationId, clientKey);
     }
@@ -188,7 +194,7 @@ class DynamoDBAdapter {
     return clientSetting;
   }
 
-  async set (key: string, val: Record<string, any>, clientKey: string) {
+  async set(key: string, val: Record<string, any>, clientKey: string) {
     await this.client.send(
       new PutItemCommand({
         TableName: this.table,
@@ -196,50 +202,50 @@ class DynamoDBAdapter {
           clientKey: { S: clientKey },
           key: { S: key },
           val: { S: getAsString(val) },
-          createdAt: { N: new Date().getTime().toString() }
-        }
-      } as PutItemCommandInput)
+          createdAt: { N: new Date().getTime().toString() },
+        },
+      } as PutItemCommandInput),
     );
     return this.get(key, clientKey);
   }
 
-  async del (key: string, clientKey: string) {
+  async del(key: string, clientKey: string) {
     await this.client.send(
       new DeleteItemCommand({
         TableName: this.table,
         Key: {
           clientKey: { S: clientKey },
-          key: { S: key }
-        }
-      } as DeleteItemCommandInput)
+          key: { S: key },
+        },
+      } as DeleteItemCommandInput),
     );
   }
 
-  async getAllClientInfos (): Promise<object[]> {
+  async getAllClientInfos(): Promise<object[]> {
     let res: { Items?: Item[]; LastEvaluatedKey?: Record<string, any> } = {};
     let items: Item[] = [];
     let params: ScanCommandInput = {
       TableName: this.table,
-      FilterExpression: "#key = :key",
+      FilterExpression: '#key = :key',
       ExpressionAttributeNames: {
-        "#key": "key"
+        '#key': 'key',
       },
       ExpressionAttributeValues: {
-        ":key": { S: "clientInfo" }
-      }
+        ':key': { S: 'clientInfo' },
+      },
     };
 
     do {
       res = await this.client.send(new ScanCommand(params));
       items = [...items, ...(res.Items || [])];
       params = { ...params, ExclusiveStartKey: res.LastEvaluatedKey };
-    } while (typeof res.LastEvaluatedKey !== "undefined");
+    } while (typeof res.LastEvaluatedKey !== 'undefined');
 
     return items
       .sort(
         (a, b) =>
           (a.createdAt && parseInt(a.createdAt.N as string, 10)) -
-          (b.createdAt && parseInt(b.createdAt.N as string, 10))
+          (b.createdAt && parseInt(b.createdAt.N as string, 10)),
       )
       .map((item) => {
         const val = item.val && item.val.S;
@@ -251,34 +257,34 @@ class DynamoDBAdapter {
       });
   }
 
-  isMemoryStore () {
+  isMemoryStore() {
     return false;
   }
 
-  async associateInstallations (forgeInstallationId: string, clientKey: string) {
+  async associateInstallations(forgeInstallationId: string, clientKey: string) {
     await this.client.send(
       new UpdateItemCommand({
         TableName: this.InstallationClientKeyTable,
         Key: {
-          installationId: { S: forgeInstallationId }
+          installationId: { S: forgeInstallationId },
         },
-        UpdateExpression: "SET clientKey = :clientKey",
+        UpdateExpression: 'SET clientKey = :clientKey',
         ExpressionAttributeValues: {
-          ":clientKey": { S: clientKey }
-        }
-      } as UpdateItemCommandInput)
+          ':clientKey': { S: clientKey },
+        },
+      } as UpdateItemCommandInput),
     );
   }
 
-  async deleteAssociation (forgeInstallationId: string): Promise<boolean> {
+  async deleteAssociation(forgeInstallationId: string): Promise<boolean> {
     try {
       await this.client.send(
         new DeleteItemCommand({
           TableName: this.InstallationClientKeyTable,
           Key: {
-            installationId: { S: forgeInstallationId }
-          }
-        } as DeleteItemCommandInput)
+            installationId: { S: forgeInstallationId },
+          },
+        } as DeleteItemCommandInput),
       );
       return true;
     } catch (error) {
@@ -289,24 +295,25 @@ class DynamoDBAdapter {
     }
   }
 
-  async getClientSettingsForForgeInstallation (forgeInstallationId: string): Promise<object | null | string> {
+  async getClientSettingsForForgeInstallation(
+    forgeInstallationId: string,
+  ): Promise<object | null | string> {
     const keyResponse = await this.client.send(
       new GetItemCommand({
         TableName: this.InstallationClientKeyTable,
         Key: {
-          installationId: { S: forgeInstallationId }
+          installationId: { S: forgeInstallationId },
         },
-        ConsistentRead: true
-      } as GetItemCommandInput)
+        ConsistentRead: true,
+      } as GetItemCommandInput),
     );
 
-    const clientKey =
-      keyResponse?.Item?.clientKey?.S;
+    const clientKey = keyResponse?.Item?.clientKey?.S;
     if (!clientKey) {
       return null;
     }
 
-    const val = await this.get("clientInfo", clientKey);
+    const val = await this.get('clientInfo', clientKey);
     if (!val) {
       return null;
     }
@@ -314,7 +321,7 @@ class DynamoDBAdapter {
   }
 
   // Storage interface for Forge settings
-  forForgeInstallation (installationId: string) {
+  forForgeInstallation(installationId: string) {
     return {
       del: async (key: string) => {
         await this.client.send(
@@ -322,9 +329,9 @@ class DynamoDBAdapter {
             TableName: this.SettingsTable,
             Key: {
               installationId: { S: installationId },
-              key: { S: key }
-            }
-          } as DeleteItemCommandInput)
+              key: { S: key },
+            },
+          } as DeleteItemCommandInput),
         );
       },
       get: async (key: string) => {
@@ -333,10 +340,10 @@ class DynamoDBAdapter {
             TableName: this.SettingsTable,
             Key: {
               installationId: { S: installationId },
-              key: { S: key }
+              key: { S: key },
             },
-            ConsistentRead: true
-          })
+            ConsistentRead: true,
+          }),
         );
 
         return getAsObject(res?.Item?.val?.S || null);
@@ -349,13 +356,13 @@ class DynamoDBAdapter {
               installationId: { S: installationId },
               key: { S: key },
               val: { S: getAsString(val) },
-              createdAt: { N: new Date().getTime().toString() }
-            }
-          })
+              createdAt: { N: new Date().getTime().toString() },
+            },
+          }),
         );
 
         return val;
-      }
+      },
     };
   }
 }

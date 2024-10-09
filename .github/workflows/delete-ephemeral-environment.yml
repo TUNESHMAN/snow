@@ -32,28 +32,21 @@ jobs:
         with:
           role-to-assume: ${{ secrets.DEPLOYMENT_ROLE }}
           role-session-name: GitHub_to_AWS_via_FederatedOIDC
-          aws-region: us-east-1
+          aws-region: eu-west-2
 
       - name: Use Node.js and install dependencies
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm install
-        working-directory: ./flight-search
-      - run: npm install
-        working-directory: ./flight-search-client
-      - run: npm run build
-        working-directory: ./flight-search-client
+        working-directory: ./snow-service
   
       - name: Build ENV
         run: echo "GITHUB_BRANCH=$(echo ${{ github.event.ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
-
-      - name: Empty Client Bucket
-        run: aws s3 rm s3://${{ env.GITHUB_BRANCH }}-voyager-leightonlabs-client --recursive
 
       - name: Empty Logs Bucket
         run: aws s3 rm s3://${{ env.GITHUB_BRANCH }}-distribution-access-logs --recursive
       
       - name: Remove Ephemeral Stacks
-        run:  STAGE=${{env.GITHUB_BRANCH}} npx cdk destroy --all --force
-        working-directory: ./flight-search
+        run:  npx cdk destroy --all --force
+        working-directory: ./snow-service

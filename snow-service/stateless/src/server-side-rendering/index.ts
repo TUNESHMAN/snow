@@ -1,1 +1,1 @@
-export * from './server-side-rendering'
+export * from './server-side-rendering';

@@ -1,15 +1,22 @@
 const convict = require('convict');
 
 export const config = convict({
-  tableName: {
-    doc: 'The database table where we store orders',
+  addonTableName: {
+    doc: 'The database table where we store addons',
     format: String,
-    default: 'tableName',
-    env: 'TABLE_NAME',
+    default: '',
+    env: 'ADDON_TABLE_NAME',
   },
-  ordersServiceApiKey: {
-    doc: 'The orders internal service api-key',
+  forgeTableName: {
+    doc: 'The database table where we store forge config',
     format: String,
-    default: '0328ec64-4426-46e6-9102-d50fce7ed7f7', // note would would pull this from a managed service
+    default: '',
+    env: 'FORGE_TABLE_NAME',
+  },
+  installationTableName: {
+    doc: 'The database table where we store installations information',
+    format: String,
+    default: '',
+    env: 'INSTALLATION_TABLE_NAME',
   },
 }).validate({ allowed: 'strict' });

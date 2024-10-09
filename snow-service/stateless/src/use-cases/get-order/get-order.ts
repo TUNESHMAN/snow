@@ -4,7 +4,7 @@ import { getOrderById } from '@adapters/secondary/database-adapter';
 import { logger } from '@shared/index';
 
 export async function getOrderUseCase(
-  orderId: string | undefined
+  orderId: string | undefined,
 ): Promise<Order> {
   if (!orderId) throw new ValidationError('order id not supplied');
 

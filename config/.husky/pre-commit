@@ -1,2 +1,1 @@
-cd ./flight-search-client/ && npm run precommit
-cd ../flight-search/ && npm run precommit
+cd ../snow-service/ && npm run precommit
