@@ -40,6 +40,6 @@ jobs:
         working-directory: ./snow-service
 
       - name: Deploy Stack
-        run: npm run deploy --require-approval never
+        run: npm run deploy -- --require-approval never
         working-directory: ./snow-service
 
