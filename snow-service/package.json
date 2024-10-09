@@ -5,8 +5,9 @@
     "snow": "bin/snow.js"
   },
   "scripts": {
-    "deploy": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk deploy --all --profile AdministratorAccess-209479303682",
-    "pipelinedeploy": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk deploy --all --require-approval never",
+    "deploy": "npm run cdkdeploy -- --profile AdministratorAccess-209479303682",
+    "pipelinedeploy": "npm run cdkdeploy -- --require-approval never",
+    "cdkdeploy": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk deploy --all",
     "deploy:hot": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk deploy --all --hotswap --profile AdministratorAccess-209479303682",
     "remove": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk destroy --all --profile AdministratorAccess-209479303682",
     "format": "prettier --write \"stateless/**/*.ts\" \"bin/**/*.ts\" \"stateful/**/*.ts\"",
