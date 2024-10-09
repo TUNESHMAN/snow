@@ -1,0 +1,49 @@
+name: Deploy Pull Request
+
+on:
+    pull_request:
+      branches:
+        - main
+        - develop
+
+concurrency:
+  group: merge-${{ github.ref }}
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20.x]
+    if: github.head_ref != 'main' && github.head_ref != 'develop'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure aws credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.DEPLOYMENT_ROLE }}
+          role-session-name: GitHub_to_AWS_via_FederatedOIDC
+          aws-region: us-east-1
+
+      - name: Use Node.js and install dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm install
+        working-directory: ./flight-search
+      - run: npm install
+        working-directory: ./flight-search-client
+
+      - name: Set GITHUB_BRANCH env from branch name
+        run: echo "GITHUB_BRANCH=$(echo ${{ github.head_ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
+
+      - name: Deploy Stack
+        run: STAGE=${{env.GITHUB_BRANCH}} npm run deploy -- --require-approval never
+        working-directory: ./flight-search
+

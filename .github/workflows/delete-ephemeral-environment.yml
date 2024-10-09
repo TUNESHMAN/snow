@@ -1,0 +1,59 @@
+name: Delete Ephemeral Environments
+
+on:
+  delete:
+    branches:
+      - "*"
+      - "!main"
+      - "!master"
+      - "!dev"
+      - "!develop"
+      - "!uat"
+      - "!prod"
+      - "!production"
+      - "!staging"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  delete-ephemeral-stack:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20.x]
+
+    steps:
+      - uses: actions/checkout@v4
+    
+      - name: Configure aws credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.DEPLOYMENT_ROLE }}
+          role-session-name: GitHub_to_AWS_via_FederatedOIDC
+          aws-region: us-east-1
+
+      - name: Use Node.js and install dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm install
+        working-directory: ./flight-search
+      - run: npm install
+        working-directory: ./flight-search-client
+      - run: npm run build
+        working-directory: ./flight-search-client
+  
+      - name: Build ENV
+        run: echo "GITHUB_BRANCH=$(echo ${{ github.event.ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
+
+      - name: Empty Client Bucket
+        run: aws s3 rm s3://${{ env.GITHUB_BRANCH }}-voyager-leightonlabs-client --recursive
+
+      - name: Empty Logs Bucket
+        run: aws s3 rm s3://${{ env.GITHUB_BRANCH }}-distribution-access-logs --recursive
+      
+      - name: Remove Ephemeral Stacks
+        run:  STAGE=${{env.GITHUB_BRANCH}} npx cdk destroy --all --force
+        working-directory: ./flight-search
