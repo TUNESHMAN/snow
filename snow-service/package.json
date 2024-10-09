@@ -6,6 +6,7 @@
   },
   "scripts": {
     "deploy": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk deploy --all --profile AdministratorAccess-209479303682",
+    "pipelinedeploy": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk deploy --all --require-approval never",
     "deploy:hot": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk deploy --all --hotswap --profile AdministratorAccess-209479303682",
     "remove": "STAGE=$(git rev-parse --abbrev-ref HEAD) cdk destroy --all --profile AdministratorAccess-209479303682",
     "format": "prettier --write \"stateless/**/*.ts\" \"bin/**/*.ts\" \"stateful/**/*.ts\"",
@@ -14,7 +15,8 @@
     "test:watch": "POWERTOOLS_DEV=true jest  --config ./jest.config.js --watch --silent --runInBand",
     "prepare": "cd .. && husky config/.husky",
     "precommit": "npm run synth && npm run test && npm run format",
-    "predeploy": "STAGE=$(git rev-parse --abbrev-ref HEAD) ts-node ./generate-config.ts"
+    "predeploy": "STAGE=$(git rev-parse --abbrev-ref HEAD) ts-node ./generate-config.ts",
+    "prepipelinedeploy": "npm run predeploy"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.133",
