@@ -1,7 +1,7 @@
 import { AddOn } from 'atlassian-connect-express';
 import { Request, Response, Express } from 'express';
 
-export default function routes(app: Express, addon: AddOn) {
+export default function routes (app: Express, addon: AddOn) {
   // Redirect root path to /atlassian-connect.json,
   // which will be served by atlassian-connect-express.
   app.get('/', (req: Request, res: Response) => {
@@ -27,8 +27,7 @@ export default function routes(app: Express, addon: AddOn) {
     addon.authenticate(),
     (req: Request, res: Response) => {
       //  app.get('/hello-world', (req: Request, res: Response) => {
-      // Rendering a template is easy; the render method takes two params: the name of the component or template file, and its props.
-      // Handlebars and jsx are both supported, but please note that jsx changes require `npm run watch-jsx` in order to be picked up by the server.
+
       res.render(
         'hello-world.hbs', // change this to 'hello-world.jsx' to use the Atlaskit & React version
         {
@@ -37,6 +36,36 @@ export default function routes(app: Express, addon: AddOn) {
           //, browserOnly: true // you can set this to disable server-side rendering for react views
         },
       );
+    },
+  );
+
+  app.get(
+    '/projects',
+    addon.authenticate(),
+    (req: Request, res: Response) => {
+      //  app.get('/hello-world', (req: Request, res: Response) => {
+
+      const httpClient = addon.httpClient(req);
+      try {
+        httpClient
+          .get('/rest/api/2/project', (err: any, resp: any, data: any) => {
+            console.log('DATA: ', data);
+            data = JSON.parse(data);
+            res.render(
+              'projects.hbs',
+              {
+                title: 'Atlassian Connect',
+                projects: data.map((p: any) => p.name)
+                //, issueId: req.query['issueId']
+                //, browserOnly: true // you can set this to disable server-side rendering for react views
+              },
+            );
+          });
+
+      } catch (e) {
+        console.log('ERROR: ', e);
+        res.sendStatus(500);
+      }
     },
   );
 

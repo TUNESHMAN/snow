@@ -12,7 +12,7 @@ const atlassianConnectConfig = {
   lifecycle: {
     installed: '/installed',
   },
-  scopes: ['READ'],
+  scopes: ['ADMIN', 'ACT_AS_USER'],
   apiMigrations: {
     'signed-install': true,
   },
@@ -20,7 +20,7 @@ const atlassianConnectConfig = {
     generalPages: [
       {
         key: 'hello-world-page-jira',
-        location: 'system.top.navigation.bar',
+        location: 'jira.project.sidebar.navigation',
         name: {
           value: 'Hello World',
         },
@@ -32,18 +32,18 @@ const atlassianConnectConfig = {
         ],
       },
       {
-        key: 'hello-world-page-confluence',
-        location: 'system.header/left',
+        key: 'project-page-jira',
+        location: 'system.top.navigation.bar',
         name: {
-          value: 'Hello World',
+          value: 'Project List',
         },
-        url: '/hello-world',
+        url: '/projects',
         conditions: [
           {
             condition: 'user_is_logged_in',
           },
         ],
-      },
+      }
     ],
   },
 };

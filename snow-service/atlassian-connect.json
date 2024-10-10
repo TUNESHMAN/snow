@@ -10,7 +10,8 @@
     "installed": "/installed"
   },
   "scopes": [
-    "READ"
+    "ADMIN",
+    "ACT_AS_USER"
   ],
   "apiMigrations": {
     "signed-install": true
@@ -19,7 +20,7 @@
     "generalPages": [
       {
         "key": "hello-world-page-jira",
-        "location": "system.top.navigation.bar",
+        "location": "jira.project.sidebar.navigation",
         "name": {
           "value": "Hello World"
         },
@@ -31,12 +32,12 @@
         ]
       },
       {
-        "key": "hello-world-page-confluence",
-        "location": "system.header/left",
+        "key": "project-page-jira",
+        "location": "system.top.navigation.bar",
         "name": {
-          "value": "Hello World"
+          "value": "Project List"
         },
-        "url": "/hello-world",
+        "url": "/projects",
         "conditions": [
           {
             "condition": "user_is_logged_in"
