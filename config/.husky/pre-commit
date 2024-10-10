@@ -1,1 +1,1 @@
-cd ../snow-service/ && npm run precommit
+cd ./snow-service/ && npm run precommit
