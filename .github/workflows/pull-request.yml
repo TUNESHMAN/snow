@@ -38,7 +38,11 @@ jobs:
       - run: npm install
         working-directory: ./snow-service
 
+      - name: Set STAGE env push
+        run: echo "STAGE=$(echo ${{ github.head_ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
+
       - name: Deploy Stack
+        env:
+          STAGE: ${{env.STAGE}}
         run: npm run pipelinedeploy
         working-directory: ./snow-service
-

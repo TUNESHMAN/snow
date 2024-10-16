@@ -1,6 +1,5 @@
 import * as cdk from 'aws-cdk-lib';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
-import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as nodeLambda from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as path from 'path';
@@ -12,6 +11,7 @@ import { ApiCloudFrontDistribution, RestApi } from '../app-constructs';
 import { addTagsToStack, Tags } from '../aspects';
 import { Stage } from '../types/stage';
 import { generateApiSubDomain, getRemovalPolicyFromStage } from '../utils';
+import { CfnWebACL, CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 
 export interface SnowStatelessStackProps extends cdk.StackProps {
   shared: {
@@ -160,11 +160,54 @@ export class SnowStatelessStack extends cdk.Stack {
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
     });
 
-    // export the api url
-    new cdk.CfnOutput(this, 'ApiUrl', {
-      value: api.url,
-      exportName: `ApiUrl-${stage}`,
+    const rules: CfnWebACL.RuleProperty[] = [
+      {
+        name: 'CRSRule',
+        priority: 0,
+        statement: {
+          managedRuleGroupStatement: {
+            name: 'AWSManagedRulesCommonRuleSet',
+            vendorName: 'AWS',
+          },
+        },
+        visibilityConfig: {
+          cloudWatchMetricsEnabled: true,
+          metricName: `${metricNamespace}-CRSRule`,
+          sampledRequestsEnabled: true,
+        },
+        overrideAction: {
+          none: {},
+        },
+      },
+    ];
+
+    const webACL = new CfnWebACL(this, 'WebACL', {
+      scope: 'REGIONAL',
+      defaultAction: { allow: {} },
+      visibilityConfig: {
+        cloudWatchMetricsEnabled: true,
+        metricName: `${metricNamespace}-webACL`,
+        sampledRequestsEnabled: true,
+      },
+      rules,
     });
+
+    const webACLAssociation = new CfnWebACLAssociation(
+      this,
+      'WebACLAssociation',
+      {
+        webAclArn: webACL.attrArn,
+        resourceArn: cdk.Fn.join('', [
+          'arn:aws:apigateway:',
+          cdk.Stack.of(this).region,
+          '::/restapis/',
+          api.restApiId,
+          '/stages/',
+          api.deploymentStage.stageName,
+        ]),
+      },
+    );
+    webACLAssociation.node.addDependency(api);
 
     addTagsToStack(this, tags);
   }

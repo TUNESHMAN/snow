@@ -41,9 +41,11 @@ jobs:
       - run: npm install
         working-directory: ./snow-service
   
-      - name: Build ENV
-        run: echo "GITHUB_BRANCH=$(echo ${{ github.event.ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
+      - name: Set STAGE env push
+        run: echo "STAGE=$(echo ${{ github.event.ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
       
       - name: Remove Ephemeral Stacks
+        env:
+          STAGE: ${{env.STAGE}}
         run:  npx cdk destroy --all --force
         working-directory: ./snow-service
