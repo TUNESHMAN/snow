@@ -59,7 +59,7 @@
     "atlassian-connect-express-dynamodb": "^3.3.0",
     "aws-cdk-lib": "2.122.0",
     "body-parser": "^1.20.3",
-    "cdk-nag": "^2.29.6",
+    "cdk-nag": "^2.29.9",
     "compression": "^1.7.4",
     "constructs": "^10.0.0",
     "convict": "^6.2.4",
