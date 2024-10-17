@@ -19,12 +19,13 @@ export interface EnvironmentConfig {
       domainName: string;
       domainCertificateArn: string;
     };
-  }
+  };
   stateful: {
     addonTableName: string;
     forgeTableName: string;
-    installationTableName: string
-  }
+    installationTableName: string;
+    serviceTableName: string;
+  };
 }
 
 export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
@@ -55,7 +56,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           addonTableName: `AddonSettings-${Stage.test}`,
           forgeTableName: `ForgeSettings-${Stage.test}`,
           installationTableName: `InstallationClientKeys-${Stage.test}`,
-        }
+          serviceTableName: `service-table-${Stage.test}`,
+        },
       };
     case Stage.staging:
       return {
@@ -83,7 +85,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           addonTableName: `AddonSettings-${Stage.staging}`,
           forgeTableName: `ForgeSettings-${Stage.staging}`,
           installationTableName: `InstallationClientKeys-${Stage.staging}`,
-        }
+          serviceTableName: `service-table-${Stage.staging}`,
+        },
       };
     case Stage.prod:
       return {
@@ -111,7 +114,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           addonTableName: `AddonSettings-${Stage.prod}`,
           forgeTableName: `ForgeSettings-${Stage.prod}`,
           installationTableName: `InstallationClientKeys-${Stage.prod}`,
-        }
+          serviceTableName: `service-table-${Stage.prod}`,
+        },
       };
     case Stage.develop:
       return {
@@ -139,7 +143,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           addonTableName: `AddonSettings-${Stage.develop}`,
           forgeTableName: `ForgeSettings-${Stage.develop}`,
           installationTableName: `InstallationClientKeys-${Stage.develop}`,
-        }
+          serviceTableName: `service-table-${Stage.develop}`,
+        },
       };
     default:
       return {
@@ -167,7 +172,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           addonTableName: `AddonSettings-${stage}`,
           forgeTableName: `ForgeSettings-${stage}`,
           installationTableName: `InstallationClientKeys-${stage}`,
-        }
+          serviceTableName: `service-table-${stage}`,
+        },
       };
   }
 };
