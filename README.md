@@ -14,7 +14,7 @@ An AI-powered JIRA extension that delivers personalised project progress summari
 
 ## Getting Started
 
-**Important**: To get started, ensure that you cd into the snow-service folder and run `npm run prepare` which sets up Husky when it is not in the root directory.
+**Important**: To get started, ensure that you cd into the snow-service folder and run `npm run prepare` which sets up Husky when it is not in the root direEEEry.
 
 ## Proposed Architecture
 
@@ -80,6 +80,151 @@ The following steps discuss how we can install the application in Jira:
 - When uploading a new app we need to put the correct URL into the text box, for example `https://api-develop.snow.leightonlabs.com/atlassian-connect.json`.
 
 **Note**: This URL returns the app description which is used to install the application.
+
+## Service Table Design
+
+The following lists the single table design and adjacent list-pattern for the main `service-table`.
+
+> **Note** I have simplified this example by removing the additional properties for each entity, like names etc
+
+> **Note** The reason we kept client and user adjacent list patterns separate is that we are always in the context of one client which we get from the token (session)
+
+#### Mermaid Syntax Diagram
+
+The following diagram shows at a high level the conceptual links between entities
+
+![Table Design](./docs/images/table-design.png)
+
+#### 1. Client (This is essentially the company using the Jira plugin)
+
+| Field   | Type     | Description         |
+| ------- | -------- | ------------------- |
+| PK      | `string` | `CLIENT#<clientId>` |
+| SK      | `string` | `#CLIENT`           |
+| created | `string` | ISO 8601 Date/Time  |
+| updated | `string` | ISO 8601 Date/Time  |
+
+| Access Pattern   | Query Type | Key Condition Expression                    | Filter Expression |
+| ---------------- | ---------- | ------------------------------------------- | ----------------- |
+| Get client by ID | Query      | PK = `CLIENT#<clientId>` AND SK = '#CLIENT' | N/A               |
+| List all clients | Scan       | N/A                                         | SK = '#CLIENT'    |
+
+---
+
+#### 2. Users for a Client (we can have 1..n)
+
+| Field   | Type     | Description         |
+| ------- | -------- | ------------------- |
+| PK      | `string` | `CLIENT#<clientId>` |
+| SK      | `string` | `USER#<userId>`     |
+| created | `string` | ISO 8601 Date/Time  |
+| updated | `string` | ISO 8601 Date/Time  |
+
+| Access Pattern             | Query Type | Key Condition Expression                              | Filter Expression |
+| -------------------------- | ---------- | ----------------------------------------------------- | ----------------- |
+| Get all users for a client | Query      | PK = `CLIENT#<clientId>` AND begins_with(SK, 'USER#') | N/A               |
+
+---
+
+#### 3. Reports for a User (we can have 1..n)
+
+| Field        | Type     | Description                  |
+| ------------ | -------- | ---------------------------- |
+| PK           | `string` | `USER#<userId>`              |
+| SK           | `string` | `REPORT#<reportId>`          |
+| created      | `string` | ISO 8601 Date/Time           |
+| updated      | `string` | ISO 8601 Date/Time           |
+| reportTypeId | `string` | ID of the report type        |
+| personaId    | `string` | ID of the associated persona |
+
+| Access Pattern                 | Query Type | Key Condition Expression                            | Filter Expression |
+| ------------------------------ | ---------- | --------------------------------------------------- | ----------------- |
+| Get all reports for a user     | Query      | PK = `USER#<userId>` AND begins_with(SK, 'REPORT#') | N/A               |
+| Get specific report for a user | Query      | PK = `USER#<userId>` AND SK = `REPORT#<reportId>`   | N/A               |
+
+---
+
+#### 4. Personas for a Client (we can have 1..n)
+
+| Field   | Type     | Description           |
+| ------- | -------- | --------------------- |
+| PK      | `string` | `CLIENT#<clientId>`   |
+| SK      | `string` | `PERSONA#<personaId>` |
+| created | `string` | ISO 8601 Date/Time    |
+| updated | `string` | ISO 8601 Date/Time    |
+
+| Access Pattern                    | Query Type | Key Condition Expression                                 | Filter Expression |
+| --------------------------------- | ---------- | -------------------------------------------------------- | ----------------- |
+| Get all personas for a client     | Query      | PK = `CLIENT#<clientId>` AND begins_with(SK, 'PERSONA#') | N/A               |
+| Get specific persona for a client | Query      | PK = `CLIENT#<clientId>` AND SK = `PERSONA#<personaId>`  | N/A               |
+
+---
+
+#### 5. Report Types for a Client (we can have 1..n)
+
+| Field   | Type     | Description                 |
+| ------- | -------- | --------------------------- |
+| PK      | `string` | `CLIENT#<clientId>`         |
+| SK      | `string` | `REPORTTYPE#<reportTypeId>` |
+| created | `string` | ISO 8601 Date/Time          |
+| updated | `string` | ISO 8601 Date/Time          |
+
+| Access Pattern                        | Query Type | Key Condition Expression                                      | Filter Expression |
+| ------------------------------------- | ---------- | ------------------------------------------------------------- | ----------------- |
+| Get all report types for a client     | Query      | PK = `CLIENT#<clientId>` AND begins_with(SK, 'REPORTTYPE#')   | N/A               |
+| Get specific report type for a client | Query      | PK = `CLIENT#<clientId>` AND SK = `REPORTTYPE#<reportTypeId>` | N/A               |
+
+---
+
+#### 6. Feedback for a User (we can have 1..n)
+
+| Field   | Type     | Description             |
+| ------- | -------- | ----------------------- |
+| PK      | `string` | `USER#<userId>`         |
+| SK      | `string` | `FEEDBACK#<feedbackId>` |
+| created | `string` | ISO 8601 Date/Time      |
+| updated | `string` | ISO 8601 Date/Time      |
+
+| Access Pattern              | Query Type | Key Condition Expression                              | Filter Expression |
+| --------------------------- | ---------- | ----------------------------------------------------- | ----------------- |
+| Get all feedback for a user | Query      | PK = `USER#<userId>` AND begins_with(SK, `FEEDBACK#`) | N/A               |
+
+---
+
+#### 7. Feedback by ID
+
+| Field   | Type     | Description             |
+| ------- | -------- | ----------------------- |
+| PK      | `string` | `USER#<userId>`         |
+| SK      | `string` | `FEEDBACK#<feedbackId>` |
+| created | `string` | ISO 8601 Date/Time      |
+| updated | `string` | ISO 8601 Date/Time      |
+
+| Access Pattern     | Query Type | Key Condition Expression                              | Filter Expression |
+| ------------------ | ---------- | ----------------------------------------------------- | ----------------- |
+| Get feedback by ID | Query      | PK = `USER#<userId>` AND SK = `FEEDBACK#<feedbackId>` | N/A               |
+
+### Example Data for Client and children records
+
+The following shows the data for a given client with two users and multiple reports
+
+> **Note** I have simplified this example by exchanging UUIDs for numbers and letters
+
+| PK         | SK             | created              | updated              | Description                                           |
+| ---------- | -------------- | -------------------- | -------------------- | ----------------------------------------------------- |
+| CLIENT#123 | #CLIENT        | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Client record                                         |
+| CLIENT#123 | USER#444       | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 444 under client 123                             |
+| CLIENT#123 | USER#555       | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 555 under client 123                             |
+| USER#444   | REPORT#888     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 888 for user 444                               |
+| USER#444   | REPORT#999     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 999 for user 444                               |
+| USER#555   | REPORT#777     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 777 for user 555                               |
+| USER#555   | REPORT#666     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 666 for user 555                               |
+| CLIENT#123 | PERSONA#EEE    | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CTO persona (ID EEE) under client 123                 |
+| CLIENT#123 | PERSONA#FFF    | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CEO persona (ID FFF) under client 123                 |
+| CLIENT#123 | REPORTTYPE#CCC | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Sprint' (ID CCC) under client 123 |
+| CLIENT#123 | REPORTTYPE#DDD | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Month' (ID DDD) under client 123  |
+| USER#444   | FEEDBACK#AAA   | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback AAA for user 444                             |
+| USER#555   | FEEDBACK#BBB   | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback BBB for user 555                             |
 
 ## Todo List
 
