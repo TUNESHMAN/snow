@@ -5,10 +5,9 @@
     "snow": "bin/snow.js"
   },
   "scripts": {
-    "deploy": "npm run cdkdeploy -- --profile AdministratorAccess-209479303682",
+    "deploy": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk deploy --all --profile AdministratorAccess-209479303682",
     "synth": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk synth --all",
-    "pipelinedeploy": "npm run cdkdeploy -- --require-approval never",
-    "cdkdeploy": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk deploy --all",
+    "pipelinedeploy": "cdk deploy --all --require-approval never",
     "deploy:hot": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk deploy --all --hotswap --profile AdministratorAccess-209479303682",
     "remove": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk destroy --all --profile AdministratorAccess-209479303682",
     "format": "prettier --write \"stateless/**/*.ts\" \"bin/**/*.ts\" \"stateful/**/*.ts\"",
@@ -18,7 +17,7 @@
     "prepare": "cd .. && husky config/.husky",
     "precommit": "npm run predeploy && npm run synth && npm run test && npm run format",
     "predeploy": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') ts-node ./generate-config.ts",
-    "prepipelinedeploy": "npm run predeploy"
+    "prepipelinedeploy": "ts-node ./generate-config.ts"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.133",

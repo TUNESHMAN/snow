@@ -8,6 +8,7 @@ import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import * as path from 'path';
 
 import { Aspects } from 'aws-cdk-lib';
+import { CfnWebACL, CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 import { Construct } from 'constructs';
 import { ApiCloudFrontDistribution, RestApi } from '../app-constructs';
 import { addTagsToStack, RequiredTagsChecker, Tags } from '../aspects';
@@ -163,10 +164,54 @@ export class SnowStatelessStack extends cdk.Stack {
       },
     ).accessLogsBucket;
 
-    new cdk.CfnOutput(this, 'ApiUrl', {
-      value: api.url,
-      exportName: `ApiUrl-${stage}`,
+    const rules: CfnWebACL.RuleProperty[] = [
+      {
+        name: 'CRSRule',
+        priority: 0,
+        statement: {
+          managedRuleGroupStatement: {
+            name: 'AWSManagedRulesCommonRuleSet',
+            vendorName: 'AWS',
+          },
+        },
+        visibilityConfig: {
+          cloudWatchMetricsEnabled: true,
+          metricName: `${metricNamespace}-CRSRule`,
+          sampledRequestsEnabled: true,
+        },
+        overrideAction: {
+          none: {},
+        },
+      },
+    ];
+
+    const webACL = new CfnWebACL(this, 'WebACL', {
+      scope: 'REGIONAL',
+      defaultAction: { allow: {} },
+      visibilityConfig: {
+        cloudWatchMetricsEnabled: true,
+        metricName: `${metricNamespace}-webACL`,
+        sampledRequestsEnabled: true,
+      },
+      rules,
     });
+
+    const webACLAssociation = new CfnWebACLAssociation(
+      this,
+      'WebACLAssociation',
+      {
+        webAclArn: webACL.attrArn,
+        resourceArn: cdk.Fn.join('', [
+          'arn:aws:apigateway:',
+          cdk.Stack.of(this).region,
+          '::/restapis/',
+          api.restApiId,
+          '/stages/',
+          api.deploymentStage.stageName,
+        ]),
+      },
+    );
+    webACLAssociation.node.addDependency(api);
 
     addTagsToStack(this, tags);
 
