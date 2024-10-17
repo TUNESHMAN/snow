@@ -14,7 +14,7 @@ An AI-powered JIRA extension that delivers personalised project progress summari
 
 ## Getting Started
 
-**Important**: To get started, ensure that you cd into the snow-service folder and run `npm run prepare` which sets up Husky when it is not in the root direEEEry.
+**Important**: To get started, ensure that you cd into the snow-service folder and run `npm run prepare` which sets up Husky when it is not in the root directory.
 
 ## Proposed Architecture
 
