@@ -1,8 +1,11 @@
 import * as cdk from 'aws-cdk-lib';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 
+import { Aspects } from 'aws-cdk-lib';
+import { AwsSolutionsChecks } from 'cdk-nag';
 import { Construct } from 'constructs';
-import { addTagsToStack, Tags } from '../aspects';
+import { addTagsToStack, RequiredTagsChecker, Tags } from '../aspects';
+import { requiredTags } from '../types';
 import { getRemovalPolicyFromStage } from '../utils';
 
 export interface SnowStatefulStackProps extends cdk.StackProps {
@@ -38,7 +41,6 @@ export class SnowStatefulStack extends cdk.Stack {
       'snow:cost-allocation:Environment': `${stage}`,
     };
 
-    // create the orders domain service dynamodb table
     this.addonTable = new dynamodb.Table(this, 'TenantTable', {
       tableName: addonTableName,
       partitionKey: { name: 'clientKey', type: dynamodb.AttributeType.STRING },
@@ -46,6 +48,7 @@ export class SnowStatefulStack extends cdk.Stack {
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       removalPolicy: getRemovalPolicyFromStage(stage),
+      pointInTimeRecovery: true,
     });
 
     this.forgeTable = new dynamodb.Table(this, 'ForgeTable', {
@@ -58,6 +61,7 @@ export class SnowStatefulStack extends cdk.Stack {
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       removalPolicy: getRemovalPolicyFromStage(stage),
+      pointInTimeRecovery: true,
     });
 
     this.installationTable = new dynamodb.Table(this, 'InstallationTable', {
@@ -69,8 +73,12 @@ export class SnowStatefulStack extends cdk.Stack {
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       removalPolicy: getRemovalPolicyFromStage(stage),
+      pointInTimeRecovery: true,
     });
 
     addTagsToStack(this, tags);
+
+    Aspects.of(this).add(new AwsSolutionsChecks({ verbose: true }));
+    cdk.Aspects.of(this).add(new RequiredTagsChecker(requiredTags));
   }
 }
