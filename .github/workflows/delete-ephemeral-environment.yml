@@ -43,9 +43,6 @@ jobs:
   
       - name: Build ENV
         run: echo "GITHUB_BRANCH=$(echo ${{ github.event.ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
-
-      - name: Empty Logs Bucket
-        run: aws s3 rm s3://${{ env.GITHUB_BRANCH }}-distribution-access-logs --recursive
       
       - name: Remove Ephemeral Stacks
         run:  npx cdk destroy --all --force

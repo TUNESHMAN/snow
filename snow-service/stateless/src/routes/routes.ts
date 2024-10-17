@@ -41,17 +41,17 @@ export default function routes(app: Express, addon: AddOn) {
 
   app.get('/projects', addon.authenticate(), (req: Request, res: Response) => {
     //  app.get('/hello-world', (req: Request, res: Response) => {
-
+    console.log(req);
     const httpClient = addon.httpClient(req);
     try {
       httpClient.get(
-        '/rest/api/2/project',
+        '/rest/agile/1.0/board',
         (err: any, resp: any, data: any) => {
           console.log('DATA: ', data);
           data = JSON.parse(data);
           res.render('projects.hbs', {
             title: 'Atlassian Connect',
-            projects: data.map((p: any) => p.name),
+            projects: data?.values,
             //, issueId: req.query['issueId']
             //, browserOnly: true // you can set this to disable server-side rendering for react views
           });
