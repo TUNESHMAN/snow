@@ -86,7 +86,9 @@ export class ApiCloudFrontDistribution extends Construct {
     this.accessLogsBucket = new s3.Bucket(this, id + 'AccessLogs', {
       enforceSSL: true,
       autoDeleteObjects: true,
+      objectOwnership: s3.ObjectOwnership.OBJECT_WRITER,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
+      bucketName: `${props.stageName}-distribution-access-logs`,
     });
 
     const fixedProps: FixedApiCloudFrontDistributionProps = {
@@ -111,7 +113,6 @@ export class ApiCloudFrontDistribution extends Construct {
       domainNames: [props.apiSubDomain],
       sslSupportMethod: cloudFront.SSLMethod.SNI,
       minimumProtocolVersion: cloudFront.SecurityPolicyProtocol.TLS_V1_2_2021,
-      enableLogging: true,
       logBucket: this.accessLogsBucket,
       certificate: certificateManager.Certificate.fromCertificateArn(
         this,
