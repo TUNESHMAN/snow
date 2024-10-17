@@ -1,17 +1,20 @@
 import * as cdk from 'aws-cdk-lib';
+import * as apigw from 'aws-cdk-lib/aws-apigateway';
+import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as nodeLambda from 'aws-cdk-lib/aws-lambda-nodejs';
+import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import * as path from 'path';
-import * as apigw from 'aws-cdk-lib/aws-apigateway';
-import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 
+import { Aspects } from 'aws-cdk-lib';
+import { CfnWebACL, CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 import { Construct } from 'constructs';
 import { ApiCloudFrontDistribution, RestApi } from '../app-constructs';
-import { addTagsToStack, Tags } from '../aspects';
+import { addTagsToStack, RequiredTagsChecker, Tags } from '../aspects';
+import { requiredTags } from '../types';
 import { Stage } from '../types/stage';
 import { generateApiSubDomain, getRemovalPolicyFromStage } from '../utils';
-import { CfnWebACL, CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 
 export interface SnowStatelessStackProps extends cdk.StackProps {
   shared: {
@@ -60,11 +63,9 @@ export class SnowStatelessStack extends cdk.Stack {
       'snow:cost-allocation:Environment': `${stage}`,
     };
 
-    // constants
     const serviceName = `SnowService-${stage}`;
     const metricNamespace = `SnowService-${stage}`;
 
-    // add our lambda config
     const lambdaConfig = {
       LOG_LEVEL: 'DEBUG',
       POWERTOOLS_LOGGER_LOG_EVENT: 'true',
@@ -97,6 +98,7 @@ export class SnowStatelessStack extends cdk.Stack {
         },
         bundling: {
           minify: true,
+          externalModules: ['@aws-sdk/*'],
           commandHooks: {
             afterBundling: (inputDir: string, outputDir: string): string[] => [
               `cp ${inputDir}/atlassian-connect.json ${outputDir}`,
@@ -116,9 +118,9 @@ export class SnowStatelessStack extends cdk.Stack {
         },
       });
 
-    props.addonTable.grantFullAccess(snowServiceLambda);
-    props.installationTable.grantFullAccess(snowServiceLambda);
-    props.forgeTable.grantFullAccess(snowServiceLambda);
+    props.addonTable.grantReadWriteData(snowServiceLambda);
+    props.installationTable.grantReadWriteData(snowServiceLambda);
+    props.forgeTable.grantReadWriteData(snowServiceLambda);
 
     const defaultCorsPreflightOptions: apigw.CorsOptions = {
       allowOrigins: apigw.Cors.ALL_ORIGINS,
@@ -135,7 +137,6 @@ export class SnowStatelessStack extends cdk.Stack {
     }).api;
     api.applyRemovalPolicy(getRemovalPolicyFromStage(stage));
 
-    // root resource and method
     const defaultIntegration = new apigw.LambdaIntegration(snowServiceLambda, {
       proxy: true,
     });
@@ -148,17 +149,20 @@ export class SnowStatelessStack extends cdk.Stack {
       }),
     });
 
-    // add the api cloudfront distribution and domain name
-    new ApiCloudFrontDistribution(this, 'ApiCloudFrontDistribution', {
-      stageName: stage,
-      domainName,
-      apiSubDomain: generateApiSubDomain(stage, domainName),
-      domainCertificateArn,
-      api,
-      enabled: true,
-      comment: `${stage} api distribution`,
-      priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
-    });
+    const distributionAccessLogsBucket = new ApiCloudFrontDistribution(
+      this,
+      'ApiCloudFrontDistribution',
+      {
+        stageName: stage,
+        domainName,
+        apiSubDomain: generateApiSubDomain(stage, domainName),
+        domainCertificateArn,
+        api,
+        enabled: true,
+        comment: `${stage} api distribution`,
+        priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
+      },
+    ).accessLogsBucket;
 
     const rules: CfnWebACL.RuleProperty[] = [
       {
@@ -210,5 +214,77 @@ export class SnowStatelessStack extends cdk.Stack {
     webACLAssociation.node.addDependency(api);
 
     addTagsToStack(this, tags);
+
+    Aspects.of(this).add(new AwsSolutionsChecks({ verbose: true }));
+    cdk.Aspects.of(this).add(new RequiredTagsChecker(requiredTags));
+
+    NagSuppressions.addResourceSuppressions(distributionAccessLogsBucket, [
+      {
+        id: 'AwsSolutions-S1',
+        reason: 'This is the logging bucket for the CloudFront distribution',
+      },
+    ]);
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/SnowServiceLambda/ServiceRole/DefaultPolicy/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM5',
+          reason: 'This is the built in managed policy for x-ray',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/SnowServiceLambda/ServiceRole/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM4',
+          reason: 'This is the built in managed policy for x-ray',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/Api/ApiApi/CloudWatchRole/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM4',
+          reason:
+            'This is the built in managed policy pushing logs to CloudWatch from API Gateway',
+        },
+      ],
+    );
+
+    NagSuppressions.addStackSuppressions(this, [
+      {
+        id: 'AwsSolutions-APIG3',
+        reason:
+          'The authentication is done in the middleware on the function using the ACE framework',
+      },
+      {
+        id: 'AwsSolutions-COG4',
+        reason:
+          'The authentication is done in the middleware on the function using the ACE framework',
+      },
+      {
+        id: 'AwsSolutions-APIG4',
+        reason:
+          'The authentication is done in the middleware on the function using the ACE framework',
+      },
+      {
+        id: 'AwsSolutions-APIG2',
+        reason:
+          'The request validation is done in the middleware on the function using the ACE framework',
+      },
+      {
+        id: 'AwsSolutions-CFR2',
+        reason:
+          'The WAF has been added to API Gateway and not CloudFront - so it does exist',
+      },
+    ]);
   }
 }

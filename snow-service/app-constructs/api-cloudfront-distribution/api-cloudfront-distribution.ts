@@ -5,13 +5,10 @@ import * as cloudFront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as route53Targets from 'aws-cdk-lib/aws-route53-targets';
+import * as s3 from 'aws-cdk-lib/aws-s3';
 
-import { Duration, RemovalPolicy } from 'aws-cdk-lib';
-import {
-  CachePolicy,
-  OriginRequestPolicy,
-  ViewerProtocolPolicy,
-} from 'aws-cdk-lib/aws-cloudfront';
+import { RemovalPolicy } from 'aws-cdk-lib';
+import { ViewerProtocolPolicy } from 'aws-cdk-lib/aws-cloudfront';
 
 import { Construct } from 'constructs';
 
@@ -65,6 +62,7 @@ type FixedApiCloudFrontDistributionProps = Omit<
 
 export class ApiCloudFrontDistribution extends Construct {
   public readonly distribution: cloudFront.Distribution;
+  public readonly accessLogsBucket: s3.Bucket;
   private readonly api: apigw.RestApi;
 
   constructor(
@@ -78,12 +76,20 @@ export class ApiCloudFrontDistribution extends Construct {
 
     const edgeLambdas: cloudFront.EdgeLambda[] = props.edgeFunction
       ? [
-        {
-          functionVersion: props.edgeFunction.currentVersion,
-          eventType: cloudFront.LambdaEdgeEventType.VIEWER_REQUEST,
-        },
-      ]
+          {
+            functionVersion: props.edgeFunction.currentVersion,
+            eventType: cloudFront.LambdaEdgeEventType.VIEWER_REQUEST,
+          },
+        ]
       : [];
+
+    this.accessLogsBucket = new s3.Bucket(this, id + 'AccessLogs', {
+      enforceSSL: true,
+      autoDeleteObjects: true,
+      objectOwnership: s3.ObjectOwnership.OBJECT_WRITER,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      bucketName: `${props.stageName}-distribution-access-logs`,
+    });
 
     const fixedProps: FixedApiCloudFrontDistributionProps = {
       httpVersion: cloudFront.HttpVersion.HTTP3,
@@ -91,7 +97,8 @@ export class ApiCloudFrontDistribution extends Construct {
         edgeLambdas,
         responseHeadersPolicy:
           // https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-response-headers-policies.html#managed-response-headers-policies-security
-          cloudFront.ResponseHeadersPolicy.CORS_ALLOW_ALL_ORIGINS_WITH_PREFLIGHT,
+          cloudFront.ResponseHeadersPolicy
+            .CORS_ALLOW_ALL_ORIGINS_WITH_PREFLIGHT,
         origin: new origins.RestApiOrigin(this.api, {
           originPath: '/api',
           readTimeout: cdk.Duration.seconds(60),
@@ -106,6 +113,7 @@ export class ApiCloudFrontDistribution extends Construct {
       domainNames: [props.apiSubDomain],
       sslSupportMethod: cloudFront.SSLMethod.SNI,
       minimumProtocolVersion: cloudFront.SecurityPolicyProtocol.TLS_V1_2_2021,
+      logBucket: this.accessLogsBucket,
       certificate: certificateManager.Certificate.fromCertificateArn(
         this,
         id + 'Certificate',

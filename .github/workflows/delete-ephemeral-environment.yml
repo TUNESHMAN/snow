@@ -3,15 +3,15 @@ name: Delete Ephemeral Environments
 on:
   delete:
     branches:
-      - "*"
-      - "!main"
-      - "!master"
-      - "!dev"
-      - "!develop"
-      - "!uat"
-      - "!prod"
-      - "!production"
-      - "!staging"
+      - '*'
+      - '!main'
+      - '!master'
+      - '!dev'
+      - '!develop'
+      - '!uat'
+      - '!prod'
+      - '!production'
+      - '!staging'
 
 permissions:
   id-token: write
@@ -26,7 +26,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-    
+
       - name: Configure aws credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -40,12 +40,15 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - run: npm install
         working-directory: ./snow-service
-  
+
       - name: Set STAGE env push
         run: echo "STAGE=$(echo ${{ github.event.ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
-      
+
+      - name: Empty Logs Bucket
+        run: aws s3 rm s3://${{ env.STAGE }}-distribution-access-logs --recursive
+
       - name: Remove Ephemeral Stacks
         env:
           STAGE: ${{env.STAGE}}
-        run:  npx cdk destroy --all --force
+        run: npx cdk destroy --all --force
         working-directory: ./snow-service
