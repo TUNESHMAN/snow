@@ -1,9 +1,9 @@
 import * as cdk from 'aws-cdk-lib';
 import * as certificateManager from 'aws-cdk-lib/aws-certificatemanager';
 import * as cloudFront from 'aws-cdk-lib/aws-cloudfront';
-import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as route53Targets from 'aws-cdk-lib/aws-route53-targets';
+import * as s3 from 'aws-cdk-lib/aws-s3';
 
 import { Construct } from 'constructs';
 
@@ -65,11 +65,11 @@ export class WebCloudFrontDistribution extends Construct {
     const lambdaFunctionAssociations: cloudFront.LambdaFunctionAssociation[] =
       props.edgeFunction
         ? [
-            {
-              lambdaFunction: props.edgeFunction.currentVersion,
-              eventType: cloudFront.LambdaEdgeEventType.VIEWER_REQUEST,
-            },
-          ]
+          {
+            lambdaFunction: props.edgeFunction.currentVersion,
+            eventType: cloudFront.LambdaEdgeEventType.VIEWER_REQUEST,
+          },
+        ]
         : [];
 
     const fixedProps: FixedWebCloudFrontDistributionProps = {
@@ -101,7 +101,7 @@ export class WebCloudFrontDistribution extends Construct {
       loggingConfig: {
         bucket: new s3.Bucket(this, 'DistAccessLogs' + id, {
           bucketName:
-            `${props.stageName}-distribution-access-logs`.toLowerCase(),
+            `${props.stageName}-snow-distribution-access-logs`.toLowerCase(),
           objectOwnership: s3.ObjectOwnership.OBJECT_WRITER,
           autoDeleteObjects: true,
           removalPolicy: cdk.RemovalPolicy.DESTROY,
@@ -131,10 +131,10 @@ export class WebCloudFrontDistribution extends Construct {
           aliases: [
             ...(props.stageName === 'prod'
               ? [
-                  props.subDomain,
-                  `www.${props.subDomain}`,
-                  `*.${props.subDomain}`,
-                ]
+                props.subDomain,
+                `www.${props.subDomain}`,
+                `*.${props.subDomain}`,
+              ]
               : [props.subDomain]),
           ],
         },

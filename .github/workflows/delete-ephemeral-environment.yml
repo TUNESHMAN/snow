@@ -45,7 +45,7 @@ jobs:
         run: echo "STAGE=$(echo ${{ github.event.ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
 
       - name: Empty Logs Bucket
-        run: aws s3 rm s3://${{ env.STAGE }}-distribution-access-logs --recursive
+        run: aws s3 rm s3://${{ env.STAGE }}-snow-distribution-access-logs --recursive
 
       - name: Remove Ephemeral Stacks
         env:

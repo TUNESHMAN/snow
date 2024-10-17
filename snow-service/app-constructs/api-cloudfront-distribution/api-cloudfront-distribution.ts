@@ -76,11 +76,11 @@ export class ApiCloudFrontDistribution extends Construct {
 
     const edgeLambdas: cloudFront.EdgeLambda[] = props.edgeFunction
       ? [
-          {
-            functionVersion: props.edgeFunction.currentVersion,
-            eventType: cloudFront.LambdaEdgeEventType.VIEWER_REQUEST,
-          },
-        ]
+        {
+          functionVersion: props.edgeFunction.currentVersion,
+          eventType: cloudFront.LambdaEdgeEventType.VIEWER_REQUEST,
+        },
+      ]
       : [];
 
     this.accessLogsBucket = new s3.Bucket(this, id + 'AccessLogs', {
@@ -88,7 +88,7 @@ export class ApiCloudFrontDistribution extends Construct {
       autoDeleteObjects: true,
       objectOwnership: s3.ObjectOwnership.OBJECT_WRITER,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
-      bucketName: `${props.stageName}-distribution-access-logs`,
+      bucketName: `${props.stageName}-snow-distribution-access-logs`,
     });
 
     const fixedProps: FixedApiCloudFrontDistributionProps = {
