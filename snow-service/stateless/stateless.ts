@@ -40,6 +40,7 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
   addonTable: dynamodb.Table;
   forgeTable: dynamodb.Table;
   installationTable: dynamodb.Table;
+  serviceTable: dynamodb.Table;
 }
 
 export class SnowStatelessStack extends cdk.Stack {

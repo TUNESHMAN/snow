@@ -13,6 +13,7 @@ export interface SnowStatefulStackProps extends cdk.StackProps {
     addonTableName: string;
     forgeTableName: string;
     installationTableName: string;
+    serviceTableName: string;
   };
   shared: {
     stage: string;
@@ -23,13 +24,19 @@ export class SnowStatefulStack extends cdk.Stack {
   public addonTable: dynamodb.Table;
   public forgeTable: dynamodb.Table;
   public installationTable: dynamodb.Table;
+  public serviceTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props: SnowStatefulStackProps) {
     super(scope, id, props);
 
     const {
       shared: { stage },
-      stateful: { addonTableName, forgeTableName, installationTableName },
+      stateful: {
+        addonTableName,
+        forgeTableName,
+        installationTableName,
+        serviceTableName,
+      },
     } = props;
 
     const tags: Tags = {
@@ -74,6 +81,23 @@ export class SnowStatefulStack extends cdk.Stack {
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       removalPolicy: getRemovalPolicyFromStage(stage),
       pointInTimeRecovery: true,
+    });
+
+    this.serviceTable = new dynamodb.Table(this, 'ServiceTable', {
+      tableName: serviceTableName,
+      partitionKey: {
+        name: 'pk',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'sk',
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      removalPolicy: getRemovalPolicyFromStage(stage),
+      pointInTimeRecovery: true,
+      stream: dynamodb.StreamViewType.NEW_AND_OLD_IMAGES,
     });
 
     addTagsToStack(this, tags);
