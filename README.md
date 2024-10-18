@@ -50,7 +50,7 @@ To remove the solution please run `npm run remove` in the same folder.
  "deploy": "npm run cdkdeploy -- --profile AdministratorAccess-209479303682",
 ```
 
-You will see that we are using the correct profile of `AdministratorAccess-209479303682` which is done using AWS SSO and **all team members must use** (https://leighton.atlassian.net/wiki/spaces/AC/pages/2660761606/AWS+SSO+Configuration)
+You will see that we are using the correct profile of `AdministratorAccess-209479303682` which is done using AWS SSO and **all team members must use** (<https://leighton.atlassian.net/wiki/spaces/AC/pages/2660761606/AWS+SSO+Configuration>)
 
 ## Configuration Files
 
@@ -71,7 +71,7 @@ This runs the generate-config script passing in the correct stage (branch).
 
 The following steps discuss how we can install the application in Jira:
 
-- Log into https://snow-develop.atlassian.net
+- Log into <https://snow-develop.atlassian.net>
 - Click on '**Apps**' in the top menu bar.
 - Click on '**Manage Your Apps**'.
 - Click on:

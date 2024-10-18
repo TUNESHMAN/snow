@@ -1,8 +1,9 @@
 import {
-  getISOString,
-  isDateBeforeToday,
   addMonthsToISODate,
   adjustToFutureDate,
+  formatISODatetimeForScheduler,
+  getISOString,
+  isDateBeforeToday,
 } from './date-utils';
 
 describe('date-utils', () => {
@@ -55,6 +56,14 @@ describe('date-utils', () => {
       jest.setSystemTime(new Date(2024, 8, 24));
 
       expect(adjustToFutureDate('2024-09-24')).toEqual('2024-09-24');
+    });
+  });
+
+  describe('formatISODatetimeForScheduler', () => {
+    it('should return the date without the Z and milliseconds', () => {
+      expect(formatISODatetimeForScheduler('2024-08-01T08:30:10.000Z')).toEqual(
+        '2024-08-01T08:30:10',
+      );
     });
   });
 });

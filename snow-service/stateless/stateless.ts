@@ -2,8 +2,12 @@ import * as cdk from 'aws-cdk-lib';
 import * as apigw from 'aws-cdk-lib/aws-apigateway';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as lambdaEventSources from 'aws-cdk-lib/aws-lambda-event-sources';
 import * as nodeLambda from 'aws-cdk-lib/aws-lambda-nodejs';
+import * as scheduler from 'aws-cdk-lib/aws-scheduler';
+import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import * as path from 'path';
 
@@ -44,6 +48,10 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
 }
 
 export class SnowStatelessStack extends cdk.Stack {
+  private scheduleQueue: sqs.Queue;
+  private deadLetterQueue: sqs.Queue;
+  private serviceTable: dynamodb.Table;
+
   constructor(scope: Construct, id: string, props: SnowStatelessStackProps) {
     super(scope, id, props);
 
@@ -53,7 +61,10 @@ export class SnowStatelessStack extends cdk.Stack {
       stateless: {
         api: { domainCertificateArn, domainName },
       },
+      serviceTable,
     } = props;
+
+    this.serviceTable = serviceTable;
 
     const tags: Tags = {
       'snow:operations:StackId': 'Stateless',
@@ -77,6 +88,30 @@ export class SnowStatelessStack extends cdk.Stack {
       POWERTOOLS_TRACER_CAPTURE_RESPONSE: 'true',
       POWERTOOLS_METRICS_NAMESPACE: metricNamespace,
     };
+
+    this.scheduleQueue = new sqs.Queue(this, 'ReportProcessingQueue', {
+      queueName: `${stage}-snow-report-processing-schedule-queue`,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      enforceSSL: true,
+      deadLetterQueue: {
+        maxReceiveCount: 3,
+        queue: new sqs.Queue(this, 'ReportProcessingQueueDLQ', {
+          queueName: `${stage}-snow-report-processing-dlq`,
+          enforceSSL: true,
+          removalPolicy: cdk.RemovalPolicy.DESTROY,
+        }),
+      },
+    });
+
+    this.deadLetterQueue = new sqs.Queue(
+      this,
+      'ReportProcessingDeadLetterQueue',
+      {
+        queueName: `${stage}-snow-report-processing-dead-letter-queue`,
+        enforceSSL: true,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      },
+    );
 
     const snowServiceLambda: nodeLambda.NodejsFunction =
       new nodeLambda.NodejsFunction(this, 'SnowServiceLambda', {
@@ -118,6 +153,77 @@ export class SnowStatelessStack extends cdk.Stack {
           },
         },
       });
+
+    const scheduleGroup = new scheduler.CfnScheduleGroup(
+      this,
+      'ReportScheduleGroup',
+      {
+        name: `${stage}-snow-report-schedule-group`,
+      },
+    );
+
+    const launchRole = new iam.Role(this, 'SchedulerRole', {
+      assumedBy: new iam.ServicePrincipal('scheduler.amazonaws.com'),
+    });
+    new iam.Policy(this, 'SchedulePolicy', {
+      policyName: 'ScheduleToSendSqSMessage',
+      roles: [launchRole],
+      statements: [
+        new iam.PolicyStatement({
+          effect: iam.Effect.ALLOW,
+          actions: [
+            'sqs:SendMessage',
+            'sqs:GetQueueAttributes',
+            'sqs:GetQueueUrl',
+          ],
+          resources: [this.scheduleQueue.queueArn],
+        }),
+      ],
+    });
+
+    const snowStreamProcessorLambda: nodeLambda.NodejsFunction =
+      new nodeLambda.NodejsFunction(this, 'StreamProcessorLambda', {
+        functionName: `${stage}-snow-stream-processor`,
+        runtime: lambda.Runtime.NODEJS_20_X,
+        entry: path.join(
+          __dirname,
+          '../stateless/src/adapters/primary/stream-processor/stream-processor.adapter.ts',
+        ),
+        memorySize: 1024,
+        handler: 'handler',
+        tracing: lambda.Tracing.ACTIVE,
+        bundling: {
+          minify: true,
+          sourceMap: true,
+          externalModules: ['@aws-sdk/*'],
+        },
+        environment: {
+          ...lambdaConfig,
+          SCHEDULE_GROUP_NAME: scheduleGroup.name as string,
+          SCHEDULE_ROLE_ARN: launchRole.roleArn,
+          QUEUE_ARN: this.scheduleQueue.queueArn,
+          DEAD_LETTER_QUEUE_ARN: this.deadLetterQueue.queueArn,
+        },
+        initialPolicy: [
+          new iam.PolicyStatement({
+            actions: [
+              'scheduler:CreateSchedule',
+              'iam:PassRole',
+              'scheduler:CreateScheduleGroup',
+            ],
+            resources: ['*'],
+          }),
+        ],
+      });
+
+    snowStreamProcessorLambda.addEventSource(
+      new lambdaEventSources.DynamoEventSource(this.serviceTable, {
+        startingPosition: lambda.StartingPosition.LATEST,
+        batchSize: 10,
+        retryAttempts: 1,
+        reportBatchItemFailures: true,
+      }),
+    );
 
     props.addonTable.grantReadWriteData(snowServiceLambda);
     props.installationTable.grantReadWriteData(snowServiceLambda);
@@ -250,12 +356,45 @@ export class SnowStatelessStack extends cdk.Stack {
 
     NagSuppressions.addResourceSuppressionsByPath(
       this,
+      `/SnowStatelessStack-${stage}/StreamProcessorLambda/ServiceRole/DefaultPolicy/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM5',
+          reason: 'This is the built in managed policy for x-ray',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/StreamProcessorLambda/ServiceRole/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM4',
+          reason: 'This is the built in managed policy for x-ray',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
       `/SnowStatelessStack-${stage}/Api/ApiApi/CloudWatchRole/Resource`,
       [
         {
           id: 'AwsSolutions-IAM4',
           reason:
             'This is the built in managed policy pushing logs to CloudWatch from API Gateway',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/ReportProcessingDeadLetterQueue/Resource`,
+      [
+        {
+          id: 'AwsSolutions-SQS3',
+          reason: 'DLQ doesn`t need a DLQ',
         },
       ],
     );
