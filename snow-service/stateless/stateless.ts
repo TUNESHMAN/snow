@@ -362,17 +362,9 @@ export class SnowStatelessStack extends cdk.Stack {
         },
         environment: {
           EMAIL_QUEUE_URL: this.emailQueue.queueUrl,
-          FROM_EMAIL_ADDRESS: fromEmailAddress,
           ...lambdaConfig,
         },
       });
-
-    queueProcessorLambda.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: ['ses:SendEmail', 'ses:SendRawEmail'],
-        resources: ['*'],
-      }),
-    );
 
     this.emailQueue.grantSendMessages(queueProcessorLambda);
 
@@ -404,8 +396,16 @@ export class SnowStatelessStack extends cdk.Stack {
         },
         environment: {
           ...lambdaConfig,
+          FROM_EMAIL_ADDRESS: fromEmailAddress,
         },
       });
+
+    emailProcessorLambda.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['ses:SendEmail', 'ses:SendRawEmail'],
+        resources: ['*'],
+      }),
+    );
 
     emailProcessorLambda.addEventSource(
       new lambdaEventSources.SqsEventSource(this.emailQueue, {
