@@ -128,14 +128,14 @@ The following diagram shows at a high level the conceptual links between entitie
 
 #### 3. Reports for a User (we can have 1..n)
 
-| Field        | Type     | Description                  |
-| ------------ | -------- | ---------------------------- |
-| PK           | `string` | `USER#<userId>`              |
-| SK           | `string` | `REPORT#<reportId>`          |
-| created      | `string` | ISO 8601 Date/Time           |
-| updated      | `string` | ISO 8601 Date/Time           |
-| reportTypeId | `string` | ID of the report type        |
-| personaId    | `string` | ID of the associated persona |
+| Field         | Type     | Description                  |
+| ------------- | -------- | ---------------------------- |
+| PK            | `string` | `USER#<userId>`              |
+| SK            | `string` | `REPORT#<reportId>`          |
+| created       | `string` | ISO 8601 Date/Time           |
+| updated       | `string` | ISO 8601 Date/Time           |
+| reportTypeId  | `string` | ID of the report type        |
+| personaTypeId | `string` | ID of the associated persona |
 
 | Access Pattern                 | Query Type | Key Condition Expression                            | Filter Expression |
 | ------------------------------ | ---------- | --------------------------------------------------- | ----------------- |

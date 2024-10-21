@@ -1,0 +1,78 @@
+export const schema = {
+  $schema: 'http://json-schema.org/draft-07/schema#',
+  type: 'object',
+  properties: {
+    id: {
+      type: 'string',
+      pattern:
+        '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+      description: 'The Report ID in UUID format',
+    },
+    pk: {
+      type: 'string',
+      pattern:
+        '^USER#[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      description:
+        'Primary key in the format `USER#<userId>` where userId is a UUID v4',
+    },
+    sk: {
+      type: 'string',
+      pattern:
+        '^REPORT#[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      description:
+        'Sort key in the format `REPORT#<reportId>` where reportId is a UUID v4',
+    },
+    reminderDate: {
+      type: 'string',
+      format: 'date-time',
+      description: 'ISO 8601 Date/Time for when the report is scheduled for',
+    },
+    type: {
+      type: 'string',
+      enum: ['REPORT'],
+      description: 'The type of entity',
+    },
+    userEmail: {
+      type: 'string',
+      format: 'email',
+      description: 'The users email who we are sending the email to',
+    },
+    created: {
+      type: 'string',
+      format: 'date-time',
+      description: 'ISO 8601 Date/Time for when the report was created',
+    },
+    updated: {
+      type: 'string',
+      format: 'date-time',
+      description: 'ISO 8601 Date/Time for when the report was last updated',
+    },
+    reportTypeId: {
+      type: 'string',
+      pattern:
+        '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      description: 'UUID v4 for the report type ID',
+    },
+    personaTypeId: {
+      type: 'string',
+      pattern:
+        '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      description: 'UUID v4 for the associated persona ID',
+    },
+  },
+  required: [
+    'id',
+    'pk',
+    'sk',
+    'created',
+    'updated',
+    'type',
+    'userEmail',
+    'reportTypeId',
+    'personaTypeId',
+    'reminderDate',
+  ],
+  additionalProperties: false,
+  minProperties: 10,
+  maxProperties: 10,
+};

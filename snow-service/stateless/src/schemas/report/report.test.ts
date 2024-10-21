@@ -1,0 +1,166 @@
+import { Entity } from '@dto/entity';
+import { Report } from '@dto/report';
+import { schemaValidator } from '@shared';
+import { schema } from './report';
+
+let report: Report = {
+  id: 'b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
+  pk: 'USER#f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+  sk: 'REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
+  reminderDate: '2024-11-15T14:30:00Z',
+  type: Entity.Report,
+  userEmail: 'user@example.com',
+  created: '2024-10-21T12:00:00Z',
+  updated: '2024-10-21T12:30:00Z',
+  reportTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
+  personaTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
+};
+
+describe('report-schema', () => {
+  it('should validate correctly with a correct object', () => {
+    expect(() => schemaValidator(schema, report)).not.toThrow();
+  });
+
+  it('should throw an error if we have over posted properties', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      extraProp: 'extra-prop',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the id is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      id: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the pk is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      pk: '550e8400-e29b-41d4-a716-446655440000',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the sk is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      sk: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the created date is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      created: '10-10-2024',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the updated date is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      updated: '10-10-2024',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the type is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      type: 'SOMETHING',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the reportTypeId is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      reportTypeId: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the personaTypeId is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      personaTypeId: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the reminder date is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      reminderDate: '10-10-2024',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the personaTypeId is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      userEmail: 'test@',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+});

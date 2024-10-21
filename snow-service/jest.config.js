@@ -12,6 +12,7 @@ module.exports = {
     '^@entity/(.*)': '<rootDir>/stateless/src/entity/$1',
     '^@schemas/(.*)': '<rootDir>/stateless/src/schemas/$1',
     '^@shared/(.*)': '<rootDir>/stateless/src/shared/$1',
+    '^@shared(.*)$': '<rootDir>/stateless/src/shared$1',
     '^@errors/(.*)': '<rootDir>/stateless/src/errors/$1',
     '^@repositories/(.*)': '<rootDir>/stateless/src/repositories/$1',
     '^@events/(.*)': '<rootDir>/stateless/src/events/$1',

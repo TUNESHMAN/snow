@@ -1,61 +1,52 @@
-import {
-  DynamoDBClient,
-  GetItemCommand,
-  PutItemCommand,
-} from '@aws-sdk/client-dynamodb';
-import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
+import { DynamoDBClient, GetItemCommand } from '@aws-sdk/client-dynamodb';
+import { unmarshall } from '@aws-sdk/util-dynamodb';
 
-import { Order } from '@dto/orders';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
-import { config } from '@config';
-import { logger } from '@shared/index';
+
+interface KeySchema {
+  pk: string;
+  sk?: string;
+}
 
 const dynamoDb = new DynamoDBClient({});
 
-export async function getOrderById(orderId: string): Promise<Order> {
-  const tableName = config.get('tableName');
+// Example usage:
+// const user: User = await getById<User>({ pk: userId, sk: optionalSortKey }, "users");
+export async function getById<T>(
+  keys: KeySchema,
+  tableName: string,
+): Promise<T> {
+  const keyParams: { [key: string]: any } = {
+    pk: { S: keys.pk },
+  };
+
+  if (keys.sk) {
+    keyParams['sk'] = { S: keys.sk };
+  }
 
   const params = {
     TableName: tableName,
-    Key: {
-      id: { S: orderId },
-    },
+    Key: keyParams,
   };
 
   try {
     const data = await dynamoDb.send(new GetItemCommand(params));
 
     if (!data.Item) {
-      throw new ResourceNotFoundError(`order with ID ${orderId} not found`);
+      throw new ResourceNotFoundError(
+        `Item with keys pk: ${keys.pk}, sk: ${keys.sk} not found`,
+      );
     }
 
-    const order = unmarshall(data.Item) as Order;
+    const item = unmarshall(data.Item) as T;
 
-    logger.info(`order with ID ${orderId} retrieved successfully`);
+    console.log(
+      `Item with pk: ${keys.pk}, sk: ${keys.sk} retrieved successfully`,
+    );
 
-    return order;
+    return item;
   } catch (error) {
-    console.error('error retrieving order:', error);
-    throw error;
-  }
-}
-
-export async function createOrder(newOrder: Order): Promise<Order> {
-  const tableName = config.get('tableName');
-
-  const params = {
-    TableName: tableName,
-    Item: marshall(newOrder),
-  };
-
-  try {
-    await dynamoDb.send(new PutItemCommand(params));
-
-    logger.info(`order created with ${newOrder.id} into ${tableName}`);
-
-    return newOrder;
-  } catch (error) {
-    console.error('error creating order:', error);
+    console.error('Error retrieving item:', error);
     throw error;
   }
 }

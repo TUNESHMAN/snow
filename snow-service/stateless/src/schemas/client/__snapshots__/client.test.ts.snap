@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`client-schema should throw an error if the created date is not in the correct format 1`] = `"[{"instancePath":"/created","schemaPath":"#/properties/created/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
+
+exports[`client-schema should throw an error if the id is not in the correct format 1`] = `"[{"instancePath":"/id","schemaPath":"#/properties/id/pattern","keyword":"pattern","params":{"pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},"message":"must match pattern \\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\""}]"`;
+
+exports[`client-schema should throw an error if the pk is not in the correct format 1`] = `"[{"instancePath":"/pk","schemaPath":"#/properties/pk/pattern","keyword":"pattern","params":{"pattern":"^CLIENT#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},"message":"must match pattern \\"^CLIENT#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\""}]"`;
+
+exports[`client-schema should throw an error if the sk is not in the correct format 1`] = `"[{"instancePath":"/sk","schemaPath":"#/properties/sk/enum","keyword":"enum","params":{"allowedValues":["#CLIENT"]},"message":"must be equal to one of the allowed values"}]"`;
+
+exports[`client-schema should throw an error if the type is not in the correct format 1`] = `"[{"instancePath":"/type","schemaPath":"#/properties/type/enum","keyword":"enum","params":{"allowedValues":["CLIENT"]},"message":"must be equal to one of the allowed values"}]"`;
+
+exports[`client-schema should throw an error if the updated date is not in the correct format 1`] = `"[{"instancePath":"/updated","schemaPath":"#/properties/updated/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
+
+exports[`client-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":6},"message":"must NOT have more than 6 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;

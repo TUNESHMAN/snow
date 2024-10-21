@@ -1,4 +1,5 @@
 import * as cdk from 'aws-cdk-lib';
+import { Aspects } from 'aws-cdk-lib';
 import * as apigw from 'aws-cdk-lib/aws-apigateway';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
@@ -11,7 +12,6 @@ import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import * as path from 'path';
 
-import { Aspects } from 'aws-cdk-lib';
 import { CfnWebACL, CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 import { Construct } from 'constructs';
 import { ApiCloudFrontDistribution, RestApi } from '../app-constructs';
@@ -48,8 +48,10 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
 }
 
 export class SnowStatelessStack extends cdk.Stack {
+  private emailQueue: sqs.Queue;
+  private emailDeadLetterQueue: sqs.Queue;
   private scheduleQueue: sqs.Queue;
-  private deadLetterQueue: sqs.Queue;
+  private scheduleDeadLetterQueue: sqs.Queue;
   private serviceTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props: SnowStatelessStackProps) {
@@ -103,7 +105,7 @@ export class SnowStatelessStack extends cdk.Stack {
       },
     });
 
-    this.deadLetterQueue = new sqs.Queue(
+    this.scheduleDeadLetterQueue = new sqs.Queue(
       this,
       'ReportProcessingDeadLetterQueue',
       {
@@ -202,7 +204,7 @@ export class SnowStatelessStack extends cdk.Stack {
           SCHEDULE_GROUP_NAME: scheduleGroup.name as string,
           SCHEDULE_ROLE_ARN: launchRole.roleArn,
           QUEUE_ARN: this.scheduleQueue.queueArn,
-          DEAD_LETTER_QUEUE_ARN: this.deadLetterQueue.queueArn,
+          DEAD_LETTER_QUEUE_ARN: this.scheduleDeadLetterQueue.queueArn,
         },
         initialPolicy: [
           new iam.PolicyStatement({
@@ -320,6 +322,82 @@ export class SnowStatelessStack extends cdk.Stack {
     );
     webACLAssociation.node.addDependency(api);
 
+    const queueProcessorLambda: nodeLambda.NodejsFunction =
+      new nodeLambda.NodejsFunction(this, 'QueueProcessorLambda', {
+        functionName: `${stage}-snow-queue-processor`,
+        runtime: lambda.Runtime.NODEJS_20_X,
+        entry: path.join(
+          __dirname,
+          '../stateless/src/adapters/primary/queue-processor/queue-processor.adapter.ts',
+        ),
+        memorySize: 1024,
+        handler: 'handler',
+        tracing: lambda.Tracing.ACTIVE,
+        bundling: {
+          minify: true,
+          sourceMap: true,
+          externalModules: ['@aws-sdk/*'],
+        },
+        environment: {
+          ...lambdaConfig,
+        },
+      });
+
+    queueProcessorLambda.addEventSource(
+      new lambdaEventSources.SqsEventSource(this.scheduleQueue, {
+        batchSize: 10,
+        maxConcurrency: 2,
+        reportBatchItemFailures: true,
+      }),
+    );
+
+    this.emailDeadLetterQueue = new sqs.Queue(this, 'EmailDeadLetterQueue', {
+      queueName: `${stage}-snow-email-dead-letter-queue`,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      enforceSSL: true,
+    });
+
+    this.emailQueue = new sqs.Queue(this, 'EmailQueue', {
+      queueName: `${stage}-snow-email-queue`,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      deadLetterQueue: {
+        maxReceiveCount: 3,
+        queue: this.emailDeadLetterQueue,
+      },
+      enforceSSL: true,
+    });
+
+    this.emailQueue.grantSendMessages(queueProcessorLambda);
+
+    const emailProcessorLambda: nodeLambda.NodejsFunction =
+      new nodeLambda.NodejsFunction(this, 'EmailProcessorLambda', {
+        functionName: `${stage}-snow-email-processor`,
+        runtime: lambda.Runtime.NODEJS_20_X,
+        entry: path.join(
+          __dirname,
+          '../stateless/src/adapters/primary/email-processor/email-processor.adapter.ts',
+        ),
+        memorySize: 1024,
+        handler: 'handler',
+        tracing: lambda.Tracing.ACTIVE,
+        bundling: {
+          minify: true,
+          sourceMap: true,
+          externalModules: ['@aws-sdk/*'],
+        },
+        environment: {
+          ...lambdaConfig,
+        },
+      });
+
+    emailProcessorLambda.addEventSource(
+      new lambdaEventSources.SqsEventSource(this.emailQueue, {
+        batchSize: 10,
+        maxConcurrency: 2,
+        reportBatchItemFailures: true,
+      }),
+    );
+
     addTagsToStack(this, tags);
 
     Aspects.of(this).add(new AwsSolutionsChecks({ verbose: true }));
@@ -395,6 +473,53 @@ export class SnowStatelessStack extends cdk.Stack {
         {
           id: 'AwsSolutions-SQS3',
           reason: 'DLQ doesn`t need a DLQ',
+        },
+      ],
+    );
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/QueueProcessorLambda/ServiceRole/DefaultPolicy/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM5',
+          reason:
+            'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/QueueProcessorLambda/ServiceRole/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM4',
+          reason:
+            'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/EmailProcessorLambda/ServiceRole/DefaultPolicy/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM5',
+          reason:
+            'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/EmailProcessorLambda/ServiceRole/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM4',
+          reason:
+            'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
         },
       ],
     );
