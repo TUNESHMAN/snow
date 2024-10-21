@@ -1,6 +1,11 @@
+import { publishMessage } from '@adapters/secondary/queue-adapter';
 import { Report } from '@dto/report';
 import { logger } from '@shared';
 import { SQSRecord } from 'aws-lambda';
+
+import { config } from '@config';
+
+const emailQueueUrl = config.get('emailQueueUrl');
 
 export async function queueProcessorUseCase(
   newEvent: SQSRecord,
@@ -14,7 +19,8 @@ export async function queueProcessorUseCase(
   // TODO - here we need to:
   // 1. Get data from Jira.
   // 2. Run it through Amazon Bedrock.
-  // 3. Put the email onto the queue.
+
+  await publishMessage(emailQueueUrl, report);
 
   return newEvent;
 }

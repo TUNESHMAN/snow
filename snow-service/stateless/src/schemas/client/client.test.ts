@@ -1,4 +1,5 @@
 import { Client } from '@dto/client';
+import { Entity } from '@dto/entity';
 import { schemaValidator } from '@shared';
 import { schema } from './client';
 
@@ -8,7 +9,7 @@ let client: Client = {
   sk: '#CLIENT',
   created: '2024-10-21T10:00:00Z',
   updated: '2024-10-21T12:00:00Z',
-  type: 'CLIENT',
+  type: Entity.Client,
 };
 
 describe('client-schema', () => {

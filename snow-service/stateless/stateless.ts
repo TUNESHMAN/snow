@@ -29,6 +29,9 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
       logLevel: 'DEBUG' | 'INFO' | 'ERROR';
       logEvent: 'true' | 'false';
     };
+    email: {
+      fromEmailAddress: string;
+    };
   };
   stateful: {
     addonTableName: string;
@@ -58,7 +61,10 @@ export class SnowStatelessStack extends cdk.Stack {
     super(scope, id, props);
 
     const {
-      shared: { stage },
+      shared: {
+        stage,
+        email: { fromEmailAddress },
+      },
       stateful: { addonTableName, forgeTableName, installationTableName },
       stateless: {
         api: { domainCertificateArn, domainName },
@@ -322,6 +328,22 @@ export class SnowStatelessStack extends cdk.Stack {
     );
     webACLAssociation.node.addDependency(api);
 
+    this.emailDeadLetterQueue = new sqs.Queue(this, 'EmailDeadLetterQueue', {
+      queueName: `${stage}-snow-email-dead-letter-queue`,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      enforceSSL: true,
+    });
+
+    this.emailQueue = new sqs.Queue(this, 'EmailQueue', {
+      queueName: `${stage}-snow-email-queue`,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      deadLetterQueue: {
+        maxReceiveCount: 3,
+        queue: this.emailDeadLetterQueue,
+      },
+      enforceSSL: true,
+    });
+
     const queueProcessorLambda: nodeLambda.NodejsFunction =
       new nodeLambda.NodejsFunction(this, 'QueueProcessorLambda', {
         functionName: `${stage}-snow-queue-processor`,
@@ -339,9 +361,12 @@ export class SnowStatelessStack extends cdk.Stack {
           externalModules: ['@aws-sdk/*'],
         },
         environment: {
+          EMAIL_QUEUE_URL: this.emailQueue.queueUrl,
           ...lambdaConfig,
         },
       });
+
+    this.emailQueue.grantSendMessages(queueProcessorLambda);
 
     queueProcessorLambda.addEventSource(
       new lambdaEventSources.SqsEventSource(this.scheduleQueue, {
@@ -350,22 +375,6 @@ export class SnowStatelessStack extends cdk.Stack {
         reportBatchItemFailures: true,
       }),
     );
-
-    this.emailDeadLetterQueue = new sqs.Queue(this, 'EmailDeadLetterQueue', {
-      queueName: `${stage}-snow-email-dead-letter-queue`,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
-      enforceSSL: true,
-    });
-
-    this.emailQueue = new sqs.Queue(this, 'EmailQueue', {
-      queueName: `${stage}-snow-email-queue`,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
-      deadLetterQueue: {
-        maxReceiveCount: 3,
-        queue: this.emailDeadLetterQueue,
-      },
-      enforceSSL: true,
-    });
 
     this.emailQueue.grantSendMessages(queueProcessorLambda);
 
@@ -387,8 +396,16 @@ export class SnowStatelessStack extends cdk.Stack {
         },
         environment: {
           ...lambdaConfig,
+          FROM_EMAIL_ADDRESS: fromEmailAddress,
         },
       });
+
+    emailProcessorLambda.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['ses:SendEmail', 'ses:SendRawEmail'],
+        resources: ['*'],
+      }),
+    );
 
     emailProcessorLambda.addEventSource(
       new lambdaEventSources.SqsEventSource(this.emailQueue, {
