@@ -322,6 +322,22 @@ export class SnowStatelessStack extends cdk.Stack {
     );
     webACLAssociation.node.addDependency(api);
 
+    this.emailDeadLetterQueue = new sqs.Queue(this, 'EmailDeadLetterQueue', {
+      queueName: `${stage}-snow-email-dead-letter-queue`,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      enforceSSL: true,
+    });
+
+    this.emailQueue = new sqs.Queue(this, 'EmailQueue', {
+      queueName: `${stage}-snow-email-queue`,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      deadLetterQueue: {
+        maxReceiveCount: 3,
+        queue: this.emailDeadLetterQueue,
+      },
+      enforceSSL: true,
+    });
+
     const queueProcessorLambda: nodeLambda.NodejsFunction =
       new nodeLambda.NodejsFunction(this, 'QueueProcessorLambda', {
         functionName: `${stage}-snow-queue-processor`,
@@ -353,22 +369,6 @@ export class SnowStatelessStack extends cdk.Stack {
         reportBatchItemFailures: true,
       }),
     );
-
-    this.emailDeadLetterQueue = new sqs.Queue(this, 'EmailDeadLetterQueue', {
-      queueName: `${stage}-snow-email-dead-letter-queue`,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
-      enforceSSL: true,
-    });
-
-    this.emailQueue = new sqs.Queue(this, 'EmailQueue', {
-      queueName: `${stage}-snow-email-queue`,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
-      deadLetterQueue: {
-        maxReceiveCount: 3,
-        queue: this.emailDeadLetterQueue,
-      },
-      enforceSSL: true,
-    });
 
     this.emailQueue.grantSendMessages(queueProcessorLambda);
 
