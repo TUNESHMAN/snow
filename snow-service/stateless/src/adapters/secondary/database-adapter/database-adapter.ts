@@ -1,5 +1,6 @@
 import { DynamoDBClient, GetItemCommand } from '@aws-sdk/client-dynamodb';
 import { unmarshall } from '@aws-sdk/util-dynamodb';
+import { logger } from '@shared';
 
 import { ResourceNotFoundError } from '@errors/resource-not-found';
 
@@ -34,19 +35,19 @@ export async function getById<T>(
 
     if (!data.Item) {
       throw new ResourceNotFoundError(
-        `Item with keys pk: ${keys.pk}, sk: ${keys.sk} not found`,
+        `item with keys pk: ${keys.pk}, sk: ${keys.sk} not found`,
       );
     }
 
     const item = unmarshall(data.Item) as T;
 
-    console.log(
-      `Item with pk: ${keys.pk}, sk: ${keys.sk} retrieved successfully`,
+    logger.debug(
+      `item with pk: ${keys.pk}, sk: ${keys.sk} retrieved successfully`,
     );
 
     return item;
   } catch (error) {
-    console.error('Error retrieving item:', error);
+    logger.error(`error retrieving item: ${error}`);
     throw error;
   }
 }

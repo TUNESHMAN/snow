@@ -49,4 +49,10 @@ export const config = convict({
     env: 'FROM_EMAIL_ADDRESS',
     nullable: false,
   },
+  emailQueueUrl: {
+    doc: 'The queue url of the email queue',
+    default: '',
+    env: 'EMAIL_QUEUE_URL',
+    nullable: false,
+  },
 }).validate({ allowed: 'strict' });

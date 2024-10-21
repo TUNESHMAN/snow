@@ -339,9 +339,12 @@ export class SnowStatelessStack extends cdk.Stack {
           externalModules: ['@aws-sdk/*'],
         },
         environment: {
+          EMAIL_QUEUE_URL: this.emailQueue.queueUrl,
           ...lambdaConfig,
         },
       });
+
+    this.emailQueue.grantSendMessages(queueProcessorLambda);
 
     queueProcessorLambda.addEventSource(
       new lambdaEventSources.SqsEventSource(this.scheduleQueue, {
