@@ -9,6 +9,9 @@ export interface EnvironmentConfig {
       logLevel: 'DEBUG' | 'INFO' | 'ERROR';
       logEvent: 'true' | 'false';
     };
+    email: {
+      fromEmailAddress: string;
+    };
   };
   env: {
     account: string;
@@ -40,6 +43,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           serviceName: `snow-service-${Stage.test}`,
           metricNamespace: `snow-${Stage.test}`,
           stage: Stage.test,
+          email: {
+            fromEmailAddress: 'noreply@test.snow.leightonlabs.com',
+          },
         },
         stateless: {
           api: {
@@ -69,6 +75,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           serviceName: `snow-service-${Stage.staging}`,
           metricNamespace: `snow-${Stage.staging}`,
           stage: Stage.staging,
+          email: {
+            fromEmailAddress: 'noreply@staging.snow.leightonlabs.com',
+          },
         },
         stateless: {
           api: {
@@ -98,6 +107,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           serviceName: `snow-service-${Stage.prod}`,
           metricNamespace: `snow-${Stage.prod}`,
           stage: Stage.prod,
+          email: {
+            fromEmailAddress: 'noreply@snow.leightonlabs.com',
+          },
         },
         stateless: {
           api: {
@@ -127,6 +139,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           serviceName: `snow-service-${Stage.develop}`,
           metricNamespace: `snow-${Stage.develop}`,
           stage: Stage.develop,
+          email: {
+            fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
+          },
         },
         stateless: {
           api: {
@@ -156,6 +171,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           serviceName: `snow-service-${stage}`,
           metricNamespace: `snow-${stage}`,
           stage: stage,
+          email: {
+            fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
+          },
         },
         stateless: {
           api: {

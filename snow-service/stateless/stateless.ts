@@ -29,6 +29,9 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
       logLevel: 'DEBUG' | 'INFO' | 'ERROR';
       logEvent: 'true' | 'false';
     };
+    email: {
+      fromEmailAddress: string;
+    };
   };
   stateful: {
     addonTableName: string;
@@ -58,7 +61,10 @@ export class SnowStatelessStack extends cdk.Stack {
     super(scope, id, props);
 
     const {
-      shared: { stage },
+      shared: {
+        stage,
+        email: { fromEmailAddress },
+      },
       stateful: { addonTableName, forgeTableName, installationTableName },
       stateless: {
         api: { domainCertificateArn, domainName },
@@ -356,9 +362,17 @@ export class SnowStatelessStack extends cdk.Stack {
         },
         environment: {
           EMAIL_QUEUE_URL: this.emailQueue.queueUrl,
+          FROM_EMAIL_ADDRESS: fromEmailAddress,
           ...lambdaConfig,
         },
       });
+
+    queueProcessorLambda.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['ses:SendEmail', 'ses:SendRawEmail'],
+        resources: ['*'],
+      }),
+    );
 
     this.emailQueue.grantSendMessages(queueProcessorLambda);
 
