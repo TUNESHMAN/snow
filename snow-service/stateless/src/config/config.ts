@@ -61,4 +61,10 @@ export const config = convict({
     env: 'ATLASSIAN_AUTHORISATION_URL',
     nullable: false,
   },
+  bedrockModelId: {
+    doc: 'The selected model to run our prompts',
+    default: '',
+    env: 'AWS_BEDROCK_MODEL_ID',
+    nullable: false,
+  },
 }).validate({ allowed: 'strict' });
