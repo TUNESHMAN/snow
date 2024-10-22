@@ -61,4 +61,10 @@ export const config = convict({
     env: 'ATLASSIAN_AUTHORISATION_URL',
     nullable: false,
   },
+  lambdaTaskRoot: {
+    doc: 'The path to the Lambda function code',
+    default: '',
+    env: 'LAMBDA_TASK_ROOT',
+    nullable: false,
+  },
 }).validate({ allowed: 'strict' });

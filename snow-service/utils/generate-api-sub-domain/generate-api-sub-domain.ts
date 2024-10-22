@@ -1,19 +1,18 @@
 import { Stage } from '../../types';
 
-export function generateApiSubDomain(
+export function generateApiSubDomain (
   stageName: string,
-  domainName: string,
 ): string {
   switch (stageName) {
     case Stage.prod:
-      return `api.${domainName}`.toLowerCase();
+      return `api.snow.leightonlabs.com`;
     case Stage.develop:
-      return `api-develop.${domainName}`.toLowerCase();
+      return `api.develop.snow.leightonlabs.com`;
     case Stage.staging:
-      return `api-staging.${domainName}`.toLowerCase();
+      return `api.staging.snow.leightonlabs.com`;
     case Stage.test:
-      return `api-test.${domainName}`.toLowerCase();
+      return `api.test.snow.leightonlabs.com`;
     default:
-      return `api-${stageName}.${domainName}`.toLowerCase();
+      return `api-${stageName}.develop.snow.leightonlabs.com`;
   }
 }

@@ -1,5 +1,5 @@
-import * as apigw from 'aws-cdk-lib/aws-apigateway';
 import * as cdk from 'aws-cdk-lib';
+import * as apigw from 'aws-cdk-lib/aws-apigateway';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
 import { Stage } from 'types';
@@ -38,15 +38,15 @@ export class RestApi extends Construct {
     // Determine CORS options based on the stageName
     const corsOptions =
       props.stageName !== Stage.staging &&
-      props.stageName !== Stage.prod &&
-      props.stageName !== Stage.test
+        props.stageName !== Stage.prod &&
+        props.stageName !== Stage.test
         ? {
-            // default to allowing all CORS headers for other stages (ephemeral)
-            allowOrigins: apigw.Cors.ALL_ORIGINS,
-            allowCredentials: true,
-            allowMethods: ['OPTIONS', 'POST', 'GET', 'PUT', 'DELETE', 'PATCH'],
-            allowHeaders: ['*'],
-          }
+          // default to allowing all CORS headers for other stages (ephemeral)
+          allowOrigins: apigw.Cors.ALL_ORIGINS,
+          allowCredentials: true,
+          allowMethods: ['OPTIONS', 'POST', 'GET', 'PUT', 'DELETE', 'PATCH'],
+          allowHeaders: ['*'],
+        }
         : props.defaultCorsPreflightOptions;
 
     const fixedProps: FixedApiProps = {
