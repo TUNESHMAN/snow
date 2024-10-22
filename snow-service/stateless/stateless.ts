@@ -32,6 +32,7 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
     email: {
       fromEmailAddress: string;
     };
+    atlassianAuthorizationUrl: string;
   };
   stateful: {
     addonTableName: string;
@@ -64,6 +65,7 @@ export class SnowStatelessStack extends cdk.Stack {
       shared: {
         stage,
         email: { fromEmailAddress },
+        atlassianAuthorizationUrl,
       },
       stateful: { addonTableName, forgeTableName, installationTableName },
       stateless: {
@@ -362,6 +364,7 @@ export class SnowStatelessStack extends cdk.Stack {
         },
         environment: {
           EMAIL_QUEUE_URL: this.emailQueue.queueUrl,
+          ATLASSIAN_AUTHORISATION_URL: atlassianAuthorizationUrl,
           ...lambdaConfig,
         },
       });

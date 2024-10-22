@@ -1,5 +1,7 @@
+import { BoardsResponse } from '@adapters/secondary/jira-adapter';
+import { getAllBoards } from '@use-cases/get-all-boards';
 import { AddOn } from 'atlassian-connect-express';
-import { Request, Response, Express } from 'express';
+import { Express, Request, Response } from 'express';
 
 export default function routes(app: Express, addon: AddOn) {
   // Redirect root path to /atlassian-connect.json,
@@ -40,28 +42,17 @@ export default function routes(app: Express, addon: AddOn) {
   );
 
   app.get('/projects', addon.authenticate(), (req: Request, res: Response) => {
-    //  app.get('/hello-world', (req: Request, res: Response) => {
-    console.log(req);
-    const httpClient = addon.httpClient(req);
     try {
-      httpClient.get(
-        '/rest/agile/1.0/board',
-        (err: any, resp: any, data: any) => {
-          console.log('DATA: ', data);
-          data = JSON.parse(data);
-          res.render('projects.hbs', {
-            title: 'Atlassian Connect',
-            projects: data?.values,
-            //, issueId: req.query['issueId']
-            //, browserOnly: true // you can set this to disable server-side rendering for react views
-          });
-        },
-      );
+      getAllBoards(req, addon).then((data: BoardsResponse) => {
+        console.log('DATA: ', data);
+        res.render('projects.hbs', {
+          title: 'Atlassian Connect',
+          projects: data?.values,
+        });
+      });
     } catch (e) {
       console.log('ERROR: ', e);
       res.sendStatus(500);
     }
   });
-
-  // Add additional route handlers here...
 }

@@ -1,21 +1,19 @@
-import express, { Express } from 'express';
+import ace, { AddOn } from 'atlassian-connect-express';
 import bodyParser from 'body-parser';
-import logger from 'morgan';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
-import morgan from 'morgan';
-import ace, { AddOn } from 'atlassian-connect-express';
-import path from 'path';
+import express, { Express, Request } from 'express';
+import { engine } from 'express-handlebars';
 import helmet from 'helmet';
+import { default as logger, default as morgan } from 'morgan';
 import nocache from 'nocache';
+import path from 'path';
+import routes from '../../../routes/routes';
+import { addServerSideRendering } from '../../../server-side-rendering';
 import {
   dynamodbAdapter,
   Options,
 } from '../../../shared/dynamodb-factory-adapter/dynamodb-factory-adapter';
-import { addServerSideRendering } from '../../../server-side-rendering';
-import { engine } from 'express-handlebars';
-import routes from '../../../routes/routes';
-import { Request } from 'express';
 
 ace.store.register(
   'dynamodb',

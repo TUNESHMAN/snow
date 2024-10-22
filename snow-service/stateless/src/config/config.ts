@@ -55,4 +55,10 @@ export const config = convict({
     env: 'EMAIL_QUEUE_URL',
     nullable: false,
   },
+  atlassianAuthorizationUrl: {
+    doc: 'The url of the Atlassian OAuth 2.0 authorisation server',
+    default: '',
+    env: 'ATLASSIAN_AUTHORISATION_URL',
+    nullable: false,
+  },
 }).validate({ allowed: 'strict' });

@@ -1,11 +1,11 @@
 require('source-map-support/register');
 const serverlessExpress = require('@codegenie/serverless-express');
 import {
-  APIGatewayProxyHandler,
   APIGatewayEvent,
-  Context,
-  Callback,
+  APIGatewayProxyHandler,
   APIGatewayProxyResult,
+  Callback,
+  Context,
 } from 'aws-lambda';
 import app from './snow-app';
 

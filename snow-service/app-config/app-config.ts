@@ -12,6 +12,7 @@ export interface EnvironmentConfig {
     email: {
       fromEmailAddress: string;
     };
+    atlassianAuthorizationUrl: string;
   };
   env: {
     account: string;
@@ -46,6 +47,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           email: {
             fromEmailAddress: 'noreply@test.snow.leightonlabs.com',
           },
+          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
         },
         stateless: {
           api: {
@@ -78,6 +80,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           email: {
             fromEmailAddress: 'noreply@staging.snow.leightonlabs.com',
           },
+          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
         },
         stateless: {
           api: {
@@ -110,6 +113,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           email: {
             fromEmailAddress: 'noreply@snow.leightonlabs.com',
           },
+          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
         },
         stateless: {
           api: {
@@ -142,6 +146,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
           },
+          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
         },
         stateless: {
           api: {
@@ -174,6 +179,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
           },
+          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
         },
         stateless: {
           api: {

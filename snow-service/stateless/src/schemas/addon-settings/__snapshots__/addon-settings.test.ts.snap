@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`addon-settings-schema should throw an error if the clientKey is not in the correct format 1`] = `"[{"instancePath":"/key","schemaPath":"#/properties/key/pattern","keyword":"pattern","params":{"pattern":"^(clientInfo|bearer:.*)"},"message":"must match pattern \\"^(clientInfo|bearer:.*)\\""}]"`;
+
+exports[`addon-settings-schema should throw an error if the createdAt date is not in the correct format 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":4},"message":"must NOT have more than 4 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"created"},"message":"must NOT have additional properties"}]"`;
+
+exports[`addon-settings-schema should throw an error if the key is not in the correct format 1`] = `"[{"instancePath":"/key","schemaPath":"#/properties/key/pattern","keyword":"pattern","params":{"pattern":"^(clientInfo|bearer:.*)"},"message":"must match pattern \\"^(clientInfo|bearer:.*)\\""}]"`;
+
+exports[`addon-settings-schema should throw an error if the val is not in the correct format 1`] = `"[{"instancePath":"/val","schemaPath":"#/properties/val/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
+
+exports[`addon-settings-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":4},"message":"must NOT have more than 4 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;
