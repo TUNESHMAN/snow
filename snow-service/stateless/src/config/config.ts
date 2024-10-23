@@ -62,9 +62,8 @@ export const config = convict({
     nullable: false,
   },
   bedrockModelId: {
-    doc: 'The selected model to run our prompts',
-    default: '',
-    env: 'AWS_BEDROCK_MODEL_ID',
-    nullable: false,
+    doc: 'The modelId we are using for bedrock',
+    format: String,
+    default: 'anthropic.claude-v3',
   },
 }).validate({ allowed: 'strict' });
