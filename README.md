@@ -52,6 +52,22 @@ To remove the solution please run `npm run remove` in the same folder.
 
 You will see that we are using the correct profile of `AdministratorAccess-209479303682` which is done using AWS SSO and **all team members must use** (<https://leighton.atlassian.net/wiki/spaces/AC/pages/2660761606/AWS+SSO+Configuration>)
 
+## Environment URLs
+
+We have the following urls for our environments
+
+Prod
+https://api.app.snow.leightonlabs.com
+
+Staging
+https://api.staging.snow.leightonlabs.com
+
+Develop
+https://api.develop.snow.leightonlabs.com
+
+Ephemeral
+https://api-snow-39.develop.snow.leightonlabs.com
+
 ## Configuration Files
 
 Jira and ACE works with two specific configuration files:

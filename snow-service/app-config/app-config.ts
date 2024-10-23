@@ -86,11 +86,11 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           api: {
             domainName: 'staging.snow.leightonlabs.com',
             domainCertificateArn:
-              'arn:aws:acm:us-east-1:209479303682:certificate/f9630079-cb06-496b-964e-df653fc58fa5',
+              'arn:aws:acm:us-east-1:180294193327:certificate/2183e393-5797-4748-847c-fafdf298874b',
           },
         },
         env: {
-          account: '209479303682',
+          account: '180294193327',
           region: Region.london,
         },
         stateful: {
@@ -117,13 +117,13 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         },
         stateless: {
           api: {
-            domainName: 'prod.snow.leightonlabs.com',
+            domainName: 'app.snow.leightonlabs.com',
             domainCertificateArn:
-              'arn:aws:acm:us-east-1:209479303682:certificate/f9630079-cb06-496b-964e-df653fc58fa5',
+              'arn:aws:acm:us-east-1:207567779919:certificate/c68b1bdc-ece0-44fd-a67a-1fb12e51055d',
           },
         },
         env: {
-          account: '209479303682',
+          account: '207567779919',
           region: Region.london,
         },
         stateful: {

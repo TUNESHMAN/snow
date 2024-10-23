@@ -5,7 +5,7 @@ export function generateApiSubDomain (
 ): string {
   switch (stageName) {
     case Stage.prod:
-      return `api.snow.leightonlabs.com`;
+      return `api.app.snow.leightonlabs.com`;
     case Stage.develop:
       return `api.develop.snow.leightonlabs.com`;
     case Stage.staging:

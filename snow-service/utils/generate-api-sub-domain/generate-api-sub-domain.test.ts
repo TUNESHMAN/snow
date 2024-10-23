@@ -5,7 +5,7 @@ describe('generateApiSubDomain', () => {
     // arrange / act
     const domainName = generateApiSubDomain('prod');
     // assert
-    expect(domainName).toEqual('api.snow.leightonlabs.com');
+    expect(domainName).toEqual('api.app.snow.leightonlabs.com');
   });
 
   it('should generate the correct api sub domain for staging', () => {
