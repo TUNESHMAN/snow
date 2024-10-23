@@ -1,40 +1,55 @@
-import { logger } from '@shared';
-import { extractPromptResult } from '@shared/prompt-utils';
 import {
-  InvokeModelCommand,
   BedrockRuntimeClient,
+  InvokeModelCommand,
 } from '@aws-sdk/client-bedrock-runtime';
-import { ActionPromptDto } from '@dto/action-prompt';
 import { config } from '@config';
+import { ActionPromptDto } from '@dto/action-prompt';
+import { logger } from '@shared';
 
 const modelId = config.get('bedrockModelId');
-const bedrock = new BedrockRuntimeClient({
-  region: 'us-east-1',
-  apiVersion: '2023-09-30',
-});
+const bedrockVersion = config.get('bedrockVersion');
+
+const bedrock = new BedrockRuntimeClient({});
+
+export type ModelResponse = {
+  type: string;
+  text: string;
+};
+
+export type ModelResponses = ModelResponse[];
 
 export const invokeBedrockApi = async (
   actionPromptDto: ActionPromptDto,
-): Promise<Record<string, any>> => {
+): Promise<ModelResponses> => {
   const {
     accept,
     contentType,
     max_tokens_to_sample,
+    prompt,
     top_p,
     top_k,
-    prompt,
-    stop_sequences,
     temperature,
   } = actionPromptDto;
 
   const body = JSON.stringify({
-    prompt: `Snow:${prompt} Assistant:`,
-    temperature,
-    top_k,
-    top_p,
-    max_tokens_to_sample,
-    stop_sequences,
+    anthropic_version: bedrockVersion,
+    max_tokens: max_tokens_to_sample,
+    temperature: temperature,
+    top_p: top_p,
+    top_k: top_k,
+    messages: [
+      {
+        role: 'user',
+        content: [
+          {
+            type: 'text',
+            text: prompt,
+          },
+        ],
+      },
+    ],
   });
+
   const input = {
     body,
     contentType,
@@ -50,12 +65,12 @@ export const invokeBedrockApi = async (
     const promptResponseJson = JSON.parse(
       new TextDecoder().decode(promptResponse),
     );
-    const result = promptResponseJson.completion;
 
-    logger.info(`Full prompt response: ${result}`);
+    const result = promptResponseJson.content;
 
-    // extract the json specifically from the response
-    return extractPromptResult(result, actionPromptDto.type);
+    logger.debug(`Full prompt response: ${result}`);
+
+    return result;
   } catch (error) {
     logger.error(`error processing data: ${error}`);
     throw error;

@@ -5,7 +5,6 @@ module.exports = {
   transform: {
     '^.+\\.tsx?$': 'ts-jest',
   },
-  setupFiles: ['dotenv/config'],
   moduleNameMapper: {
     '^@adapters/(.*)': '<rootDir>/stateless/src/adapters/$1',
     '^@config/(.*)': '<rootDir>/stateless/src/config/$1',
@@ -20,4 +19,6 @@ module.exports = {
     '^@use-cases/(.*)': '<rootDir>/stateless/src/use-cases/$1',
     '^@packages/(.*)': '<rootDir>/packages/$1',
   },
+  modulePathIgnorePatterns: ["<rootDir>/cdk.out/"],
+  testPathIgnorePatterns: ["<rootDir>/cdk.out/"],
 };

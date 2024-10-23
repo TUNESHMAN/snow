@@ -64,7 +64,12 @@ export const config = convict({
   bedrockModelId: {
     doc: 'The modelId we are using for bedrock',
     format: String,
-    default: 'anthropic.claude-v3',
+    default: 'anthropic.claude-3-haiku-20240307-v1:0',
+  },
+  bedrockVersion: {
+    doc: 'The anthropic version',
+    format: String,
+    default: 'bedrock-2023-05-31',
   },
   lambdaTaskRoot: {
     doc: 'The path to the Lambda function code',
