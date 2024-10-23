@@ -2,7 +2,7 @@ import { ValidationError } from '@errors/validation-error';
 
 export function extractPromptResult(
   inputString: string,
-  inputType: string = 'json'
+  inputType: string = 'json',
 ): Record<string, any> {
   // use the right regex depending on the result type
   const regexString =

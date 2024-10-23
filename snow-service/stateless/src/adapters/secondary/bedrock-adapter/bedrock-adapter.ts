@@ -39,7 +39,7 @@ export const invokeBedrockApi = async (
     body,
     contentType,
     accept,
-    modelId
+    modelId,
   };
 
   const params = new InvokeModelCommand(input);
