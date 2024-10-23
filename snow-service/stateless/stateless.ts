@@ -257,6 +257,7 @@ export class SnowStatelessStack extends cdk.Stack {
     const defaultIntegration = new apigw.LambdaIntegration(snowServiceLambda, {
       proxy: true,
     });
+
     api.root.addMethod('GET', defaultIntegration);
 
     api.root.addProxy({
@@ -272,7 +273,7 @@ export class SnowStatelessStack extends cdk.Stack {
       {
         stageName: stage,
         domainName,
-        apiSubDomain: generateApiSubDomain(stage, domainName),
+        apiSubDomain: generateApiSubDomain(stage),
         domainCertificateArn,
         api,
         enabled: true,

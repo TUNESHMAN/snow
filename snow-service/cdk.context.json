@@ -2,5 +2,9 @@
   "hosted-zone:account=209479303682:domainName=snow.leightonlabs.com:region=eu-west-2": {
     "Id": "/hostedzone/Z082852637P4ZPKU02R2O",
     "Name": "snow.leightonlabs.com."
+  },
+  "hosted-zone:account=209479303682:domainName=develop.snow.leightonlabs.com:region=eu-west-2": {
+    "Id": "/hostedzone/Z100456311WFVGX9O4JFJ",
+    "Name": "develop.snow.leightonlabs.com."
   }
 }

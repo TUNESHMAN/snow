@@ -51,9 +51,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         },
         stateless: {
           api: {
-            domainName: 'snow.leightonlabs.com',
+            domainName: 'test.snow.leightonlabs.com',
             domainCertificateArn:
-              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+              'arn:aws:acm:us-east-1:209479303682:certificate/f9630079-cb06-496b-964e-df653fc58fa5',
           },
         },
         env: {
@@ -84,9 +84,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         },
         stateless: {
           api: {
-            domainName: 'snow.leightonlabs.com',
+            domainName: 'staging.snow.leightonlabs.com',
             domainCertificateArn:
-              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+              'arn:aws:acm:us-east-1:209479303682:certificate/f9630079-cb06-496b-964e-df653fc58fa5',
           },
         },
         env: {
@@ -117,9 +117,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         },
         stateless: {
           api: {
-            domainName: 'snow.leightonlabs.com',
+            domainName: 'prod.snow.leightonlabs.com',
             domainCertificateArn:
-              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+              'arn:aws:acm:us-east-1:209479303682:certificate/f9630079-cb06-496b-964e-df653fc58fa5',
           },
         },
         env: {
@@ -150,9 +150,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         },
         stateless: {
           api: {
-            domainName: 'snow.leightonlabs.com',
+            domainName: 'develop.snow.leightonlabs.com',
             domainCertificateArn:
-              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+              'arn:aws:acm:us-east-1:209479303682:certificate/f9630079-cb06-496b-964e-df653fc58fa5',
           },
         },
         env: {
@@ -183,9 +183,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         },
         stateless: {
           api: {
-            domainName: 'snow.leightonlabs.com',
+            domainName: 'develop.snow.leightonlabs.com',
             domainCertificateArn:
-              'arn:aws:acm:us-east-1:209479303682:certificate/b97941a4-791c-4b80-8c6f-3126ecaddc80',
+              'arn:aws:acm:us-east-1:209479303682:certificate/f9630079-cb06-496b-964e-df653fc58fa5',
           },
         },
         env: {

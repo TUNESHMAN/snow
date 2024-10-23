@@ -66,4 +66,10 @@ export const config = convict({
     format: String,
     default: 'anthropic.claude-v3',
   },
+  lambdaTaskRoot: {
+    doc: 'The path to the Lambda function code',
+    default: '',
+    env: 'LAMBDA_TASK_ROOT',
+    nullable: false,
+  },
 }).validate({ allowed: 'strict' });

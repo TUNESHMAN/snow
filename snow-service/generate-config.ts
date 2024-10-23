@@ -1,11 +1,12 @@
 import fs from 'fs';
 import path from 'path';
+import { generateApiSubDomain } from './utils';
 
 const atlassianConnectConfig = {
   key: `SNOW-${process.env.STAGE}`,
   name: `SNOW-${process.env.STAGE}`,
   description: `SNOW ${process.env.STAGE}`,
-  baseUrl: `https://api-${process.env.STAGE}.snow.leightonlabs.com`,
+  baseUrl: `https://${generateApiSubDomain(process.env.STAGE as string)}`,
   authentication: {
     type: 'jwt',
   },
@@ -63,7 +64,7 @@ const aceConfig = {
   production: {
     port: '$PORT',
     errorTemplate: true,
-    localBaseUrl: `https://api-${process.env.STAGE}.snow.leightonlabs.com`,
+    localBaseUrl: `https://${generateApiSubDomain(process.env.STAGE as string)}`,
     store: {
       adapter: 'dynamodb',
       region: 'eu-west-2',

@@ -1,7 +1,12 @@
 import { BoardsResponse } from '@adapters/secondary/jira-adapter';
+import { config } from '@config';
 import { getAllBoards } from '@use-cases/get-all-boards';
 import { AddOn } from 'atlassian-connect-express';
 import { Express, Request, Response } from 'express';
+import * as fs from 'fs';
+import path from 'path';
+
+const lambdaTaskRoot = config.get('lambdaTaskRoot');
 
 export default function routes(app: Express, addon: AddOn) {
   // Redirect root path to /atlassian-connect.json,
@@ -10,11 +15,14 @@ export default function routes(app: Express, addon: AddOn) {
     res.redirect('/atlassian-connect.json');
   });
 
-  // let middlewareClientSrc = fs.readFileSync(path.resolve(process.env.LAMBDA_TASK_ROOT as string, 'atlassian-connect.json')).toString();
-  // app.get('/', (req: Request, res: Response) => {
-  //   res.set('Content-Type', 'text/javascript');
-  //   res.send(middlewareClientSrc);
-  // });
+  app.get('/atlassian-connect.json', (req: Request, res: Response) => {
+    const atlassianConnectSrc = fs
+      .readFileSync(path.resolve(lambdaTaskRoot, 'atlassian-connect.json'))
+      .toString();
+
+    res.set('Content-Type', 'application/json');
+    res.send(atlassianConnectSrc);
+  });
 
   // used for the alb healthcheck
   app.get('/health', async (req: Request, res: Response) => {
