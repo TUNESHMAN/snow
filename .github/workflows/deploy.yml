@@ -1,28 +1,30 @@
-name: Deploy Environment
+name: Deploy
 
 on:
-  workflow_dispatch:
-  
-  push:
-    branches:
-      - main
-      - develop
-
-concurrency:
-  group: merge-${{ github.ref }}
-
-permissions:
-  id-token: write
-  contents: read
+  workflow_call:
+    inputs:
+      github-env-name:
+        required: true
+        type: string
+    secrets:
+      DEPLOYMENT_ROLE:
+        required: true
 
 jobs:
-  build-and-deploy:
+  deploy:
+    environment: ${{inputs.github-env-name}}
     runs-on: ubuntu-latest
     strategy:
       matrix:
         node-version: [20.x]
 
     steps:
+      - uses: trstringer/manual-approval@v1
+        with:
+          approvers: karll8, leegilmorecode
+          minimum-approvals: 1
+        if: inputs.github-env-name == 'prod'
+
       - uses: actions/checkout@v4
 
       - name: Configure aws credentials
@@ -39,12 +41,25 @@ jobs:
       - run: npm install
         working-directory: ./snow-service
 
-      - name: Set STAGE env push
-        run: echo "STAGE=$(echo ${{ github.ref }} | cut -d'/' -f3)" >> $GITHUB_ENV
+      - name: Generate config
+        env:
+          STAGE: ${{inputs.github-env-name}}
+        run: ts-node ./generate-config.ts
+        working-directory: ./snow-service
+
+      - name: CDK Synth
+        env:
+          STAGE: ${{inputs.github-env-name}}
+        run: cdk synth --all
+        working-directory: ./snow-service
+
+      - name: Test
+        run: npm run test
+        working-directory: ./snow-service
 
       - name: Deploy Stack
         env:
-          STAGE: ${{env.STAGE}}
-        run: npm run pipelinedeploy
+          STAGE: ${{inputs.github-env-name}}
+        run: cdk deploy --all --require-approval never
         working-directory: ./snow-service
 

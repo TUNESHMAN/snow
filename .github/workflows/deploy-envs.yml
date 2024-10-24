@@ -1,0 +1,39 @@
+name: Deploy Environments
+
+on:
+  workflow_dispatch:
+  
+  push:
+    branches:
+      - develop
+
+concurrency:
+  group: merge-${{ github.ref }}
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy_develop:
+    uses: ./.github/workflows/deploy.yml
+    with:
+      github-env-name: 'develop'
+    secrets:
+      DEPLOYMENT_ROLE: ${{ secrets.DEPLOYMENT_ROLE }}
+  
+  deploy_staging:
+    needs: [deploy_develop]
+    uses: ./.github/workflows/deploy.yml
+    with:
+      github-env-name: 'staging'
+    secrets:
+      DEPLOYMENT_ROLE: ${{ secrets.DEPLOYMENT_ROLE }}
+
+  deploy_prod:
+    needs: [deploy_staging]
+    uses: ./.github/workflows/deploy.yml
+    with:
+      github-env-name: 'prod'
+    secrets:
+      DEPLOYMENT_ROLE: ${{ secrets.DEPLOYMENT_ROLE }}

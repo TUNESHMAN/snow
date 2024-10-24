@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   build-and-deploy:
+    environment: develop
     runs-on: ubuntu-latest
     strategy:
       matrix:
