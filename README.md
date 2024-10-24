@@ -129,12 +129,15 @@ The following diagram shows at a high level the conceptual links between entitie
 
 #### 2. Users for a Client (we can have 1..n)
 
-| Field   | Type     | Description         |
-| ------- | -------- | ------------------- |
-| PK      | `string` | `CLIENT#<clientId>` |
-| SK      | `string` | `USER#<userId>`     |
-| created | `string` | ISO 8601 Date/Time  |
-| updated | `string` | ISO 8601 Date/Time  |
+| Field       | Type       | Description                                    |
+| ----------- | ---------- | ---------------------------------------------- |
+| PK          | `string`   | `CLIENT#<clientId>`                            |
+| SK          | `string`   | `USER#<userId>`                                |
+| created     | `string`   | ISO 8601 Date/Time                             |
+| updated     | `string`   | ISO 8601 Date/Time                             |
+| personaTags | `string[]` | Persona tags (e.g. concise, bullet-points etc) |
+
+> **Note** We will also have persona related tags on the user record i.e. they like 'concise', 'bullet points' etc
 
 | Access Pattern             | Query Type | Key Condition Expression                              | Filter Expression |
 | -------------------------- | ---------- | ----------------------------------------------------- | ----------------- |
@@ -144,14 +147,14 @@ The following diagram shows at a high level the conceptual links between entitie
 
 #### 3. Reports for a User (we can have 1..n)
 
-| Field         | Type     | Description                  |
-| ------------- | -------- | ---------------------------- |
-| PK            | `string` | `USER#<userId>`              |
-| SK            | `string` | `REPORT#<reportId>`          |
-| created       | `string` | ISO 8601 Date/Time           |
-| updated       | `string` | ISO 8601 Date/Time           |
-| reportTypeId  | `string` | ID of the report type        |
-| personaTypeId | `string` | ID of the associated persona |
+| Field        | Type     | Description                              |
+| ------------ | -------- | ---------------------------------------- |
+| PK           | `string` | `USER#<userId>`                          |
+| SK           | `string` | `REPORT#<reportId>`                      |
+| created      | `string` | ISO 8601 Date/Time                       |
+| updated      | `string` | ISO 8601 Date/Time                       |
+| reportTypeId | `string` | ID of the report type                    |
+| roleTypeId   | `string` | ID of the associated role (CTO, CBO etc) |
 
 | Access Pattern                 | Query Type | Key Condition Expression                            | Filter Expression |
 | ------------------------------ | ---------- | --------------------------------------------------- | ----------------- |
@@ -160,19 +163,19 @@ The following diagram shows at a high level the conceptual links between entitie
 
 ---
 
-#### 4. Personas for a Client (we can have 1..n)
+#### 4. Roles for a Client (we can have 1..n)
 
-| Field   | Type     | Description           |
-| ------- | -------- | --------------------- |
-| PK      | `string` | `CLIENT#<clientId>`   |
-| SK      | `string` | `PERSONA#<personaId>` |
-| created | `string` | ISO 8601 Date/Time    |
-| updated | `string` | ISO 8601 Date/Time    |
+| Field   | Type     | Description         |
+| ------- | -------- | ------------------- |
+| PK      | `string` | `CLIENT#<clientId>` |
+| SK      | `string` | `ROLE#<roleId>`     |
+| created | `string` | ISO 8601 Date/Time  |
+| updated | `string` | ISO 8601 Date/Time  |
 
-| Access Pattern                    | Query Type | Key Condition Expression                                 | Filter Expression |
-| --------------------------------- | ---------- | -------------------------------------------------------- | ----------------- |
-| Get all personas for a client     | Query      | PK = `CLIENT#<clientId>` AND begins_with(SK, 'PERSONA#') | N/A               |
-| Get specific persona for a client | Query      | PK = `CLIENT#<clientId>` AND SK = `PERSONA#<personaId>`  | N/A               |
+| Access Pattern                 | Query Type | Key Condition Expression                              | Filter Expression |
+| ------------------------------ | ---------- | ----------------------------------------------------- | ----------------- |
+| Get all roles for a client     | Query      | PK = `CLIENT#<clientId>` AND begins_with(SK, 'ROLE#') | N/A               |
+| Get specific role for a client | Query      | PK = `CLIENT#<clientId>` AND SK = `ROLE#<roleId>`     | N/A               |
 
 ---
 
@@ -184,6 +187,8 @@ The following diagram shows at a high level the conceptual links between entitie
 | SK      | `string` | `REPORTTYPE#<reportTypeId>` |
 | created | `string` | ISO 8601 Date/Time          |
 | updated | `string` | ISO 8601 Date/Time          |
+
+> **Note** - currently we have two report types, individual project and multi-project
 
 | Access Pattern                        | Query Type | Key Condition Expression                                      | Filter Expression |
 | ------------------------------------- | ---------- | ------------------------------------------------------------- | ----------------- |
@@ -235,8 +240,8 @@ The following shows the data for a given client with two users and multiple repo
 | USER#444   | REPORT#999     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 999 for user 444                               |
 | USER#555   | REPORT#777     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 777 for user 555                               |
 | USER#555   | REPORT#666     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 666 for user 555                               |
-| CLIENT#123 | PERSONA#EEE    | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CTO persona (ID EEE) under client 123                 |
-| CLIENT#123 | PERSONA#FFF    | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CEO persona (ID FFF) under client 123                 |
+| CLIENT#123 | ROLE#EEE       | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CTO role (ID EEE) under client 123                    |
+| CLIENT#123 | ROLE#FFF       | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CEO role (ID FFF) under client 123                    |
 | CLIENT#123 | REPORTTYPE#CCC | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Sprint' (ID CCC) under client 123 |
 | CLIENT#123 | REPORTTYPE#DDD | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Month' (ID DDD) under client 123  |
 | USER#444   | FEEDBACK#AAA   | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback AAA for user 444                             |
