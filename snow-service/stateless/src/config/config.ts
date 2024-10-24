@@ -61,6 +61,16 @@ export const config = convict({
     env: 'ATLASSIAN_AUTHORISATION_URL',
     nullable: false,
   },
+  bedrockModelId: {
+    doc: 'The modelId we are using for bedrock',
+    format: String,
+    default: 'anthropic.claude-3-haiku-20240307-v1:0',
+  },
+  bedrockVersion: {
+    doc: 'The anthropic version',
+    format: String,
+    default: 'bedrock-2023-05-31',
+  },
   lambdaTaskRoot: {
     doc: 'The path to the Lambda function code',
     default: '',
