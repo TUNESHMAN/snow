@@ -10,5 +10,5 @@ export type Report = {
   updated: string;
   type: Entity;
   reportTypeId: string;
-  personaTypeId: string;
+  roleTypeId: string;
 };

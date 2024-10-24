@@ -2,7 +2,7 @@ export enum Entity {
   Report = 'REPORT',
   Client = 'CLIENT',
   User = 'USER',
-  Persona = 'PERSONA',
+  Role = 'ROLE',
   ReportType = 'REPORTTYPE',
   Feedback = 'FEEDBACK',
 }

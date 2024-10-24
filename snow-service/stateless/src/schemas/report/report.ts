@@ -53,11 +53,11 @@ export const schema = {
         '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
       description: 'UUID v4 for the report type ID',
     },
-    personaTypeId: {
+    roleTypeId: {
       type: 'string',
       pattern:
         '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-      description: 'UUID v4 for the associated persona ID',
+      description: 'UUID v4 for the associated role type ID',
     },
   },
   required: [
@@ -69,7 +69,7 @@ export const schema = {
     'type',
     'userEmail',
     'reportTypeId',
-    'personaTypeId',
+    'roleTypeId',
     'reminderDate',
   ],
   additionalProperties: false,
