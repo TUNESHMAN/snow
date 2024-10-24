@@ -44,7 +44,7 @@ jobs:
       - name: Generate config
         env:
           STAGE: ${{inputs.github-env-name}}
-        run: ts-node ./generate-config.ts
+        run: npm run presynth
         working-directory: ./snow-service
 
       - name: CDK Synth
