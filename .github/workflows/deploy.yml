@@ -50,7 +50,7 @@ jobs:
       - name: CDK Synth
         env:
           STAGE: ${{inputs.github-env-name}}
-        run: cdk synth --all
+        run: npm run pipelinesynth
         working-directory: ./snow-service
 
       - name: Test
@@ -60,6 +60,6 @@ jobs:
       - name: Deploy Stack
         env:
           STAGE: ${{inputs.github-env-name}}
-        run: cdk deploy --all --require-approval never
+        run: npm run pipelinedeploy
         working-directory: ./snow-service
 
