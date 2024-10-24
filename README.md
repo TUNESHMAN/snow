@@ -236,7 +236,7 @@ The following shows the data for a given client with two users and multiple repo
 - stop_sequences: This helps to contol the end of the model's response. It is a list of strings that sthe model not to generate more tokens. 
 - top_k: If we set top_k to 50, it means the model will select the next token from the top 50 most likely options. It simply limits the model's response to the top k most probable tokens.
 - top_p: If we set top_p to 0.9, it means the model will sample from the smallest possible set of tokens whose probabilities add up to 90%.
-- max_tokens_to_sample: This defines the maximum number of tokens (this includes punctuations, words, etc.) that the language model is 
+- max_tokens_to_sample: This defines the maximum number of tokens (this includes punctuations, words, etc.) that the language model is able to generate in response to the prompt. A token could be just a character of text.
 
 ## Todo List
 
