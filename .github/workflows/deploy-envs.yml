@@ -10,10 +10,6 @@ on:
 concurrency:
   group: merge-${{ github.ref }}
 
-permissions:
-  id-token: write
-  contents: read
-
 jobs:
   deploy_develop:
     uses: ./.github/workflows/deploy.yml

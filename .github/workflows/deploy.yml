@@ -10,6 +10,11 @@ on:
       DEPLOYMENT_ROLE:
         required: true
 
+permissions:
+  id-token: write
+  contents: read
+  issues: write
+
 jobs:
   deploy:
     environment: ${{inputs.github-env-name}}
