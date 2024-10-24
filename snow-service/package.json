@@ -7,7 +7,7 @@
   "scripts": {
     "deploy": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk deploy --all --profile AdministratorAccess-209479303682",
     "synth": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk synth --all",
-    "pipelinedeploy": "cdk deploy --all --require-approval never",
+    "pipelinedeploy": "cdk deploy --all --force --require-approval never",
     "pipelinesynth": "cdk synth --all",
     "deploy:hot": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk deploy --all --hotswap --profile AdministratorAccess-209479303682",
     "remove": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') cdk destroy --all --profile AdministratorAccess-209479303682",

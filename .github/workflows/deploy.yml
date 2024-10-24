@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: trstringer/manual-approval@v1
         with:
+          secret: ${{ github.TOKEN }}
           approvers: karll8, leegilmorecode
           minimum-approvals: 1
         if: inputs.github-env-name == 'prod'
