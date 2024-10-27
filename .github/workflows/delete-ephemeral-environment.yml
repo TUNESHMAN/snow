@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   delete-ephemeral-stack:
+    environment: develop
     runs-on: ubuntu-latest
     strategy:
       matrix:
