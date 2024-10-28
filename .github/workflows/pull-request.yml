@@ -49,17 +49,20 @@ jobs:
       - name: Deploy Stack
         env:
           STAGE: ${{env.STAGE}}
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
         run: npm run deploy:pipeline
         working-directory: ./snow-service
 
       - name: Integration Tests
         env:
           STAGE: ${{env.STAGE}}
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
         run: npm run test:pipeline:integration
         working-directory: ./snow-service
 
       - name: e2e Tests
         env:
           STAGE: ${{env.STAGE}}
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
         run: npm run test:pipeline:e2e
         working-directory: ./snow-service
