@@ -1,5 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`report-schema should throw an error if sendEmail is not in the correct format 1`] = `"[{"instancePath":"/sendEmail","schemaPath":"#/properties/sendEmail/type","keyword":"type","params":{"type":"boolean"},"message":"must be boolean"}]"`;
+
 exports[`report-schema should throw an error if the created date is not in the correct format 1`] = `"[{"instancePath":"/created","schemaPath":"#/properties/created/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
 
 exports[`report-schema should throw an error if the id is not in the correct format 1`] = `"[{"instancePath":"/id","schemaPath":"#/properties/id/pattern","keyword":"pattern","params":{"pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},"message":"must match pattern \\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\""}]"`;
@@ -20,4 +22,4 @@ exports[`report-schema should throw an error if the updated date is not in the c
 
 exports[`report-schema should throw an error if the user email is not in the correct format 1`] = `"[{"instancePath":"/userEmail","schemaPath":"#/properties/userEmail/format","keyword":"format","params":{"format":"email"},"message":"must match format \\"email\\""}]"`;
 
-exports[`report-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":10},"message":"must NOT have more than 10 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;
+exports[`report-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":12},"message":"must NOT have more than 12 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;

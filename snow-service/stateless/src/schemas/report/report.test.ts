@@ -6,6 +6,7 @@ import { schema } from './report';
 let report: Report = {
   id: 'b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
   pk: 'USER#f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+  userId: 'f65e7d8c-18d2-4a69-9214-1f093ba4675a',
   sk: 'REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
   reminderDate: '2024-11-15T14:30:00Z',
   type: Entity.Report,
@@ -14,11 +15,29 @@ let report: Report = {
   updated: '2024-10-21T12:30:00Z',
   reportTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
   roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
+  sendEmail: true,
 };
 
 describe('report-schema', () => {
   it('should validate correctly with a correct object', () => {
     expect(() => schemaValidator(schema, report)).not.toThrow();
+  });
+
+  it('should validate correctly with a correct object without optional params', () => {
+    const reportWithoutOptional = {
+      id: 'b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
+      pk: 'USER#f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+      userId: 'f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+      sk: 'REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
+      reminderDate: '2024-11-15T14:30:00Z',
+      type: Entity.Report,
+      userEmail: 'user@example.com',
+      created: '2024-10-21T12:00:00Z',
+      updated: '2024-10-21T12:30:00Z',
+      reportTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
+      roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
+    };
+    expect(() => schemaValidator(schema, reportWithoutOptional)).not.toThrow();
   });
 
   it('should throw an error if we have over posted properties', () => {
@@ -156,6 +175,19 @@ describe('report-schema', () => {
     const badBody = {
       ...report,
       userEmail: 'test@',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if sendEmail is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      sendEmail: 'test',
     };
 
     // act / assert

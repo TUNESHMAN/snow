@@ -1,6 +1,24 @@
 const convict = require('convict');
 
 export const config = convict({
+  region: {
+    doc: 'The region we are deploying to',
+    format: String,
+    default: '',
+    env: 'REGION',
+  },
+  accountId: {
+    doc: 'The account ID we are deploying to',
+    format: String,
+    default: '',
+    env: 'ACCOUNT_ID',
+  },
+  serviceTableName: {
+    doc: 'The database table where we store our main service data',
+    format: String,
+    default: '',
+    env: 'SERVICE_TABLE_NAME',
+  },
   addonTableName: {
     doc: 'The database table where we store addons',
     format: String,

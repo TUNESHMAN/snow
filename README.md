@@ -10,6 +10,7 @@ An AI-powered JIRA extension that delivers personalised project progress summari
 - [Deployment](#deployment)
 - [Configuration Files](#configuration-files)
 - [Installing the App in Jira](#installing-the-app-in-jira)
+- [Testing](#testing)
 - [Todo List](#todo-list)
 
 ## Getting Started
@@ -225,39 +226,68 @@ The following diagram shows at a high level the conceptual links between entitie
 | ------------------ | ---------- | ----------------------------------------------------- | ----------------- |
 | Get feedback by ID | Query      | PK = `USER#<userId>` AND SK = `FEEDBACK#<feedbackId>` | N/A               |
 
+#### 8. Report Audit Records
+
+| Field   | Type     | Description                                                |
+| ------- | -------- | ---------------------------------------------------------- |
+| PK      | `string` | `USER#<userId>`                                            |
+| SK      | `string` | `Report#<reportId>#AUDIT#<auditId>`                        |
+| created | `string` | ISO 8601 Date/Time                                         |
+| updated | `string` | ISO 8601 Date/Time                                         |
+| status  | `string` | `CREATED, SCHEDULED, PROCESSED, EMAILED, AMENDED, DELETED` |
+
+| Access Pattern                        | Query Type | Key Condition Expression                                             | Filter Expression |
+| ------------------------------------- | ---------- | -------------------------------------------------------------------- | ----------------- |
+| Get all audit entries for a report    | Query      | PK = `USER#<userId>` AND `begins_with(SK, REPORT#<reportId>#AUDIT#)` | N/A               |
+| Get specific audit entry for a report | Query      | PK = `USER#<userId>` AND SK = `REPORT#<reportId>#AUDIT#<auditId>`    | N/A               |
+
 ### Example Data for Client and children records
 
 The following shows the data for a given client with two users and multiple reports
 
 > **Note** I have simplified this example by exchanging UUIDs for numbers and letters
 
-| PK         | SK             | created              | updated              | Description                                           |
-| ---------- | -------------- | -------------------- | -------------------- | ----------------------------------------------------- |
-| CLIENT#123 | #CLIENT        | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Client record                                         |
-| CLIENT#123 | USER#444       | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 444 under client 123                             |
-| CLIENT#123 | USER#555       | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 555 under client 123                             |
-| USER#444   | REPORT#888     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 888 for user 444                               |
-| USER#444   | REPORT#999     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 999 for user 444                               |
-| USER#555   | REPORT#777     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 777 for user 555                               |
-| USER#555   | REPORT#666     | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 666 for user 555                               |
-| CLIENT#123 | ROLE#EEE       | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CTO role (ID EEE) under client 123                    |
-| CLIENT#123 | ROLE#FFF       | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CEO role (ID FFF) under client 123                    |
-| CLIENT#123 | REPORTTYPE#CCC | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Sprint' (ID CCC) under client 123 |
-| CLIENT#123 | REPORTTYPE#DDD | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Month' (ID DDD) under client 123  |
-| USER#444   | FEEDBACK#AAA   | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback AAA for user 444                             |
-| USER#555   | FEEDBACK#BBB   | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback BBB for user 555                             |
+| PK         | SK                 | created              | updated              | Description                                           |
+| ---------- | ------------------ | -------------------- | -------------------- | ----------------------------------------------------- |
+| CLIENT#123 | #CLIENT            | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Client record                                         |
+| CLIENT#123 | USER#444           | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 444 under client 123                             |
+| CLIENT#123 | USER#555           | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 555 under client 123                             |
+| USER#444   | REPORT#888         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 888 for user 444                               |
+| USER#444   | REPORT#999         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 999 for user 444                               |
+| USER#444   | REPORT#999#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED                       |
+| USER#444   | REPORT#999#AUDIT#2 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = PROCESSED                       |
+| USER#444   | REPORT#999#AUDIT#3 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = EMAILED                         |
+| USER#555   | REPORT#777         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 777 for user 555                               |
+| USER#444   | REPORT#777#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED                       |
+| USER#555   | REPORT#666         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 666 for user 555                               |
+| USER#444   | REPORT#666#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED                       |
+| CLIENT#123 | ROLE#EEE           | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CTO role (ID EEE) under client 123                    |
+| CLIENT#123 | ROLE#FFF           | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CEO role (ID FFF) under client 123                    |
+| CLIENT#123 | REPORTTYPE#CCC     | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Sprint' (ID CCC) under client 123 |
+| CLIENT#123 | REPORTTYPE#DDD     | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Month' (ID DDD) under client 123  |
+| USER#444   | FEEDBACK#AAA       | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback AAA for user 444                             |
+| USER#555   | FEEDBACK#BBB       | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback BBB for user 555                             |
 
 ## Important points for Bedrock
 
 - Role: With the role, we can differentiate between various participants in the message exchange during the interaction with language models. The "role" helps to identify who the message is coming from. The common roles are:
-  "user": The end-user asking questions or providing inputs. 
+  "user": The end-user asking questions or providing inputs.
   "assistant": This is the AI or model providing a response.
-  "system": This is used to define the behavior or instructions for the assistant at the start of the conversation. 
-- temperature: This controls the randomness or creativity of the model's output. 
-- stop_sequences: This helps to contol the end of the model's response. It is a list of strings that sthe model not to generate more tokens. 
+  "system": This is used to define the behavior or instructions for the assistant at the start of the conversation.
+- temperature: This controls the randomness or creativity of the model's output.
+- stop_sequences: This helps to contol the end of the model's response. It is a list of strings that sthe model not to generate more tokens.
 - top_k: If we set top_k to 50, it means the model will select the next token from the top 50 most likely options. It simply limits the model's response to the top k most probable tokens.
 - top_p: If we set top_p to 0.9, it means the model will sample from the smallest possible set of tokens whose probabilities add up to 90%.
 - max_tokens_to_sample: This defines the maximum number of tokens (this includes punctuations, words, etc.) that the language model is able to generate in response to the prompt. A token could be just a character of text.
+
+## Testing
+
+Testing in the repo is split between:
+
+- **e2e tests** (`npm run test:e2e or test:e2e:watch`) - this is specifically e2e tests of the infrastructure.
+- **integration tests** (`npm run test:integration or test:integration:watch`) - this is specifically for integration testing parts of the infrastructure.
+- **int tests** (specific to secondary adapters) (`npm run test:int or test:int:watch`) - this is specifically testing the secondary adapters against services.
+- **unit tests** (`npm run test or test:watch`) - this is the running of the unit tests.
 
 ## Todo List
 

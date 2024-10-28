@@ -37,6 +37,12 @@ export const schema = {
       format: 'email',
       description: 'The users email who we are sending the email to',
     },
+    userId: {
+      type: 'string',
+      pattern:
+        '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      description: 'UUID v4 for the associated user ID',
+    },
     created: {
       type: 'string',
       format: 'date-time',
@@ -59,11 +65,17 @@ export const schema = {
         '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
       description: 'UUID v4 for the associated role type ID',
     },
+    sendEmail: {
+      type: 'boolean',
+      description:
+        'optional value whether to send the email or not for this report',
+    },
   },
   required: [
     'id',
     'pk',
     'sk',
+    'userId',
     'created',
     'updated',
     'type',
@@ -73,6 +85,6 @@ export const schema = {
     'reminderDate',
   ],
   additionalProperties: false,
-  minProperties: 10,
-  maxProperties: 10,
+  minProperties: 11,
+  maxProperties: 12,
 };

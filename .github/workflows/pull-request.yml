@@ -42,8 +42,24 @@ jobs:
       - name: Set STAGE env push
         run: echo "STAGE=$(echo ${{ github.head_ref }} | cut -d'/' -f2)" >> $GITHUB_ENV
 
+      - name: Unit Tests
+        run: npm run test
+        working-directory: ./snow-service
+
       - name: Deploy Stack
         env:
           STAGE: ${{env.STAGE}}
-        run: npm run pipelinedeploy
+        run: npm run deploy:pipeline
+        working-directory: ./snow-service
+
+      - name: Integration Tests
+        env:
+          STAGE: ${{env.STAGE}}
+        run: npm run test:pipeline:integration
+        working-directory: ./snow-service
+
+      - name: e2e Tests
+        env:
+          STAGE: ${{env.STAGE}}
+        run: npm run test:pipeline:e2e
         working-directory: ./snow-service

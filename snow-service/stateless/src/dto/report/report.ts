@@ -6,9 +6,11 @@ export type Report = {
   sk: string;
   reminderDate: string;
   userEmail: string;
+  userId: string;
   created: string;
   updated: string;
   type: Entity;
   reportTypeId: string;
   roleTypeId: string;
+  sendEmail?: boolean;
 };

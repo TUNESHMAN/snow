@@ -20,12 +20,12 @@ const atlassianConnectConfig = {
   modules: {
     generalPages: [
       {
-        key: 'hello-world-page-jira',
-        location: 'jira.project.sidebar.navigation',
+        key: 'report-page-jira',
+        location: 'system.top.navigation.bar',
         name: {
-          value: 'Hello World',
+          value: 'Create Report',
         },
-        url: '/hello-world',
+        url: '/report',
         conditions: [
           {
             condition: 'user_is_logged_in',
