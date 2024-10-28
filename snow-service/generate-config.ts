@@ -44,7 +44,20 @@ const atlassianConnectConfig = {
             condition: 'user_is_logged_in',
           },
         ],
-      }
+      },
+      {
+        key: 'web-comp-page-jira',
+        location: 'system.top.navigation.bar',
+        name: {
+          value: 'AUI & Web Component',
+        },
+        url: '/web-components',
+        conditions: [
+          {
+            condition: 'user_is_logged_in',
+          },
+        ],
+      },
     ],
   },
 };

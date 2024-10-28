@@ -49,6 +49,38 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
+  app.get(
+    '/web-components',
+    addon.authenticate(),
+    (req: Request, res: Response) => {
+      res.render('web-component-test.hbs', {
+        title: 'Web Components',
+        userOptions: [
+          {
+            label: 'John Doe',
+            value: 'user_001',
+          },
+          {
+            label: 'Jane Smith',
+            value: 'user_002',
+          },
+          {
+            label: 'Alex Johnson',
+            value: 'user_003',
+          },
+          {
+            label: 'Maria Garcia',
+            value: 'user_004',
+          },
+          {
+            label: 'David Lee',
+            value: 'user_005',
+          },
+        ],
+      });
+    },
+  );
+
   app.get('/projects', addon.authenticate(), (req: Request, res: Response) => {
     try {
       getAllBoards(req, addon).then((data: BoardsResponse) => {
