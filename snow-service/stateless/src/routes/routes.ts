@@ -10,7 +10,7 @@ import path from 'path';
 
 const lambdaTaskRoot = config.get('lambdaTaskRoot');
 
-export default function routes (app: Express, addon: AddOn) {
+export default function routes(app: Express, addon: AddOn) {
   // Redirect root path to /atlassian-connect.json,
   // which will be served by atlassian-connect-express.
   app.get('/', (req: Request, res: Response) => {
