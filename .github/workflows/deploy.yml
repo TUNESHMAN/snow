@@ -72,12 +72,12 @@ jobs:
 
       - name: Integration Tests
         env:
-          STAGE: ${{env.STAGE}}
+          STAGE: ${{inputs.github-env-name}}
         run: npm run test:pipeline:integration
         working-directory: ./snow-service
 
       - name: e2e Tests
         env:
-          STAGE: ${{env.STAGE}}
+          STAGE: ${{inputs.github-env-name}}
         run: npm run test:pipeline:e2e
         working-directory: ./snow-service

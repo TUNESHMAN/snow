@@ -38,7 +38,7 @@ $(document).ready(function() {
 
         AP.context.getToken().then(function(token) {
           $.ajax({
-            url: '/create-report',
+            url: '/reports',
             contentType: "application/json; charset=utf-8",
             type: 'POST',
             beforeSend: function(request) {
