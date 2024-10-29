@@ -1,0 +1,658 @@
+openapi: 3.0.3
+info:
+  title: Snow API
+  description: API for managing clients, reports, users, roles, projects, report types, and communication preferences.
+  version: 1.0.0
+
+servers:
+  - url: https://api.develop.snow.leightonlabs.com/
+
+paths:
+  # reports
+  /clients/{clientId}/users/{userId}/reports/:
+    get:
+      summary: List Users Reports
+      tags: ['reports']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+
+    post:
+      summary: Create Users Report
+      tags: ['reports']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReport'
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+
+  /clients/{clientId}/users/{userId}/reports/{reportId}:
+    get:
+      summary: Get Users Report
+      tags: ['reports']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: reportId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Report details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+
+    patch:
+      summary: Edit Users Report
+      tags: ['reports']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: reportId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchReport'
+      responses:
+        '200':
+          description: Report updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+
+    delete:
+      summary: Delete Users Report
+      tags: ['reports']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: reportId
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Report deleted
+
+  /clients/{clientId}/roles/:
+    get:
+      summary: List Role Types
+      tags: ['roles']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of role types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+
+  # users
+  /clients/{clientId}/users/:
+    get:
+      summary: List Users
+      tags: ['users']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+    post:
+      summary: Create User
+      tags: ['users']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /clients/{clientId}/users/{userId}:
+    patch:
+      summary: Edit User
+      tags: ['users']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchUser'
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+    delete:
+      summary: Delete User
+      tags: ['users']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: User deleted
+
+  # projects
+  /clients/{clientId}/projects/:
+    get:
+      summary: List Projects
+      tags: ['projects']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+
+  # report-types
+  /clients/{clientId}/report-types/:
+    get:
+      summary: List Report Types
+      tags: ['report-types']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of report types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportType'
+
+    post:
+      summary: Create Report Type
+      tags: ['report-types']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportType'
+      responses:
+        '201':
+          description: Report type created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportType'
+
+  # communication-preferences
+  /clients/{clientId}/communication-preferences/:
+    get:
+      summary: Get Communication Preferences
+      tags: ['communication-preferences']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Communication preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunicationPreferences'
+
+  # clients
+  /clients/{clientId}/:
+    get:
+      summary: Get Client Details
+      tags: ['clients']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Client details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+
+  # feedback
+  /clients/{clientId}/users/{userId}/feedback/:
+    post:
+      summary: Create Feedback
+      tags: ['feedback']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Feedback'
+      responses:
+        '201':
+          description: Feedback created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+
+  /clients/{clientId}/users/{userId}/feedback/{feedbackId}:
+    delete:
+      summary: Delete Feedback
+      tags: ['feedback']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: feedbackId
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Feedback deleted
+
+components:
+  schemas:
+    Client:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        created:
+          type: string
+        updated:
+          type: string
+        type:
+          type: string
+
+    CreateReport:
+      type: object
+      properties:
+        reminderDate:
+          type: string
+          format: date-time
+        emailSubject:
+          type: string
+        reportTypeId:
+          type: string
+        roleTypeId:
+          type: string
+        projects:
+          type: array
+          items:
+            type: string
+        frequency:
+          type: string
+          enum:
+            - monthly
+            - weekly
+            - fortnightly
+
+    PatchReport:
+      type: object
+      properties:
+        reminderDate:
+          type: string
+          format: date-time
+        emailSubject:
+          type: string
+        reportTypeId:
+          type: string
+        roleTypeId:
+          type: string
+        projects:
+          type: array
+          items:
+            type: string
+        frequency:
+          type: string
+          enum:
+            - monthly
+            - weekly
+            - fortnightly
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+        emailSubject:
+          type: string
+        reminderDate:
+          type: string
+          format: date-time
+        userId:
+          type: string
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+        reportTypeId:
+          type: string
+        roleTypeId:
+          type: string
+        projects:
+          type: array
+          items:
+            type: string
+        frequency:
+          type: string
+          enum:
+            - monthly
+            - weekly
+            - fortnightly
+
+    ReportAudit:
+      type: object
+      properties:
+        id:
+          type: string
+        reportId:
+          type: string
+        status:
+          type: string
+          enum:
+            - CREATED
+            - SCHEDULED
+            - PROCESSED
+            - EMAILED
+            - AMENDED
+            - DELETED
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+        type:
+          type: string
+
+    PatchUser:
+      type: object
+      properties:
+        firstName:
+          type: string
+        surname:
+          type: string
+        communicationPreferences:
+          type: array
+          items:
+            type: string
+
+    CreateUser:
+      type: object
+      properties:
+        id:
+          type: string
+        firstName:
+          type: string
+        surname:
+          type: string
+        created:
+          type: string
+        updated:
+          type: string
+        communicationPreferences:
+          type: array
+          items:
+            type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        firstName:
+          type: string
+        surname:
+          type: string
+        created:
+          type: string
+        updated:
+          type: string
+        communicationPreferences:
+          type: array
+          items:
+            type: string
+
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        created:
+          type: string
+        updated:
+          type: string
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+        created:
+          type: string
+        updated:
+          type: string
+        type:
+          type: string
+
+    ReportType:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        created:
+          type: string
+        updated:
+          type: string
+        content:
+          type: array
+          items:
+            type: string
+
+    Feedback:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        clientId:
+          type: string
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+        content:
+          type: string
+          description: The feedback content
+        rating:
+          type: integer
+          format: int32
+          description: Rating provided in the feedback
+
+    CommunicationPreferences:
+      type: object
+      properties:
+        id:
+          type: string
+        created:
+          type: string
+        updated:
+          type: string
+        type:
+          type: string
