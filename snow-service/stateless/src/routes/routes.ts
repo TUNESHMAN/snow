@@ -1,5 +1,7 @@
 import { BoardsResponse } from '@adapters/secondary/jira-adapter';
 import { config } from '@config';
+import { logger } from '@shared';
+import { createReport } from '@use-cases/create-report';
 import { getAllBoards } from '@use-cases/get-all-boards';
 import { AddOn } from 'atlassian-connect-express';
 import { Express, Request, Response } from 'express';
@@ -78,6 +80,30 @@ export default function routes(app: Express, addon: AddOn) {
           },
         ],
       });
+    },
+  );
+
+  app.get('/report', addon.authenticate(), (req: Request, res: Response) => {
+    res.render('report.hbs');
+  });
+
+  app.post(
+    '/reports',
+    addon.checkValidToken(),
+    async ({ body }: Request, res: Response) => {
+      try {
+        if (!body) {
+          throw new Error('payload is required');
+        }
+        const newReport = body;
+
+        await createReport(newReport);
+
+        res.send('report created');
+      } catch (error) {
+        logger.error(`Error storing data: ${error}`);
+        res.sendStatus(500);
+      }
     },
   );
 

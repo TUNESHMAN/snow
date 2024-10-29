@@ -45,6 +45,10 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
       domainCertificateArn: string;
     };
   };
+  env: {
+    account: string;
+    region: string;
+  };
   addonTable: dynamodb.Table;
   forgeTable: dynamodb.Table;
   installationTable: dynamodb.Table;
@@ -71,6 +75,7 @@ export class SnowStatelessStack extends cdk.Stack {
       stateless: {
         api: { domainCertificateArn, domainName },
       },
+      env: { account, region },
       serviceTable,
     } = props;
 
@@ -141,6 +146,9 @@ export class SnowStatelessStack extends cdk.Stack {
           ADDON_TABLE_NAME: addonTableName,
           FORGE_TABLE_NAME: forgeTableName,
           INSTALLATION_TABLE_NAME: installationTableName,
+          SERVICE_TABLE_NAME: this.serviceTable.tableName,
+          ACCOUNT_ID: account,
+          REGION: region,
         },
         bundling: {
           minify: true,
@@ -163,6 +171,8 @@ export class SnowStatelessStack extends cdk.Stack {
           },
         },
       });
+
+    this.serviceTable.grantReadWriteData(snowServiceLambda);
 
     const scheduleGroup = new scheduler.CfnScheduleGroup(
       this,
@@ -213,6 +223,9 @@ export class SnowStatelessStack extends cdk.Stack {
           SCHEDULE_ROLE_ARN: launchRole.roleArn,
           QUEUE_ARN: this.scheduleQueue.queueArn,
           DEAD_LETTER_QUEUE_ARN: this.scheduleDeadLetterQueue.queueArn,
+          SERVICE_TABLE_NAME: this.serviceTable.tableName,
+          ACCOUNT_ID: account,
+          REGION: region,
         },
         initialPolicy: [
           new iam.PolicyStatement({
@@ -225,6 +238,8 @@ export class SnowStatelessStack extends cdk.Stack {
           }),
         ],
       });
+
+    this.serviceTable.grantReadWriteData(snowStreamProcessorLambda);
 
     snowStreamProcessorLambda.addEventSource(
       new lambdaEventSources.DynamoEventSource(this.serviceTable, {
@@ -366,10 +381,14 @@ export class SnowStatelessStack extends cdk.Stack {
         environment: {
           EMAIL_QUEUE_URL: this.emailQueue.queueUrl,
           ATLASSIAN_AUTHORISATION_URL: atlassianAuthorizationUrl,
+          SERVICE_TABLE_NAME: this.serviceTable.tableName,
+          ACCOUNT_ID: account,
+          REGION: region,
           ...lambdaConfig,
         },
       });
 
+    this.serviceTable.grantReadWriteData(queueProcessorLambda);
     this.emailQueue.grantSendMessages(queueProcessorLambda);
 
     queueProcessorLambda.addEventSource(
@@ -401,8 +420,13 @@ export class SnowStatelessStack extends cdk.Stack {
         environment: {
           ...lambdaConfig,
           FROM_EMAIL_ADDRESS: fromEmailAddress,
+          SERVICE_TABLE_NAME: this.serviceTable.tableName,
+          ACCOUNT_ID: account,
+          REGION: region,
         },
       });
+
+    this.serviceTable.grantReadWriteData(emailProcessorLambda);
 
     emailProcessorLambda.addToRolePolicy(
       new iam.PolicyStatement({

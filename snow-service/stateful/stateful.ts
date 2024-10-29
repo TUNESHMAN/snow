@@ -98,6 +98,20 @@ export class SnowStatefulStack extends cdk.Stack {
       removalPolicy: getRemovalPolicyFromStage(stage),
       pointInTimeRecovery: true,
       stream: dynamodb.StreamViewType.NEW_AND_OLD_IMAGES,
+      timeToLiveAttribute: 'TTL',
+    });
+
+    this.serviceTable.addGlobalSecondaryIndex({
+      indexName: `${serviceTableName}-type-by-report-id-gsi`,
+      partitionKey: {
+        name: 'reportId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'type',
+        type: dynamodb.AttributeType.STRING,
+      },
+      projectionType: dynamodb.ProjectionType.ALL,
     });
 
     addTagsToStack(this, tags);

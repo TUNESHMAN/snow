@@ -1,5 +1,9 @@
-import { DynamoDBClient, GetItemCommand } from '@aws-sdk/client-dynamodb';
-import { unmarshall } from '@aws-sdk/util-dynamodb';
+import {
+  DynamoDBClient,
+  GetItemCommand,
+  PutItemCommand,
+} from '@aws-sdk/client-dynamodb';
+import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 import { logger } from '@shared';
 
 import { ResourceNotFoundError } from '@errors/resource-not-found';
@@ -48,6 +52,30 @@ export async function getById<T>(
     return item;
   } catch (error) {
     logger.error(`error retrieving item: ${error}`);
+    throw error;
+  }
+}
+
+// Example usage:
+// const upsertedUser: User = await upsert<User>(newUser, "users", "user123");
+export async function upsert<T>(
+  newItem: T,
+  tableName: string,
+  id: string,
+): Promise<T> {
+  const params = {
+    TableName: tableName,
+    Item: marshall(newItem),
+  };
+
+  try {
+    await dynamoDb.send(new PutItemCommand(params));
+
+    logger.debug(`item created with ID ${id} into ${tableName}`);
+
+    return newItem;
+  } catch (error) {
+    console.error('error creating item:', error);
     throw error;
   }
 }

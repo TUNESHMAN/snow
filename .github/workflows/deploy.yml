@@ -9,6 +9,8 @@ on:
     secrets:
       DEPLOYMENT_ROLE:
         required: true
+      ACCOUNT_ID:
+        required: true
 
 permissions:
   id-token: write
@@ -51,22 +53,38 @@ jobs:
       - name: Generate config
         env:
           STAGE: ${{inputs.github-env-name}}
+          ACCOUNT_ID: ${{secrets.ACCOUNT_ID}}
         run: npm run presynth
         working-directory: ./snow-service
 
       - name: CDK Synth
         env:
           STAGE: ${{inputs.github-env-name}}
-        run: npm run pipelinesynth
+          ACCOUNT_ID: ${{secrets.ACCOUNT_ID}}
+        run: npm run synth:pipeline
         working-directory: ./snow-service
 
-      - name: Test
+      - name: Unit Tests
         run: npm run test
         working-directory: ./snow-service
 
       - name: Deploy Stack
         env:
           STAGE: ${{inputs.github-env-name}}
-        run: npm run pipelinedeploy
+          ACCOUNT_ID: ${{secrets.ACCOUNT_ID}}
+        run: npm run deploy:pipeline
         working-directory: ./snow-service
 
+      - name: Integration Tests
+        env:
+          STAGE: ${{inputs.github-env-name}}
+          ACCOUNT_ID: ${{secrets.ACCOUNT_ID}}
+        run: npm run test:pipeline:integration
+        working-directory: ./snow-service
+
+      - name: e2e Tests
+        env:
+          STAGE: ${{inputs.github-env-name}}
+          ACCOUNT_ID: ${{secrets.ACCOUNT_ID}}
+        run: npm run test:pipeline:e2e
+        working-directory: ./snow-service

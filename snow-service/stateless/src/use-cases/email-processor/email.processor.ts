@@ -1,9 +1,15 @@
+import { upsert } from '@adapters/secondary/database-adapter';
 import { sendEmail } from '@adapters/secondary/email-adapter';
 import { config } from '@config';
+import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
-import { logger } from '@shared';
+import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
+import { schema as reportAuditSchema } from '@schemas/report-audit';
+import { getISOString, logger, schemaValidator } from '@shared';
 import { SQSRecord } from 'aws-lambda';
+import { v4 as uuid } from 'uuid';
 
+const serviceTableName = config.get('serviceTableName');
 const fromEmailAddress = config.get('fromEmailAddress');
 
 export async function emailProcessorUseCase(
@@ -19,11 +25,42 @@ export async function emailProcessorUseCase(
   const emailSubject = `report`;
   const emailBody = `This is a report.`;
 
-  await sendEmail(
-    fromEmailAddress,
-    [report.userEmail],
-    emailSubject,
-    emailBody,
+  if (report.sendEmail) {
+    logger.debug(
+      `sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
+    );
+    await sendEmail(
+      fromEmailAddress,
+      [report.userEmail],
+      emailSubject,
+      emailBody,
+    );
+  } else {
+    logger.debug(
+      `not sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
+    );
+  }
+
+  const emailedAuditRecordId = uuid();
+  const emailedDate = getISOString();
+
+  const emailedAuditRecord: ReportAudit = {
+    id: emailedAuditRecordId,
+    pk: `USER#${report.userId}`,
+    sk: `REPORT#${report.id}#AUDIT#${emailedAuditRecordId}`,
+    reportId: report.id,
+    type: Entity.ReportAudit,
+    status: ReportAuditStatuses.Emailed,
+    created: emailedDate,
+    updated: emailedDate,
+  };
+
+  schemaValidator(reportAuditSchema, emailedAuditRecord);
+
+  await upsert<ReportAudit>(
+    emailedAuditRecord,
+    serviceTableName,
+    emailedAuditRecord.id,
   );
 
   return newEvent;

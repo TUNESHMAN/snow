@@ -17,6 +17,7 @@ jobs:
       github-env-name: 'develop'
     secrets:
       DEPLOYMENT_ROLE: ${{ secrets.DEPLOYMENT_ROLE }}
+      ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
   
   deploy_staging:
     needs: [deploy_develop]
@@ -25,6 +26,7 @@ jobs:
       github-env-name: 'staging'
     secrets:
       DEPLOYMENT_ROLE: ${{ secrets.DEPLOYMENT_ROLE }}
+      ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
 
   deploy_prod:
     needs: [deploy_staging]
@@ -33,3 +35,4 @@ jobs:
       github-env-name: 'prod'
     secrets:
       DEPLOYMENT_ROLE: ${{ secrets.DEPLOYMENT_ROLE }}
+      ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
