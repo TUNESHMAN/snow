@@ -3,6 +3,7 @@
 !jest.config.e2e.js
 !jest.config.int.js
 !jest.config.integration.js
+!stateless/src/public/**/*.js
 *.d.ts
 node_modules
 
