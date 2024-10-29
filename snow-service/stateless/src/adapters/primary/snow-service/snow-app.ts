@@ -55,7 +55,13 @@ const viewsDir = path.join('views');
 
 const handlebarsEngine = app.engine(
   '.hbs',
-  engine({ extname: '.hbs', layoutsDir: viewsDir }),
+  engine({
+    extname: '.hbs',
+    layoutsDir: viewsDir,
+    helpers: {
+      json: (context: Record<string, any>) => JSON.stringify(context), // Registering the json helper here
+    },
+  }),
 );
 app.set('view engine', '.hbs');
 app.set('views', viewsDir);
