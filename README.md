@@ -58,16 +58,16 @@ You will see that we are using the correct profile of `AdministratorAccess-20947
 We have the following urls for our environments
 
 Prod
-https://api.app.snow.leightonlabs.com
+<https://api.app.snow.leightonlabs.com>
 
 Staging
-https://api.staging.snow.leightonlabs.com
+<https://api.staging.snow.leightonlabs.com>
 
 Develop
-https://api.develop.snow.leightonlabs.com
+<https://api.develop.snow.leightonlabs.com>
 
 Ephemeral
-https://api-snow-39.develop.snow.leightonlabs.com
+<https://api-snow-39.develop.snow.leightonlabs.com>
 
 ## Configuration Files
 
@@ -295,3 +295,38 @@ Testing in the repo is split between:
 - [x] Added API proxy integration
 - [ ] Replace console logs with Logger.
 - [ ] Use the Progressive Lambda construct and ensure for develop and ephermeral it is set as all at once deploy.
+
+## UI Testing and Developmenet with Storybook
+
+Storybook is installed in the `snow-service` repo and is configured for web component development. This does affect the creation of stories as they are structure differently to React/Vue/Angular stories.
+
+Stories should be created following Atomic Design Principals - <https://bradfrost.com/blog/post/atomic-web-design/>
+
+To run Storybook run `npm run storybook` form the snow-service folder.
+
+## Requirements for Web Component Stories in Storybook
+
+### 1. Using HTML Templates for Stories
+
+- Web Component stories are built using HTML templates rather than JSX.
+- Story templates often use `document.createElement` to create elements and `setAttribute` to assign properties, providing flexibility for attributes, innerHTML, and slot content.
+
+### 2. Controls and `argTypes` for Attribute Binding
+
+- `argTypes` in Storybook allow you to define controls for attributes (e.g., `variant`, `size`) that users can adjust in the Storybook UI.
+- Web Component attributes are controlled via `setAttribute`, as they do not use props like React or Vue components.
+
+### 3. Event Handling
+
+- Web Components use native DOM events, requiring event listeners in the story template (e.g., `addEventListener`).
+- Custom events (e.g., `CustomEvent`) can be dispatched by the component and handled in the story for interactive testing.
+
+### 4. Styles and Shadow DOM
+
+- Web Components in this project often use the Shadow DOM for encapsulated styling.
+- Ensure that styles scoped within Shadow DOM are not affected by external CSS; use Storybook's preview settings to style the story’s outer wrapper as needed.
+
+### 5. Limitations Compared to Framework-Specific Stories
+
+- Web Component stories require manual DOM manipulation and lack the reactivity found in frameworks like Vue or Angular.
+- Attributes and event listeners need to be directly updated and handled within each story.
