@@ -70,6 +70,7 @@ export class SnowStatelessStack extends CustomStack {
   private scheduleQueue: sqs.Queue;
   private scheduleDeadLetterQueue: sqs.Queue;
   private serviceTable: dynamodb.Table;
+  private addonTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props: SnowStatelessStackProps) {
     super(scope, id, props);
@@ -86,9 +87,11 @@ export class SnowStatelessStack extends CustomStack {
       },
       env: { account, region },
       serviceTable,
+      addonTable,
     } = props;
 
     this.serviceTable = serviceTable;
+    this.addonTable = addonTable;
 
     const tags: Tags = {
       'snow:operations:StackId': 'Stateless',
@@ -112,6 +115,78 @@ export class SnowStatelessStack extends CustomStack {
       POWERTOOLS_TRACER_CAPTURE_RESPONSE: 'true',
       POWERTOOLS_METRICS_NAMESPACE: metricNamespace,
     };
+
+    const addonStreamProcessorTopic = new sns.Topic(
+      this,
+      'AddonStreamProcessorAlarmTopic',
+      {
+        displayName: `${stage} Addon Stream Processor Error Alarm Topic`,
+        topicName: `${stage}-snow-addon-stream-processor-error-alarm-topic`,
+      },
+    );
+
+    const addonStreamProcessorLambdaApplication =
+      new codeDeploy.LambdaApplication(
+        this,
+        'AddonStreamProcessorApplication',
+        {
+          applicationName: `addon-stream-processor-lambda-app-${stage}`,
+        },
+      );
+
+    const {
+      lambda: addonStreamProcessorLambda,
+      widgets: addonStreamProcessorWidgets,
+    } = new ProgressiveLambda(this, 'AddonStreamProcessorLambda', {
+      functionName: `${stage}-snow-addon-stream-processor`,
+      runtime: lambda.Runtime.NODEJS_20_X,
+      entry: path.join(
+        __dirname,
+        '../stateless/src/adapters/primary/addon-stream-processor/addon-stream-processor.adapter.ts',
+      ),
+      memorySize: 1024,
+      handler: 'handler',
+      tracing: lambda.Tracing.ACTIVE,
+      bundling: {
+        minify: true,
+        sourceMap: true,
+        externalModules: ['@aws-sdk/*'],
+      },
+      environment: {
+        ...lambdaConfig,
+        SERVICE_TABLE_NAME: this.serviceTable.tableName,
+        ACCOUNT_ID: account,
+        REGION: region,
+      },
+      stageName: stage,
+      application: addonStreamProcessorLambdaApplication,
+      deploymentConfig:
+        stage === Stage.staging || stage === Stage.prod
+          ? codeDeploy.LambdaDeploymentConfig.CANARY_10PERCENT_5MINUTES
+          : codeDeploy.LambdaDeploymentConfig.ALL_AT_ONCE,
+      alarmEnabled: true,
+      snsTopic: addonStreamProcessorTopic,
+      createWidget: true,
+      metricName: 'AddonStreamProcessorProcessor',
+      namespace: metricNamespace,
+      metricErrorName: 'CreateClientError',
+      metricErrorNameTitle: 'Create Client Errors',
+      metricSuccessName: 'CreateClientSuccess',
+      metricSuccessNameTitle: 'Create Client Success',
+      serviceName: lambdaConfig.POWERTOOLS_SERVICE_NAME,
+      region: cdk.Stack.of(this).region,
+    });
+
+    this.serviceTable.grantReadWriteData(addonStreamProcessorLambda);
+
+    addonStreamProcessorLambda.addEventSource(
+      new lambdaEventSources.DynamoEventSource(this.addonTable, {
+        startingPosition: lambda.StartingPosition.LATEST,
+        batchSize: 10,
+        retryAttempts: 1,
+        reportBatchItemFailures: true,
+      }),
+    );
 
     this.scheduleQueue = new sqs.Queue(this, 'ReportProcessingQueue', {
       queueName: `${stage}-snow-report-processing-schedule-queue`,
@@ -138,8 +213,8 @@ export class SnowStatelessStack extends CustomStack {
     );
 
     const snowServiceTopic = new sns.Topic(this, 'SnowServiceAlarmTopic', {
-      displayName: 'SnowServiceErrorAlarmTopic',
-      topicName: 'SnowServiceErrorAlarmTopic',
+      displayName: `${stage} Snow Service Error Alarm Topic`,
+      topicName: `${stage}-snow-service-error-alarm-topic`,
     });
 
     const snowServiceLambdaApplication = new codeDeploy.LambdaApplication(
@@ -246,8 +321,8 @@ export class SnowStatelessStack extends CustomStack {
       this,
       'StreamProcessorAlarmTopic',
       {
-        displayName: 'StreamProcessorErrorAlarmTopic',
-        topicName: 'StreamProcessorErrorAlarmTopic',
+        displayName: `${stage} Stream Processor Error Alarm Topic`,
+        topicName: `${stage}-snow-stream-processor-error-alarm-topic`,
       },
     );
 
@@ -443,10 +518,10 @@ export class SnowStatelessStack extends CustomStack {
 
     const queueProcessorTopic = new sns.Topic(
       this,
-      'queueProcessorAlarmTopic',
+      'QueueProcessorAlarmTopic',
       {
-        displayName: 'QueueProcessorErrorAlarmTopic',
-        topicName: 'QueueProcessorErrorAlarmTopic',
+        displayName: `${stage} Queue Processor Error Alarm Topic`,
+        topicName: `${stage}-snow-queue-processor-error-alarm-topic`,
       },
     );
 
@@ -518,10 +593,10 @@ export class SnowStatelessStack extends CustomStack {
 
     const emailProcessorTopic = new sns.Topic(
       this,
-      ' emailProcessorAlarmTopic',
+      'EmailProcessorAlarmTopic',
       {
-        displayName: 'EmailProcessorErrorAlarmTopic',
-        topicName: 'EmailProcessorErrorAlarmTopic',
+        displayName: `${stage} Email Processor Error Alarm Topic`,
+        topicName: `${stage}-snow-email-processor-error-alarm-topic`,
       },
     );
 
@@ -634,6 +709,7 @@ export class SnowStatelessStack extends CustomStack {
       'StreamProcessorLambda',
       'EmailProcessorLambda',
       'SnowServiceLambda',
+      'AddonStreamProcessorLambda',
     ]) {
       NagSuppressions.addResourceSuppressionsByPath(
         this,
@@ -700,11 +776,11 @@ export class SnowStatelessStack extends CustomStack {
       },
       {
         id: 'AwsSolutions-SNS2',
-        reason: 'TODO: The SNS topic is used for error handling and monitoring',
+        reason: 'The SNS topic is used for error handling and monitoring',
       },
       {
         id: 'AwsSolutions-SNS3',
-        reason: 'TODO: The SNS topic is used for error handling and monitoring',
+        reason: 'The SNS topic is used for error handling and monitoring',
       },
     ]);
   }

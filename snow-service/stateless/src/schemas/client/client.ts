@@ -19,6 +19,20 @@ export const schema = {
       enum: ['#CLIENT'],
       description: 'Sort key with a fixed value `#CLIENT`',
     },
+    oauthClientId: {
+      type: 'string',
+      description: 'The Client OAuth ID',
+    },
+    sharedSecret: {
+      type: 'string',
+      description: 'The Client shared secret',
+    },
+    baseUrl: {
+      type: 'string',
+      pattern:
+        '^https?://[a-z0-9]+(?:[-.][a-z0-9]+)*(?::[0-9]{1,5})?(?:/[^/\r\n]+)*.[a-z]{2,5}(?:[?#]S*)?$',
+      description: 'The base URL of the client JIRA instance',
+    },
     type: {
       type: 'string',
       enum: ['CLIENT'],
@@ -35,8 +49,18 @@ export const schema = {
       description: 'ISO 8601 Date/Time for when the client was last updated',
     },
   },
-  required: ['id', 'pk', 'sk', 'created', 'updated', 'type'],
+  required: [
+    'id',
+    'pk',
+    'sk',
+    'oauthClientId',
+    'sharedSecret',
+    'baseUrl',
+    'created',
+    'updated',
+    'type',
+  ],
   additionalProperties: false,
-  minProperties: 6,
-  maxProperties: 6,
+  minProperties: 9,
+  maxProperties: 9,
 };

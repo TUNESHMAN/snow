@@ -7,6 +7,9 @@ let client: Client = {
   id: '550e8400-e29b-41d4-a716-446655440000',
   pk: 'CLIENT#550e8400-e29b-41d4-a716-446655440000',
   sk: '#CLIENT',
+  oauthClientId: 'dgasdfgds637372839dshaa333',
+  sharedSecret: 'sfdasdjre46sjafdjaa993n',
+  baseUrl: 'https://test.com',
   created: '2024-10-21T10:00:00Z',
   updated: '2024-10-21T12:00:00Z',
   type: Entity.Client,
@@ -61,6 +64,19 @@ describe('client-schema', () => {
     const badBody = {
       ...client,
       sk: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the baseUrl is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...client,
+      baseUrl: 'test',
     };
 
     // act / assert

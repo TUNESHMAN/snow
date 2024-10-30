@@ -56,6 +56,7 @@ export class SnowStatefulStack extends cdk.Stack {
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       removalPolicy: getRemovalPolicyFromStage(stage),
       pointInTimeRecovery: true,
+      stream: dynamodb.StreamViewType.NEW_AND_OLD_IMAGES,
     });
 
     this.forgeTable = new dynamodb.Table(this, 'ForgeTable', {

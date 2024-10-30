@@ -421,7 +421,7 @@ components:
       properties:
         id:
           type: string
-        name:
+        baseUrl:
           type: string
         created:
           type: string
