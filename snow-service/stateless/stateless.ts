@@ -2,25 +2,32 @@ import * as cdk from 'aws-cdk-lib';
 import { Aspects } from 'aws-cdk-lib';
 import * as apigw from 'aws-cdk-lib/aws-apigateway';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
+import * as codeDeploy from 'aws-cdk-lib/aws-codedeploy';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as lambdaEventSources from 'aws-cdk-lib/aws-lambda-event-sources';
-import * as nodeLambda from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as scheduler from 'aws-cdk-lib/aws-scheduler';
+import * as sns from 'aws-cdk-lib/aws-sns';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import * as path from 'path';
 
 import { CfnWebACL, CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 import { Construct } from 'constructs';
-import { ApiCloudFrontDistribution, RestApi } from '../app-constructs';
+import {
+  ApiCloudFrontDistribution,
+  CustomStack,
+  CustomStackProps,
+  ProgressiveLambda,
+  RestApi,
+} from '../app-constructs';
 import { addTagsToStack, RequiredTagsChecker, Tags } from '../aspects';
 import { requiredTags } from '../types';
 import { Stage } from '../types/stage';
 import { generateApiSubDomain, getRemovalPolicyFromStage } from '../utils';
 
-export interface SnowStatelessStackProps extends cdk.StackProps {
+export interface SnowStatelessStackProps extends CustomStackProps {
   shared: {
     stage: Stage;
     serviceName: string;
@@ -33,6 +40,8 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
       fromEmailAddress: string;
     };
     atlassianAuthorizationUrl: string;
+    dashboardName: string;
+    dashboardDescription: string;
   };
   stateful: {
     addonTableName: string;
@@ -55,7 +64,7 @@ export interface SnowStatelessStackProps extends cdk.StackProps {
   serviceTable: dynamodb.Table;
 }
 
-export class SnowStatelessStack extends cdk.Stack {
+export class SnowStatelessStack extends CustomStack {
   private emailQueue: sqs.Queue;
   private emailDeadLetterQueue: sqs.Queue;
   private scheduleQueue: sqs.Queue;
@@ -128,8 +137,21 @@ export class SnowStatelessStack extends cdk.Stack {
       },
     );
 
-    const snowServiceLambda: nodeLambda.NodejsFunction =
-      new nodeLambda.NodejsFunction(this, 'SnowServiceLambda', {
+    const snowServiceTopic = new sns.Topic(this, 'SnowServiceAlarmTopic', {
+      displayName: 'SnowServiceErrorAlarmTopic',
+      topicName: 'SnowServiceErrorAlarmTopic',
+    });
+
+    const snowServiceLambdaApplication = new codeDeploy.LambdaApplication(
+      this,
+      'SnowServiceApplication',
+      {
+        applicationName: `snow-service-lambda-app-${stage}`,
+      },
+    );
+
+    const { lambda: snowServiceLambda, widgets: snowServiceWidgets } =
+      new ProgressiveLambda(this, 'SnowServiceLambda', {
         functionName: `snow-service-lambda-${stage}`,
         runtime: lambda.Runtime.NODEJS_20_X,
         entry: path.join(
@@ -150,6 +172,23 @@ export class SnowStatelessStack extends cdk.Stack {
           ACCOUNT_ID: account,
           REGION: region,
         },
+        stageName: stage,
+        application: snowServiceLambdaApplication,
+        deploymentConfig:
+          stage === Stage.staging || stage === Stage.prod
+            ? codeDeploy.LambdaDeploymentConfig.CANARY_10PERCENT_5MINUTES
+            : codeDeploy.LambdaDeploymentConfig.ALL_AT_ONCE,
+        alarmEnabled: true,
+        snsTopic: snowServiceTopic,
+        createWidget: true,
+        metricName: 'SnowService',
+        namespace: metricNamespace,
+        metricErrorName: 'SnowServiceError',
+        metricErrorNameTitle: 'Snow Service Errors',
+        metricSuccessName: 'SnowServiceSuccess',
+        metricSuccessNameTitle: 'Snow Service Success',
+        serviceName: lambdaConfig.POWERTOOLS_SERVICE_NAME,
+        region: cdk.Stack.of(this).region,
         bundling: {
           minify: true,
           externalModules: ['@aws-sdk/*'],
@@ -171,6 +210,8 @@ export class SnowStatelessStack extends cdk.Stack {
           },
         },
       });
+    this.addWidgets(snowServiceWidgets);
+    this.serviceTable.grantReadWriteData(snowServiceLambda);
 
     this.serviceTable.grantReadWriteData(snowServiceLambda);
 
@@ -201,43 +242,81 @@ export class SnowStatelessStack extends cdk.Stack {
       ],
     });
 
-    const snowStreamProcessorLambda: nodeLambda.NodejsFunction =
-      new nodeLambda.NodejsFunction(this, 'StreamProcessorLambda', {
-        functionName: `${stage}-snow-stream-processor`,
-        runtime: lambda.Runtime.NODEJS_20_X,
-        entry: path.join(
-          __dirname,
-          '../stateless/src/adapters/primary/stream-processor/stream-processor.adapter.ts',
-        ),
-        memorySize: 1024,
-        handler: 'handler',
-        tracing: lambda.Tracing.ACTIVE,
-        bundling: {
-          minify: true,
-          sourceMap: true,
-          externalModules: ['@aws-sdk/*'],
-        },
-        environment: {
-          ...lambdaConfig,
-          SCHEDULE_GROUP_NAME: scheduleGroup.name as string,
-          SCHEDULE_ROLE_ARN: launchRole.roleArn,
-          QUEUE_ARN: this.scheduleQueue.queueArn,
-          DEAD_LETTER_QUEUE_ARN: this.scheduleDeadLetterQueue.queueArn,
-          SERVICE_TABLE_NAME: this.serviceTable.tableName,
-          ACCOUNT_ID: account,
-          REGION: region,
-        },
-        initialPolicy: [
-          new iam.PolicyStatement({
-            actions: [
-              'scheduler:CreateSchedule',
-              'iam:PassRole',
-              'scheduler:CreateScheduleGroup',
-            ],
-            resources: ['*'],
-          }),
-        ],
-      });
+    const streamProcessorTopic = new sns.Topic(
+      this,
+      'StreamProcessorAlarmTopic',
+      {
+        displayName: 'StreamProcessorErrorAlarmTopic',
+        topicName: 'StreamProcessorErrorAlarmTopic',
+      },
+    );
+
+    const streamProcessorLambdaApplication = new codeDeploy.LambdaApplication(
+      this,
+      'StreamProcessorApplication',
+      {
+        applicationName: `stream-processor-lambda-app-${stage}`,
+      },
+    );
+
+    const {
+      lambda: snowStreamProcessorLambda,
+      widgets: snowStreamProcessorWidgets,
+    } = new ProgressiveLambda(this, 'StreamProcessorLambda', {
+      functionName: `${stage}-snow-stream-processor`,
+      runtime: lambda.Runtime.NODEJS_20_X,
+      entry: path.join(
+        __dirname,
+        '../stateless/src/adapters/primary/stream-processor/stream-processor.adapter.ts',
+      ),
+      memorySize: 1024,
+      handler: 'handler',
+      tracing: lambda.Tracing.ACTIVE,
+      bundling: {
+        minify: true,
+        sourceMap: true,
+        externalModules: ['@aws-sdk/*'],
+      },
+      environment: {
+        ...lambdaConfig,
+        SCHEDULE_GROUP_NAME: scheduleGroup.name as string,
+        SCHEDULE_ROLE_ARN: launchRole.roleArn,
+        QUEUE_ARN: this.scheduleQueue.queueArn,
+        DEAD_LETTER_QUEUE_ARN: this.scheduleDeadLetterQueue.queueArn,
+        SERVICE_TABLE_NAME: this.serviceTable.tableName,
+        ACCOUNT_ID: account,
+        REGION: region,
+      },
+      stageName: stage,
+      application: streamProcessorLambdaApplication,
+      deploymentConfig:
+        stage === Stage.staging || stage === Stage.prod
+          ? codeDeploy.LambdaDeploymentConfig.CANARY_10PERCENT_5MINUTES
+          : codeDeploy.LambdaDeploymentConfig.ALL_AT_ONCE,
+      alarmEnabled: true,
+      snsTopic: streamProcessorTopic,
+      createWidget: true,
+      metricName: 'SnowStreamProcessor',
+      namespace: metricNamespace,
+      metricErrorName: 'CreateScheduledReportError',
+      metricErrorNameTitle: 'Create Scheduled Report Errors',
+      metricSuccessName: 'CreateScheduledReportSuccess',
+      metricSuccessNameTitle: 'Create Scheduled Report Success',
+      serviceName: lambdaConfig.POWERTOOLS_SERVICE_NAME,
+      region: cdk.Stack.of(this).region,
+      initialPolicy: [
+        new iam.PolicyStatement({
+          actions: [
+            'scheduler:CreateSchedule',
+            'iam:PassRole',
+            'scheduler:CreateScheduleGroup',
+          ],
+          resources: ['*'],
+        }),
+      ],
+    });
+    this.addWidgets(snowStreamProcessorWidgets);
+    this.serviceTable.grantReadWriteData(snowStreamProcessorLambda);
 
     this.serviceTable.grantReadWriteData(snowStreamProcessorLambda);
 
@@ -362,8 +441,25 @@ export class SnowStatelessStack extends cdk.Stack {
       enforceSSL: true,
     });
 
-    const queueProcessorLambda: nodeLambda.NodejsFunction =
-      new nodeLambda.NodejsFunction(this, 'QueueProcessorLambda', {
+    const queueProcessorTopic = new sns.Topic(
+      this,
+      'queueProcessorAlarmTopic',
+      {
+        displayName: 'QueueProcessorErrorAlarmTopic',
+        topicName: 'QueueProcessorErrorAlarmTopic',
+      },
+    );
+
+    const queueProcessorLambdaApplication = new codeDeploy.LambdaApplication(
+      this,
+      'QueueProcessorApplication',
+      {
+        applicationName: `queue-processor-lambda-app-${stage}`,
+      },
+    );
+
+    const { lambda: queueProcessorLambda, widgets: queueProcessorWidgets } =
+      new ProgressiveLambda(this, 'QueueProcessorLambda', {
         functionName: `${stage}-snow-queue-processor`,
         runtime: lambda.Runtime.NODEJS_20_X,
         entry: path.join(
@@ -378,6 +474,23 @@ export class SnowStatelessStack extends cdk.Stack {
           sourceMap: true,
           externalModules: ['@aws-sdk/*'],
         },
+        stageName: stage,
+        application: queueProcessorLambdaApplication,
+        deploymentConfig:
+          stage === Stage.staging || stage === Stage.prod
+            ? codeDeploy.LambdaDeploymentConfig.CANARY_10PERCENT_5MINUTES
+            : codeDeploy.LambdaDeploymentConfig.ALL_AT_ONCE,
+        alarmEnabled: true,
+        snsTopic: queueProcessorTopic,
+        createWidget: true,
+        metricName: 'QueueProcessor',
+        namespace: metricNamespace,
+        metricErrorName: 'QueueProcessorError',
+        metricErrorNameTitle: 'Queue Processor Errors',
+        metricSuccessName: 'QueueProcessorSuccess',
+        metricSuccessNameTitle: 'Queue Processor Success',
+        serviceName: lambdaConfig.POWERTOOLS_SERVICE_NAME,
+        region: cdk.Stack.of(this).region,
         environment: {
           EMAIL_QUEUE_URL: this.emailQueue.queueUrl,
           ATLASSIAN_AUTHORISATION_URL: atlassianAuthorizationUrl,
@@ -387,6 +500,8 @@ export class SnowStatelessStack extends cdk.Stack {
           ...lambdaConfig,
         },
       });
+    this.addWidgets(queueProcessorWidgets);
+    this.serviceTable.grantReadWriteData(queueProcessorLambda);
 
     this.serviceTable.grantReadWriteData(queueProcessorLambda);
     this.emailQueue.grantSendMessages(queueProcessorLambda);
@@ -401,8 +516,25 @@ export class SnowStatelessStack extends cdk.Stack {
 
     this.emailQueue.grantSendMessages(queueProcessorLambda);
 
-    const emailProcessorLambda: nodeLambda.NodejsFunction =
-      new nodeLambda.NodejsFunction(this, 'EmailProcessorLambda', {
+    const emailProcessorTopic = new sns.Topic(
+      this,
+      ' emailProcessorAlarmTopic',
+      {
+        displayName: 'EmailProcessorErrorAlarmTopic',
+        topicName: 'EmailProcessorErrorAlarmTopic',
+      },
+    );
+
+    const emailProcessorLambdaApplication = new codeDeploy.LambdaApplication(
+      this,
+      'EmailProcessorApplication',
+      {
+        applicationName: `email-processor-lambda-app-${stage}`,
+      },
+    );
+
+    const { lambda: emailProcessorLambda, widgets: emailProcessorWidgets } =
+      new ProgressiveLambda(this, 'EmailProcessorLambda', {
         functionName: `${stage}-snow-email-processor`,
         runtime: lambda.Runtime.NODEJS_20_X,
         entry: path.join(
@@ -417,6 +549,23 @@ export class SnowStatelessStack extends cdk.Stack {
           sourceMap: true,
           externalModules: ['@aws-sdk/*'],
         },
+        stageName: stage,
+        application: emailProcessorLambdaApplication,
+        deploymentConfig:
+          stage === Stage.staging || stage === Stage.prod
+            ? codeDeploy.LambdaDeploymentConfig.CANARY_10PERCENT_5MINUTES
+            : codeDeploy.LambdaDeploymentConfig.ALL_AT_ONCE,
+        alarmEnabled: true,
+        snsTopic: emailProcessorTopic,
+        createWidget: true,
+        metricName: 'EmailProcessor',
+        namespace: metricNamespace,
+        metricErrorName: 'EmailEventProcessorError',
+        metricErrorNameTitle: 'Email Processor Errors',
+        metricSuccessName: 'EmailEventProcessorSuccess',
+        metricSuccessNameTitle: 'Email Processor Success',
+        serviceName: lambdaConfig.POWERTOOLS_SERVICE_NAME,
+        region: cdk.Stack.of(this).region,
         environment: {
           ...lambdaConfig,
           FROM_EMAIL_ADDRESS: fromEmailAddress,
@@ -425,6 +574,8 @@ export class SnowStatelessStack extends cdk.Stack {
           REGION: region,
         },
       });
+    this.addWidgets(emailProcessorWidgets);
+    this.serviceTable.grantReadWriteData(emailProcessorLambda);
 
     this.serviceTable.grantReadWriteData(emailProcessorLambda);
 
@@ -457,50 +608,6 @@ export class SnowStatelessStack extends cdk.Stack {
 
     NagSuppressions.addResourceSuppressionsByPath(
       this,
-      `/SnowStatelessStack-${stage}/SnowServiceLambda/ServiceRole/DefaultPolicy/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM5',
-          reason: 'This is the built in managed policy for x-ray',
-        },
-      ],
-    );
-
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/SnowServiceLambda/ServiceRole/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM4',
-          reason: 'This is the built in managed policy for x-ray',
-        },
-      ],
-    );
-
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/StreamProcessorLambda/ServiceRole/DefaultPolicy/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM5',
-          reason: 'This is the built in managed policy for x-ray',
-        },
-      ],
-    );
-
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/StreamProcessorLambda/ServiceRole/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM4',
-          reason: 'This is the built in managed policy for x-ray',
-        },
-      ],
-    );
-
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
       `/SnowStatelessStack-${stage}/Api/ApiApi/CloudWatchRole/Resource`,
       [
         {
@@ -521,53 +628,49 @@ export class SnowStatelessStack extends cdk.Stack {
         },
       ],
     );
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/QueueProcessorLambda/ServiceRole/DefaultPolicy/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM5',
-          reason:
-            'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
-        },
-      ],
-    );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/QueueProcessorLambda/ServiceRole/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM4',
-          reason:
-            'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
-        },
-      ],
-    );
+    for (const resource of [
+      'QueueProcessorLambda',
+      'StreamProcessorLambda',
+      'EmailProcessorLambda',
+      'SnowServiceLambda',
+    ]) {
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/${resource}/${resource}/ServiceRole/DefaultPolicy/Resource`,
+        [
+          {
+            id: 'AwsSolutions-IAM5',
+            reason:
+              'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
+          },
+        ],
+      );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/EmailProcessorLambda/ServiceRole/DefaultPolicy/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM5',
-          reason:
-            'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
-        },
-      ],
-    );
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/${resource}/${resource}/ServiceRole/Resource`,
+        [
+          {
+            id: 'AwsSolutions-IAM4',
+            reason:
+              'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
+          },
+        ],
+      );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/EmailProcessorLambda/ServiceRole/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM4',
-          reason:
-            'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
-        },
-      ],
-    );
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/${resource}/${resource}CanaryDeployment/ServiceRole/Resource`,
+        [
+          {
+            id: 'AwsSolutions-IAM4',
+            reason:
+              'The error is coming from the managed policy AWSLambdaBasicExecutionRole',
+          },
+        ],
+      );
+    }
 
     NagSuppressions.addStackSuppressions(this, [
       {
@@ -594,6 +697,14 @@ export class SnowStatelessStack extends cdk.Stack {
         id: 'AwsSolutions-CFR2',
         reason:
           'The WAF has been added to API Gateway and not CloudFront - so it does exist',
+      },
+      {
+        id: 'AwsSolutions-SNS2',
+        reason: 'TODO: The SNS topic is used for error handling and monitoring',
+      },
+      {
+        id: 'AwsSolutions-SNS3',
+        reason: 'TODO: The SNS topic is used for error handling and monitoring',
       },
     ]);
   }

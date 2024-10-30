@@ -21,6 +21,8 @@ export const queueProcessorAdapter = async ({
       return await queueProcessorUseCase(record);
     });
 
+    metrics.addMetric('QueueProcessorSuccess', MetricUnit.Count, 1);
+
     return Promise.allSettled(recordPromises);
   } catch (error) {
     let errorMessage = 'Unknown error';

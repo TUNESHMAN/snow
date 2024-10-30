@@ -5,6 +5,8 @@ export interface EnvironmentConfig {
     stage: Stage;
     serviceName: string;
     metricNamespace: string;
+    dashboardName: string;
+    dashboardDescription: string;
     logging: {
       logLevel: 'DEBUG' | 'INFO' | 'ERROR';
       logEvent: 'true' | 'false';
@@ -43,11 +45,14 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           },
           serviceName: `snow-service-${Stage.test}`,
           metricNamespace: `snow-${Stage.test}`,
+          dashboardName: `${Stage.test}-snow-dashboard`,
+          dashboardDescription: `Snow Dashboard for ${Stage.test}`,
           stage: Stage.test,
           email: {
             fromEmailAddress: 'noreply@test.snow.leightonlabs.com',
           },
-          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
+          atlassianAuthorizationUrl:
+            'https://oauth-2-authorization-server.services.atlassian.com',
         },
         stateless: {
           api: {
@@ -76,11 +81,14 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           },
           serviceName: `snow-service-${Stage.staging}`,
           metricNamespace: `snow-${Stage.staging}`,
+          dashboardName: `${Stage.staging}-snow-dashboard`,
+          dashboardDescription: `Snow Dashboard for ${Stage.staging}`,
           stage: Stage.staging,
           email: {
             fromEmailAddress: 'noreply@staging.snow.leightonlabs.com',
           },
-          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
+          atlassianAuthorizationUrl:
+            'https://oauth-2-authorization-server.services.atlassian.com',
         },
         stateless: {
           api: {
@@ -109,11 +117,14 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           },
           serviceName: `snow-service-${Stage.prod}`,
           metricNamespace: `snow-${Stage.prod}`,
+          dashboardName: `${Stage.prod}-snow-dashboard`,
+          dashboardDescription: `Snow Dashboard for ${Stage.prod}`,
           stage: Stage.prod,
           email: {
             fromEmailAddress: 'noreply@snow.leightonlabs.com',
           },
-          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
+          atlassianAuthorizationUrl:
+            'https://oauth-2-authorization-server.services.atlassian.com',
         },
         stateless: {
           api: {
@@ -142,11 +153,14 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           },
           serviceName: `snow-service-${Stage.develop}`,
           metricNamespace: `snow-${Stage.develop}`,
+          dashboardName: `${Stage.develop}-snow-dashboard`,
+          dashboardDescription: `Snow Dashboard for ${Stage.develop}`,
           stage: Stage.develop,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
           },
-          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
+          atlassianAuthorizationUrl:
+            'https://oauth-2-authorization-server.services.atlassian.com',
         },
         stateless: {
           api: {
@@ -175,11 +189,14 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           },
           serviceName: `snow-service-${stage}`,
           metricNamespace: `snow-${stage}`,
+          dashboardName: `${stage}-snow-dashboard`,
+          dashboardDescription: `Snow Dashboard for ${stage}`,
           stage: stage,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
           },
-          atlassianAuthorizationUrl: 'https://oauth-2-authorization-server.services.atlassian.com'
+          atlassianAuthorizationUrl:
+            'https://oauth-2-authorization-server.services.atlassian.com',
         },
         stateless: {
           api: {

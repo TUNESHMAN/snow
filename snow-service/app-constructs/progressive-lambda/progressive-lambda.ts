@@ -1,5 +1,6 @@
-import * as actions from 'aws-cdk-lib/aws-cloudwatch-actions';
+import * as cdk from 'aws-cdk-lib';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+import * as actions from 'aws-cdk-lib/aws-cloudwatch-actions';
 import * as codeDeploy from 'aws-cdk-lib/aws-codedeploy';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as nodeLambda from 'aws-cdk-lib/aws-lambda-nodejs';
@@ -10,6 +11,10 @@ import { Duration, RemovalPolicy } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 
 interface ProgressiveLambdaProps extends nodeLambda.NodejsFunctionProps {
+  /**
+   * whether to create the widget or not
+   */
+  createWidget?: boolean;
   /**
    * The stage name which the lambda is being used with
    */
@@ -25,7 +30,7 @@ interface ProgressiveLambdaProps extends nodeLambda.NodejsFunctionProps {
   /**
    * whether or not the alarm is enabled
    */
-  alarmEnabed: boolean;
+  alarmEnabled: boolean;
   /**
    * A reference to the sns topic which the alarm will use
    */
@@ -42,6 +47,26 @@ interface ProgressiveLambdaProps extends nodeLambda.NodejsFunctionProps {
    * the service name for our alarm
    */
   serviceName: string;
+  /**
+   * The metric success name
+   */
+  metricSuccessName: string;
+  /**
+   * The metric success name title
+   */
+  metricSuccessNameTitle: string;
+  /**
+   * The metric error name
+   */
+  metricErrorName: string;
+  /**
+   * The metric error name title
+   */
+  metricErrorNameTitle: string;
+  /**
+   * The region
+   */
+  region: string;
 }
 
 export class ProgressiveLambda extends Construct {
@@ -49,12 +74,15 @@ export class ProgressiveLambda extends Construct {
   public readonly alias: lambda.Alias;
   public readonly alarm: cloudwatch.Alarm;
   public readonly deploymentGroup: codeDeploy.LambdaDeploymentGroup;
+  public readonly widgets: cloudwatch.ConcreteWidget[] = [];
 
   private readonly application: codeDeploy.LambdaApplication;
   private readonly deploymentConfig: codeDeploy.ILambdaDeploymentConfig;
 
   constructor(scope: Construct, id: string, props: ProgressiveLambdaProps) {
     super(scope, id);
+
+    const createWidget = props?.createWidget ? true : false;
 
     this.application = props.application;
     this.deploymentConfig = props.deploymentConfig;
@@ -73,7 +101,7 @@ export class ProgressiveLambda extends Construct {
     // a fixed prop cloudwatch alarm
     this.alarm = new cloudwatch.Alarm(this, id + 'Failure', {
       alarmDescription: `${props.namespace}/${props.metricName} deployment errors > 0 for ${id}`,
-      actionsEnabled: props.alarmEnabed,
+      actionsEnabled: props.alarmEnabled,
       treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING, // ensure the alarm is only triggered for a period
       metric: new cloudwatch.Metric({
         metricName: props.metricName,
@@ -102,7 +130,50 @@ export class ProgressiveLambda extends Construct {
         deploymentConfig: this.deploymentConfig,
         alarms: [this.alarm],
         application: this.application,
-      }
+      },
     );
+
+    if (createWidget) {
+      this.widgets.push(
+        ...[
+          new cloudwatch.SingleValueWidget({
+            title: props.metricSuccessNameTitle,
+            metrics: [
+              new cloudwatch.Metric({
+                namespace: props.namespace,
+                metricName: props.metricSuccessName,
+                label: props.metricSuccessName,
+                region: props.region,
+                dimensionsMap: {
+                  service: props.serviceName,
+                },
+                statistic: cloudwatch.Stats.SUM,
+                period: cdk.Duration.minutes(1),
+              }),
+            ],
+          }),
+          new cloudwatch.SingleValueWidget({
+            title: props.metricErrorNameTitle,
+            metrics: [
+              new cloudwatch.Metric({
+                namespace: props.namespace,
+                metricName: props.metricErrorName,
+                label: props.metricErrorName,
+                region: props.region,
+                dimensionsMap: {
+                  service: props.serviceName,
+                },
+                statistic: cloudwatch.Stats.SUM,
+                period: cdk.Duration.minutes(1),
+              }),
+            ],
+          }),
+          new cloudwatch.AlarmStatusWidget({
+            title: 'Alarms',
+            alarms: [this.alarm],
+          }),
+        ],
+      );
+    }
   }
 }
