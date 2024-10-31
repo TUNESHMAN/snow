@@ -30,7 +30,7 @@
     "predeploy:pipeline": "ts-node ./generate-config.ts",
     "presynth": "ts-node ./generate-config.ts",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build:storybook": "storybook build"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^1.9.0",

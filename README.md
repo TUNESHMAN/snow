@@ -296,7 +296,7 @@ Testing in the repo is split between:
 - [ ] Replace console logs with Logger.
 - [ ] Use the Progressive Lambda construct and ensure for develop and ephermeral it is set as all at once deploy.
 
-## UI Testing and Developmenet with Storybook
+## UI Testing and Development with Storybook
 
 Storybook is installed in the `snow-service` repo and is configured for web component development. This does affect the creation of stories as they are structure differently to React/Vue/Angular stories.
 
