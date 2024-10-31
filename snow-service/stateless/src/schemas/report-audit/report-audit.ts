@@ -9,8 +9,7 @@ export const schema = {
     },
     pk: {
       type: 'string',
-      pattern:
-        '^USER#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+      pattern: '^USER#[a-f0-9]{24}$',
       description:
         'Primary key indicating the user associated with the record.',
     },

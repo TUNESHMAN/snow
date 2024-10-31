@@ -1,6 +1,8 @@
-import { upsert } from '@adapters/secondary/database-adapter';
+import { getById, upsert } from '@adapters/secondary/database-adapter';
+import { getIssueRisks } from '@adapters/secondary/jira-adapter';
 import { publishMessage } from '@adapters/secondary/queue-adapter';
 import { config } from '@config';
+import { Client } from '@dto/client';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
@@ -24,6 +26,15 @@ export async function queueProcessorUseCase(
   // TODO - here we need to:
   // 1. Get data from Jira.
   // 2. Run it through Amazon Bedrock.
+
+  // get client entry containing secret and baseUrl
+  const client = await getById<Client>(
+    { pk: `CLIENT#${report.clientId}`, sk: '#CLIENT' },
+    serviceTableName,
+  );
+
+  const reportResult = await getIssueRisks(client, report);
+  report.content = JSON.stringify(reportResult);
 
   await publishMessage(emailQueueUrl, report);
 

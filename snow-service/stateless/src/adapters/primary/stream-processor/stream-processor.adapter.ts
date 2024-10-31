@@ -28,6 +28,7 @@ const processStreamRecord = async (record: DynamoDBRecord): Promise<void> => {
 
   if (
     dynamoDBRecord?.NewImage?.sk.S?.includes(Entity.Report) &&
+    !dynamoDBRecord?.NewImage?.sk.S?.includes(Entity.ReportAudit) &&
     record.eventName === 'INSERT'
   ) {
     const report = unmarshall(

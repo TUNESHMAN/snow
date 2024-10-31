@@ -4,6 +4,7 @@ import { config } from '@config';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
+import { ValidationError } from '@errors/validation-error';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
 import { getISOString, logger, schemaValidator } from '@shared';
 import { SQSRecord } from 'aws-lambda';
@@ -23,8 +24,10 @@ export async function emailProcessorUseCase(
 
   // TODO - this will come from the Report entity
   const emailSubject = `report`;
-  const emailBody = `This is a report.`;
-
+  const emailBody = report.content;
+  if (!emailBody) {
+    throw new ValidationError('no email body');
+  }
   if (report.sendEmail) {
     logger.debug(
       `sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,

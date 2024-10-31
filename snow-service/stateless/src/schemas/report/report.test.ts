@@ -5,8 +5,9 @@ import { schema } from './report';
 
 let report: Report = {
   id: 'b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
-  pk: 'USER#f65e7d8c-18d2-4a69-9214-1f093ba4675a',
-  userId: 'f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+  pk: 'USER#5b4c106c2f37f143ba730651',
+  userId: '5b4c106c2f37f143ba730651',
+  clientId: 'd8b3269c-ce8e-56b2-8860-1a093aa4675a',
   sk: 'REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
   reminderDate: '2024-11-15T14:30:00Z',
   type: Entity.Report,
@@ -26,8 +27,9 @@ describe('report-schema', () => {
   it('should validate correctly with a correct object without optional params', () => {
     const reportWithoutOptional = {
       id: 'b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
-      pk: 'USER#f65e7d8c-18d2-4a69-9214-1f093ba4675a',
-      userId: 'f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+      pk: 'USER#5b4c106c2f37f143ba730651',
+      userId: '5b4c106c2f37f143ba730651',
+      clientId: 'd8b3269c-ce8e-56b2-8860-1a093aa4675a',
       sk: 'REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
       reminderDate: '2024-11-15T14:30:00Z',
       type: Entity.Report,
@@ -136,6 +138,32 @@ describe('report-schema', () => {
     const badBody = {
       ...report,
       reportTypeId: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the clientId is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      clientId: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the userId is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      userId: 'test',
     };
 
     // act / assert

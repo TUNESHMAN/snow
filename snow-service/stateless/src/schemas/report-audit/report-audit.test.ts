@@ -5,7 +5,7 @@ import { schema } from './report-audit';
 
 let reportAudit: ReportAudit = {
   id: '9abafcf7-eb60-4ba2-b153-19da123bbbc7',
-  pk: 'USER#f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+  pk: 'USER#5b4c106c2f37f143ba730651',
   reportId: 'b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
   sk: 'REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb#AUDIT#9abafcf7-eb60-4ba2-b153-19da123bbbc7',
   type: Entity.ReportAudit,

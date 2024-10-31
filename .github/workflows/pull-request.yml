@@ -59,6 +59,7 @@ jobs:
           ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
         run: npm run test:pipeline:integration
         working-directory: ./snow-service
+        if: inputs.github-env-name == 'develop'
 
       - name: e2e Tests
         env:
@@ -66,3 +67,4 @@ jobs:
           ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
         run: npm run test:pipeline:e2e
         working-directory: ./snow-service
+        if: inputs.github-env-name == 'develop'

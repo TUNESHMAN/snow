@@ -33,19 +33,6 @@ const atlassianConnectConfig = {
         ],
       },
       {
-        key: 'project-page-jira',
-        location: 'system.top.navigation.bar',
-        name: {
-          value: 'Project List',
-        },
-        url: '/projects',
-        conditions: [
-          {
-            condition: 'user_is_logged_in',
-          },
-        ],
-      },
-      {
         key: 'web-comp-page-jira',
         location: 'system.top.navigation.bar',
         name: {

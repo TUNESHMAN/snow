@@ -4,7 +4,7 @@ exports[`report-audit-schema should throw an error if the created date is not in
 
 exports[`report-audit-schema should throw an error if the id is not in the correct format 1`] = `"[{"instancePath":"/id","schemaPath":"#/properties/id/format","keyword":"format","params":{"format":"uuid"},"message":"must match format \\"uuid\\""}]"`;
 
-exports[`report-audit-schema should throw an error if the pk is not in the correct format 1`] = `"[{"instancePath":"/pk","schemaPath":"#/properties/pk/pattern","keyword":"pattern","params":{"pattern":"^USER#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"message":"must match pattern \\"^USER#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\\""}]"`;
+exports[`report-audit-schema should throw an error if the pk is not in the correct format 1`] = `"[{"instancePath":"/pk","schemaPath":"#/properties/pk/pattern","keyword":"pattern","params":{"pattern":"^USER#[a-f0-9]{24}$"},"message":"must match pattern \\"^USER#[a-f0-9]{24}$\\""}]"`;
 
 exports[`report-audit-schema should throw an error if the report id is not in the correct format 1`] = `"[{"instancePath":"/reportId","schemaPath":"#/properties/reportId/format","keyword":"format","params":{"format":"uuid"},"message":"must match format \\"uuid\\""}]"`;
 

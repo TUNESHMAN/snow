@@ -9,7 +9,11 @@ import { v4 as uuid } from 'uuid';
 
 const serviceTableName = config.get('serviceTableName');
 
-export const createReport = async (report: { email: string }) => {
+export const createReport = async (
+  report: { email: string },
+  userAccountId: string,
+  clientKey: string,
+) => {
   const reportId = uuid();
   const createdDate = getISOString();
   const currentDate = new Date();
@@ -18,7 +22,7 @@ export const createReport = async (report: { email: string }) => {
 
   const newReport: Report = {
     id: reportId,
-    pk: 'USER#f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+    pk: `USER#${userAccountId}`,
     sk: `REPORT#${reportId}`,
     reminderDate: isoString,
     type: Entity.Report,
@@ -28,7 +32,8 @@ export const createReport = async (report: { email: string }) => {
     reportTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
     sendEmail: true,
     roleTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
-    userId: 'f65e7d8c-18d2-4a69-9214-1f093ba4675a',
+    userId: userAccountId,
+    clientId: clientKey,
   };
 
   schemaValidator(reportSchema, newReport);

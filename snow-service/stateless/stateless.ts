@@ -576,7 +576,6 @@ export class SnowStatelessStack extends CustomStack {
         },
       });
     this.addWidgets(queueProcessorWidgets);
-    this.serviceTable.grantReadWriteData(queueProcessorLambda);
 
     this.serviceTable.grantReadWriteData(queueProcessorLambda);
     this.emailQueue.grantSendMessages(queueProcessorLambda);

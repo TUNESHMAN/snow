@@ -10,8 +10,7 @@ export const schema = {
     },
     pk: {
       type: 'string',
-      pattern:
-        '^USER#[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      pattern: '^USER#[a-f0-9]{24}$',
       description:
         'Primary key in the format `USER#<userId>` where userId is a UUID v4',
     },
@@ -32,6 +31,10 @@ export const schema = {
       enum: ['REPORT'],
       description: 'The type of entity',
     },
+    content: {
+      type: 'string',
+      description: 'The content of the report',
+    },
     userEmail: {
       type: 'string',
       format: 'email',
@@ -39,9 +42,13 @@ export const schema = {
     },
     userId: {
       type: 'string',
-      pattern:
-        '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      pattern: '^[a-f0-9]{24}$',
       description: 'UUID v4 for the associated user ID',
+    },
+    clientId: {
+      type: 'string',
+      pattern: '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$',
+      description: 'ID for the associated client ID',
     },
     created: {
       type: 'string',
@@ -76,6 +83,7 @@ export const schema = {
     'pk',
     'sk',
     'userId',
+    'clientId',
     'created',
     'updated',
     'type',
@@ -85,6 +93,6 @@ export const schema = {
     'reminderDate',
   ],
   additionalProperties: false,
-  minProperties: 11,
-  maxProperties: 12,
+  minProperties: 12,
+  maxProperties: 14,
 };

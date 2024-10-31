@@ -7,10 +7,12 @@ export type Report = {
   reminderDate: string;
   userEmail: string;
   userId: string;
+  clientId: string;
   created: string;
   updated: string;
   type: Entity;
   reportTypeId: string;
   roleTypeId: string;
   sendEmail?: boolean;
+  content?: string;
 };

@@ -1,4 +1,7 @@
 import { config } from '@config';
+import { Client } from '@dto/client';
+import { BoardsResponse, Issue, IssueResponse } from '@dto/jira';
+import { Report } from '@dto/report';
 import { AddOn } from 'atlassian-connect-express';
 import * as atlassianJwt from 'atlassian-jwt';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
@@ -7,36 +10,16 @@ import * as jwt from 'jsonwebtoken';
 
 const atlassianAuthorizationUrl = config.get('atlassianAuthorizationUrl');
 
-export type ApiArrayResponse = {
-  maxResults: number;
-  startAt: number;
-  total: number;
-  isLast: boolean;
-};
-
-export type Board = {
-  id: number;
-  self: string;
-  name: string;
-  type: 'scrum' | 'kanban';
-};
-
-export interface BoardsResponse extends ApiArrayResponse {
-  values: Board[];
-}
-
 const getOAuthOptions = async (
-  sharedSecret: string,
-  oauthClientId: string,
+  { sharedSecret, oauthClientId, baseUrl }: Client,
   userAccountId: string,
-  instanceUrl: string,
 ): Promise<AxiosRequestConfig> => {
   const nowInSeconds = Math.floor(Date.now() / 1000);
 
   const jwtPayload = {
     iss: `urn:atlassian:connect:clientid:${oauthClientId}`,
     sub: `urn:atlassian:connect:useraccountid:${userAccountId}`,
-    tnt: instanceUrl,
+    tnt: baseUrl,
     aud: atlassianAuthorizationUrl,
     iat: nowInSeconds,
     exp: nowInSeconds + 120,
@@ -49,7 +32,7 @@ const getOAuthOptions = async (
     new URLSearchParams({
       grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
       assertion: assertion,
-      scope: 'READ WRITE',
+      scope: 'READ',
     }),
     {
       headers: {
@@ -69,10 +52,13 @@ const getOAuthOptions = async (
 };
 
 const getConnectOptions = async (
-  req: Request,
-  sharedSecret: string,
+  method: string,
+  path: string,
+  { sharedSecret }: Client,
 ): Promise<AxiosRequestConfig> => {
   const nowInSeconds = Math.floor(Date.now() / 1000);
+
+  const req = atlassianJwt.fromMethodAndUrl(method, +'/' + path);
 
   const tokenData = {
     iss: 'SNOW-develop',
@@ -109,40 +95,106 @@ export const getWithConnect = <T>(
   });
 };
 
-const axiosGet = async (instanceUrl: string, options: AxiosRequestConfig) => {
+const axiosGet = async (
+  baseUrl: string,
+  path: string,
+  options: AxiosRequestConfig,
+) => {
   const response: AxiosResponse = await axios.get(
-    `${instanceUrl}/rest/agile/1.0/board/1`,
+    `${baseUrl}/${path}`,
     options,
   );
 
   return response.data;
 };
 
-export const getWithConnectJWT = async <T>(
-  req: Request,
-  sharedSecret: string,
-  instanceUrl: string,
+export const get = async <T>(
+  path: string,
+  client: Client,
+  startAt: number,
+  userAccountId?: string,
 ): Promise<T> => {
-  const options: AxiosRequestConfig = await getConnectOptions(
-    req,
-    sharedSecret,
-  );
+  let options: AxiosRequestConfig;
+  if (path.includes('rest/agile') && userAccountId) {
+    options = await getOAuthOptions(client, userAccountId);
+  } else {
+    options = await getConnectOptions('GET', path, client);
+  }
+  options.params = {
+    startAt,
+  };
 
-  return axiosGet(instanceUrl, options);
+  return axiosGet(client.baseUrl, path, options);
 };
 
-export const getWithOAuth = async <T>(
-  sharedSecret: string,
-  oauthClientId: string,
-  userAccountId: string,
-  instanceUrl: string,
-): Promise<T> => {
-  const options: AxiosRequestConfig = await getOAuthOptions(
-    sharedSecret,
-    oauthClientId,
-    userAccountId,
-    instanceUrl,
+export const getAllBoards = async (
+  req: any,
+  addon: AddOn,
+): Promise<BoardsResponse> => {
+  const boardResponse: BoardsResponse = await getWithConnect(
+    req,
+    '/rest/agile/1.0/board',
+    addon,
   );
 
-  return axiosGet(instanceUrl, options);
+  return boardResponse;
+};
+
+export const getIssues = async (
+  client: Client,
+  report: Report,
+): Promise<Issue[]> => {
+  let startAt = 0,
+    maxResults = 0,
+    count = 0;
+  const values: any = {
+    None: 0,
+    Low: 0,
+    Med: 0,
+    High: 0,
+  };
+  let issues: Issue[] = [];
+
+  do {
+    const issueResponse: IssueResponse = await get(
+      'rest/agile/1.0/board/1/issue',
+      client,
+      startAt,
+      report.userId,
+    );
+    issues = [...issues, ...issueResponse.issues];
+
+    startAt += issueResponse.maxResults;
+    maxResults = issueResponse.maxResults;
+    count++;
+  } while (startAt < maxResults && count < 3);
+
+  return issues;
+};
+
+export const getIssueRisks = async (
+  client: Client,
+  report: Report,
+): Promise<Record<string, any>> => {
+  // TODO in the future this will come from a DynamoDB lookup on custom fields
+  const values: Record<string, any> = {
+    None: 0,
+    Low: 0,
+    Med: 0,
+    High: 0,
+  };
+
+  const issues = await getIssues(client, report);
+
+  issues.forEach((issue: Issue) => {
+    if (issue.fields['customfield_10044']) {
+      issue.fields['customfield_10044'].forEach((cf: any) => {
+        values[cf.value]++;
+      });
+    } else {
+      values.None++;
+    }
+  });
+
+  return values;
 };
