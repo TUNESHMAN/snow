@@ -23,7 +23,7 @@ describe('dynamodb-to-scheduled', () => {
 
     // arrange
     const id = generateRandomId();
-    const userId = generateRandomId();
+    const userId = '5c5a107b4f37f144ac730781';
 
     const report: Report = {
       id,
