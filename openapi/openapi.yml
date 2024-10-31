@@ -278,50 +278,6 @@ paths:
                 items:
                   $ref: '#/components/schemas/Project'
 
-  # report-types
-  /clients/{clientId}/report-types/:
-    get:
-      summary: List Report Types
-      tags: ['report-types']
-      parameters:
-        - in: path
-          name: clientId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: List of report types
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ReportType'
-
-    post:
-      summary: Create Report Type
-      tags: ['report-types']
-      parameters:
-        - in: path
-          name: clientId
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ReportType'
-      responses:
-        '201':
-          description: Report type created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReportType'
-
   # communication-preferences
   /clients/{clientId}/communication-preferences/:
     get:
@@ -438,8 +394,6 @@ components:
           format: date-time
         emailSubject:
           type: string
-        reportTypeId:
-          type: string
         roleTypeId:
           type: string
         projects:
@@ -460,8 +414,6 @@ components:
           type: string
           format: date-time
         emailSubject:
-          type: string
-        reportTypeId:
           type: string
         roleTypeId:
           type: string
@@ -494,8 +446,6 @@ components:
         updated:
           type: string
           format: date-time
-        reportTypeId:
-          type: string
         roleTypeId:
           type: string
         projects:
@@ -587,6 +537,8 @@ components:
       properties:
         id:
           type: string
+        clientId:
+          type: string
         name:
           type: string
         created:
@@ -605,22 +557,6 @@ components:
           type: string
         type:
           type: string
-
-    ReportType:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        created:
-          type: string
-        updated:
-          type: string
-        content:
-          type: array
-          items:
-            type: string
 
     Feedback:
       type: object

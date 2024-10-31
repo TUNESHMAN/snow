@@ -1,4 +1,4 @@
-import { Entity } from '@dto/entity/entity';
+import { Entity } from '@dto/entity';
 
 export type Report = {
   id: string;
@@ -11,7 +11,6 @@ export type Report = {
   created: string;
   updated: string;
   type: Entity;
-  reportTypeId: string;
   roleTypeId: string;
   sendEmail?: boolean;
   content?: string;

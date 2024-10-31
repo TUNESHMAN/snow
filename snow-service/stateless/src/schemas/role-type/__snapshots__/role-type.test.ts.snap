@@ -1,0 +1,23 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`role-type-schema should throw an error if the client id is not in the correct format 1`] = `"[{"instancePath":"/clientId","schemaPath":"#/properties/clientId/pattern","keyword":"pattern","params":{"pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},"message":"must match pattern \\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\""}]"`;
+
+exports[`role-type-schema should throw an error if the content strings are not in the correct format 1`] = `"[{"instancePath":"/content/0","schemaPath":"#/properties/content/items/type","keyword":"type","params":{"type":"string"},"message":"must be string"},{"instancePath":"/content/1","schemaPath":"#/properties/content/items/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
+
+exports[`role-type-schema should throw an error if the created date is not in the correct format 1`] = `"[{"instancePath":"/created","schemaPath":"#/properties/created/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
+
+exports[`role-type-schema should throw an error if the email title is not in the correct format 1`] = `"[{"instancePath":"/emailTitle","schemaPath":"#/properties/emailTitle/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
+
+exports[`role-type-schema should throw an error if the id is not in the correct format 1`] = `"[{"instancePath":"/id","schemaPath":"#/properties/id/pattern","keyword":"pattern","params":{"pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},"message":"must match pattern \\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\""}]"`;
+
+exports[`role-type-schema should throw an error if the name is not in the correct format 1`] = `"[{"instancePath":"/name","schemaPath":"#/properties/name/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
+
+exports[`role-type-schema should throw an error if the pk is not in the correct format 1`] = `"[{"instancePath":"/pk","schemaPath":"#/properties/pk/pattern","keyword":"pattern","params":{"pattern":"^CLIENT#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},"message":"must match pattern \\"^CLIENT#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\""}]"`;
+
+exports[`role-type-schema should throw an error if the sk is not in the correct format 1`] = `"[{"instancePath":"/sk","schemaPath":"#/properties/sk/pattern","keyword":"pattern","params":{"pattern":"^ROLE#[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},"message":"must match pattern \\"^ROLE#[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\\""}]"`;
+
+exports[`role-type-schema should throw an error if the type is not in the correct format 1`] = `"[{"instancePath":"/type","schemaPath":"#/properties/type/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
+
+exports[`role-type-schema should throw an error if the updated date is not in the correct format 1`] = `"[{"instancePath":"/updated","schemaPath":"#/properties/updated/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
+
+exports[`role-type-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":10},"message":"must NOT have more than 10 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;

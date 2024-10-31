@@ -1,5 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`report-schema should throw an error if content is not in the correct format 1`] = `"[{"instancePath":"/content","schemaPath":"#/properties/content/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
+
 exports[`report-schema should throw an error if sendEmail is not in the correct format 1`] = `"[{"instancePath":"/sendEmail","schemaPath":"#/properties/sendEmail/type","keyword":"type","params":{"type":"boolean"},"message":"must be boolean"}]"`;
 
 exports[`report-schema should throw an error if the clientId is not in the correct format 1`] = `"[{"instancePath":"/clientId","schemaPath":"#/properties/clientId/pattern","keyword":"pattern","params":{"pattern":"^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"},"message":"must match pattern \\"^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$\\""}]"`;
@@ -11,8 +13,6 @@ exports[`report-schema should throw an error if the id is not in the correct for
 exports[`report-schema should throw an error if the pk is not in the correct format 1`] = `"[{"instancePath":"/pk","schemaPath":"#/properties/pk/pattern","keyword":"pattern","params":{"pattern":"^USER#[a-f0-9]{24}$"},"message":"must match pattern \\"^USER#[a-f0-9]{24}$\\""}]"`;
 
 exports[`report-schema should throw an error if the reminder date is not in the correct format 1`] = `"[{"instancePath":"/reminderDate","schemaPath":"#/properties/reminderDate/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
-
-exports[`report-schema should throw an error if the reportTypeId is not in the correct format 1`] = `"[{"instancePath":"/reportTypeId","schemaPath":"#/properties/reportTypeId/pattern","keyword":"pattern","params":{"pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},"message":"must match pattern \\"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\\""}]"`;
 
 exports[`report-schema should throw an error if the roleTypeId is not in the correct format 1`] = `"[{"instancePath":"/roleTypeId","schemaPath":"#/properties/roleTypeId/pattern","keyword":"pattern","params":{"pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},"message":"must match pattern \\"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\\""}]"`;
 
@@ -26,4 +26,4 @@ exports[`report-schema should throw an error if the user email is not in the cor
 
 exports[`report-schema should throw an error if the userId is not in the correct format 1`] = `"[{"instancePath":"/userId","schemaPath":"#/properties/userId/pattern","keyword":"pattern","params":{"pattern":"^[a-f0-9]{24}$"},"message":"must match pattern \\"^[a-f0-9]{24}$\\""}]"`;
 
-exports[`report-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;
+exports[`report-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":13},"message":"must NOT have more than 13 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;

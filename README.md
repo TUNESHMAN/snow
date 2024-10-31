@@ -148,14 +148,13 @@ The following diagram shows at a high level the conceptual links between entitie
 
 #### 3. Reports for a User (we can have 1..n)
 
-| Field        | Type     | Description                              |
-| ------------ | -------- | ---------------------------------------- |
-| PK           | `string` | `USER#<userId>`                          |
-| SK           | `string` | `REPORT#<reportId>`                      |
-| created      | `string` | ISO 8601 Date/Time                       |
-| updated      | `string` | ISO 8601 Date/Time                       |
-| reportTypeId | `string` | ID of the report type                    |
-| roleTypeId   | `string` | ID of the associated role (CTO, CBO etc) |
+| Field      | Type     | Description                              |
+| ---------- | -------- | ---------------------------------------- |
+| PK         | `string` | `USER#<userId>`                          |
+| SK         | `string` | `REPORT#<reportId>`                      |
+| created    | `string` | ISO 8601 Date/Time                       |
+| updated    | `string` | ISO 8601 Date/Time                       |
+| roleTypeId | `string` | ID of the associated role (CTO, CBO etc) |
 
 | Access Pattern                 | Query Type | Key Condition Expression                            | Filter Expression |
 | ------------------------------ | ---------- | --------------------------------------------------- | ----------------- |
@@ -180,25 +179,7 @@ The following diagram shows at a high level the conceptual links between entitie
 
 ---
 
-#### 5. Report Types for a Client (we can have 1..n)
-
-| Field   | Type     | Description                 |
-| ------- | -------- | --------------------------- |
-| PK      | `string` | `CLIENT#<clientId>`         |
-| SK      | `string` | `REPORTTYPE#<reportTypeId>` |
-| created | `string` | ISO 8601 Date/Time          |
-| updated | `string` | ISO 8601 Date/Time          |
-
-> **Note** - currently we have two report types, individual project and multi-project
-
-| Access Pattern                        | Query Type | Key Condition Expression                                      | Filter Expression |
-| ------------------------------------- | ---------- | ------------------------------------------------------------- | ----------------- |
-| Get all report types for a client     | Query      | PK = `CLIENT#<clientId>` AND begins_with(SK, 'REPORTTYPE#')   | N/A               |
-| Get specific report type for a client | Query      | PK = `CLIENT#<clientId>` AND SK = `REPORTTYPE#<reportTypeId>` | N/A               |
-
----
-
-#### 6. Feedback for a User (we can have 1..n)
+#### 5. Feedback for a User (we can have 1..n)
 
 | Field   | Type     | Description             |
 | ------- | -------- | ----------------------- |
@@ -213,7 +194,7 @@ The following diagram shows at a high level the conceptual links between entitie
 
 ---
 
-#### 7. Feedback by ID
+#### 6. Feedback by ID
 
 | Field   | Type     | Description             |
 | ------- | -------- | ----------------------- |
@@ -226,7 +207,7 @@ The following diagram shows at a high level the conceptual links between entitie
 | ------------------ | ---------- | ----------------------------------------------------- | ----------------- |
 | Get feedback by ID | Query      | PK = `USER#<userId>` AND SK = `FEEDBACK#<feedbackId>` | N/A               |
 
-#### 8. Report Audit Records
+#### 7. Report Audit Records
 
 | Field   | Type     | Description                                                |
 | ------- | -------- | ---------------------------------------------------------- |
@@ -247,26 +228,24 @@ The following shows the data for a given client with two users and multiple repo
 
 > **Note** I have simplified this example by exchanging UUIDs for numbers and letters
 
-| PK         | SK                 | created              | updated              | Description                                           |
-| ---------- | ------------------ | -------------------- | -------------------- | ----------------------------------------------------- |
-| CLIENT#123 | #CLIENT            | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Client record                                         |
-| CLIENT#123 | USER#444           | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 444 under client 123                             |
-| CLIENT#123 | USER#555           | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 555 under client 123                             |
-| USER#444   | REPORT#888         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 888 for user 444                               |
-| USER#444   | REPORT#999         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 999 for user 444                               |
-| USER#444   | REPORT#999#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED                       |
-| USER#444   | REPORT#999#AUDIT#2 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = PROCESSED                       |
-| USER#444   | REPORT#999#AUDIT#3 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = EMAILED                         |
-| USER#555   | REPORT#777         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 777 for user 555                               |
-| USER#444   | REPORT#777#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED                       |
-| USER#555   | REPORT#666         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 666 for user 555                               |
-| USER#444   | REPORT#666#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED                       |
-| CLIENT#123 | ROLE#EEE           | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CTO role (ID EEE) under client 123                    |
-| CLIENT#123 | ROLE#FFF           | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CEO role (ID FFF) under client 123                    |
-| CLIENT#123 | REPORTTYPE#CCC     | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Sprint' (ID CCC) under client 123 |
-| CLIENT#123 | REPORTTYPE#DDD     | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Report type 'End of Month' (ID DDD) under client 123  |
-| USER#444   | FEEDBACK#AAA       | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback AAA for user 444                             |
-| USER#555   | FEEDBACK#BBB       | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback BBB for user 555                             |
+| PK         | SK                 | created              | updated              | Description                        |
+| ---------- | ------------------ | -------------------- | -------------------- | ---------------------------------- |
+| CLIENT#123 | #CLIENT            | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Client record                      |
+| CLIENT#123 | USER#444           | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 444 under client 123          |
+| CLIENT#123 | USER#555           | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 555 under client 123          |
+| USER#444   | REPORT#888         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 888 for user 444            |
+| USER#444   | REPORT#999         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 999 for user 444            |
+| USER#444   | REPORT#999#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED    |
+| USER#444   | REPORT#999#AUDIT#2 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = PROCESSED    |
+| USER#444   | REPORT#999#AUDIT#3 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = EMAILED      |
+| USER#555   | REPORT#777         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 777 for user 555            |
+| USER#444   | REPORT#777#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED    |
+| USER#555   | REPORT#666         | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 666 for user 555            |
+| USER#444   | REPORT#666#AUDIT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED    |
+| CLIENT#123 | ROLE#EEE           | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CTO role (ID EEE) under client 123 |
+| CLIENT#123 | ROLE#FFF           | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CEO role (ID FFF) under client 123 |
+| USER#444   | FEEDBACK#AAA       | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback AAA for user 444          |
+| USER#555   | FEEDBACK#BBB       | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback BBB for user 555          |
 
 ## Important points for Bedrock
 

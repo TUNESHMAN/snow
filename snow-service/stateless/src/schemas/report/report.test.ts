@@ -14,9 +14,9 @@ let report: Report = {
   userEmail: 'user@example.com',
   created: '2024-10-21T12:00:00Z',
   updated: '2024-10-21T12:30:00Z',
-  reportTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
   roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
   sendEmail: true,
+  content: 'this is some content for the email as a string',
 };
 
 describe('report-schema', () => {
@@ -36,7 +36,6 @@ describe('report-schema', () => {
       userEmail: 'user@example.com',
       created: '2024-10-21T12:00:00Z',
       updated: '2024-10-21T12:30:00Z',
-      reportTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
       roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
     };
     expect(() => schemaValidator(schema, reportWithoutOptional)).not.toThrow();
@@ -133,19 +132,6 @@ describe('report-schema', () => {
     ).toThrowErrorMatchingSnapshot();
   });
 
-  it('should throw an error if the reportTypeId is not in the correct format', () => {
-    // arrange
-    const badBody = {
-      ...report,
-      reportTypeId: 'test',
-    };
-
-    // act / assert
-    expect(() =>
-      schemaValidator(schema, badBody),
-    ).toThrowErrorMatchingSnapshot();
-  });
-
   it('should throw an error if the clientId is not in the correct format', () => {
     // arrange
     const badBody = {
@@ -216,6 +202,19 @@ describe('report-schema', () => {
     const badBody = {
       ...report,
       sendEmail: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if content is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      content: 123,
     };
 
     // act / assert

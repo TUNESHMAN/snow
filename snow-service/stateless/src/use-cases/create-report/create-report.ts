@@ -29,7 +29,6 @@ export const createReport = async (
     userEmail: report.email,
     created: createdDate,
     updated: createdDate,
-    reportTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
     sendEmail: true,
     roleTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
     userId: userAccountId,

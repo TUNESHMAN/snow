@@ -60,12 +60,6 @@ export const schema = {
       format: 'date-time',
       description: 'ISO 8601 Date/Time for when the report was last updated',
     },
-    reportTypeId: {
-      type: 'string',
-      pattern:
-        '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-      description: 'UUID v4 for the report type ID',
-    },
     roleTypeId: {
       type: 'string',
       pattern:
@@ -88,11 +82,10 @@ export const schema = {
     'updated',
     'type',
     'userEmail',
-    'reportTypeId',
     'roleTypeId',
     'reminderDate',
   ],
   additionalProperties: false,
-  minProperties: 12,
-  maxProperties: 14,
+  minProperties: 11,
+  maxProperties: 13,
 };

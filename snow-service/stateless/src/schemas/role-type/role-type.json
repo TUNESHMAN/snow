@@ -1,0 +1,12 @@
+{
+  "id": "444e4567-e89b-12d3-a456-426614174000",
+  "pk": "CLIENT#123e4567-e89b-12d3-a456-426614174000",
+  "sk": "ROLE#444e4567-e89b-12d3-a456-426614174000",
+  "name": "CTO",
+  "clientId": "123e4567-e89b-12d3-a456-426614174000",
+  "created": "2023-10-01T10:00:00Z",
+  "updated": "2023-10-20T12:30:00Z",
+  "type": "ROLE",
+  "emailTitle": "CTO Report",
+  "content": ["status", "risks", "capacity", "debt"]
+}
