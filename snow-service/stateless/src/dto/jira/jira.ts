@@ -37,7 +37,9 @@ type Fields = {
   description: string;
   flagged: boolean;
   sprint: Sprint;
-  comment: Comment[];
+  comment: {
+    comments: Comment[];
+  };
   closedSprints: ClosedSprint[];
   worklog: Worklog[];
   [key: string]: any;
@@ -83,7 +85,7 @@ type Sprint = {
   name: string;
 };
 
-type Comment = {
+export type Comment = {
   self: string;
   id: string;
   author: User;
