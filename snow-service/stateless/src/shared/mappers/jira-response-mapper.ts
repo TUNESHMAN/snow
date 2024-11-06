@@ -174,7 +174,17 @@ export function transformSprintData(
   };
 
   data.sprintIssues = issues.map(
-    ({ id, self, key, fields }: Record<string, any>) => ({
+    ({
+      id,
+      self,
+      key,
+      fields,
+    }: {
+      id: string;
+      self: string;
+      key: string;
+      fields: Record<string, any>;
+    }) => ({
       id,
       self,
       key,
@@ -183,7 +193,10 @@ export function transformSprintData(
   );
 
   data.epicData = issues
-    .filter(({ fields }: any) => fields?.issuetype?.name === 'Epic')
+    .filter(
+      ({ fields }: { fields: Record<string, any> }) =>
+        fields?.issuetype?.name === 'Epic',
+    )
     .map(transformIssueFields);
 
   return data;
