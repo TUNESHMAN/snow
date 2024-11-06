@@ -256,16 +256,17 @@ export const getIssueDependencies = async (
 };
 
 export const getSprint = async (
-  req: any,
-  addon: AddOn,
-  boardId?: number, // TODO: should be dynamic, either via API call or via FE ??
-  sprintId?: number, // TODO: should be dynamic, either via API call or via FE ??
+  client: Client,
+  report: Report,
+  boardId: number = 1,
+  sprintId: number = 1,
 ): Promise<any> => {
   try {
-    const sprintResponse: Record<string, any> = await getWithConnect(
-      req,
-      '/rest/agile/1.0/board/1/sprint/1/issue',
-      addon,
+    const sprintResponse: Record<string, any> = await get(
+      `/rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue`,
+      client,
+      0,
+      report.userId,
     );
 
     return transformSprintData(sprintResponse);
