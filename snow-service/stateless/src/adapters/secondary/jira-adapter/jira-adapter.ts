@@ -262,7 +262,7 @@ export const getSprint = async (
   sprintId?: number, // TODO: should be dynamic, either via API call or via FE ??
 ): Promise<any> => {
   try {
-    const sprintResponse = await getWithConnect(
+    const sprintResponse: Record<string, any> = await getWithConnect(
       req,
       '/rest/agile/1.0/board/1/sprint/1/issue',
       addon,
