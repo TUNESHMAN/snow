@@ -44,20 +44,7 @@ const atlassianConnectConfig = {
             condition: 'user_is_logged_in',
           },
         ],
-      },
-      {
-        key: 'SNOW-93',
-        location: 'system.top.navigation.bar',
-        name: {
-          value: 'Snow 93 TEST',
-        },
-        url: '/snow-93',
-        conditions: [
-          {
-            condition: 'user_is_logged_in',
-          },
-        ],
-      },
+      }
     ],
   },
 };

@@ -1,4 +1,3 @@
-import { getSprint } from '@adapters/secondary/jira-adapter';
 import { config } from '@config';
 import { Report } from '@dto/report';
 import { ValidationError } from '@errors/validation-error';
@@ -56,19 +55,6 @@ export default function routes(app: Express, addon: AddOn) {
           //, browserOnly: true // you can set this to disable server-side rendering for react views
         },
       );
-    },
-  );
-
-  // TODO: Remove
-  app.get(
-    '/snow-93',
-    addon.authenticate(),
-    async (req: JiraRequest, res: Response) => {
-      const sprintStatusResponse = await getSprint(req, addon);
-      res.render('snow-93.hbs', {
-        title: 'TEST Snow 93',
-        sprintStatus: JSON.stringify(sprintStatusResponse),
-      });
     },
   );
 
