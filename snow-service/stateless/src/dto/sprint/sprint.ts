@@ -76,6 +76,7 @@ type Project = {
 };
 
 type Priority = {
+  self: string;
   name: string;
   id: string;
 };

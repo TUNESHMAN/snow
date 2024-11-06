@@ -84,7 +84,6 @@ export function transformSprintData(sprintIssues: Record<string, any>): SprintDa
                                 self: parent.fields?.issuetype?.self,
                                 id: parent.fields?.issuetype?.id,
                                 description: parent.fields?.issuetype?.description,
-                                iconUrl: parent.fields?.issuetype?.iconUrl,
                                 name: parent.fields?.issuetype?.name,
                                 subtask: parent.fields?.issuetype?.subtask,
                                 entityId: parent.fields?.issuetype?.entityId,
