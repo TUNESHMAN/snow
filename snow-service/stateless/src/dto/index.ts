@@ -3,3 +3,4 @@ export * from './entity';
 export * from './report';
 export * from './report-audit';
 export * from './role-type';
+export * from './sprint';

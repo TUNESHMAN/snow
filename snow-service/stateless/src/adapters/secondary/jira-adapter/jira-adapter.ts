@@ -2,6 +2,7 @@ import { config } from '@config';
 import { Client } from '@dto/client';
 import { BoardsResponse, Issue, IssueResponse } from '@dto/jira';
 import { Report } from '@dto/report';
+import { transformSprintData } from '@shared/mappers';
 import { AddOn } from 'atlassian-connect-express';
 import * as atlassianJwt from 'atlassian-jwt';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
@@ -197,4 +198,24 @@ export const getIssueRisks = async (
   });
 
   return values;
+};
+
+export const getSprint = async (
+  req: any,
+  addon: AddOn,
+  boardId?: number, // TODO: should be dynamic, either via API call or via FE ??
+  sprintId?: number, // TODO: should be dynamic, either via API call or via FE ??
+): Promise<any> => {
+  try {
+    const sprintResponse = await getWithConnect(
+      req,
+      '/rest/agile/1.0/board/1/sprint/1/issue',
+      addon,
+    );
+
+    return transformSprintData(sprintResponse);
+  } catch (error) {
+    console.error('Error fetching sprints:', error);
+    throw error;
+  }
 };

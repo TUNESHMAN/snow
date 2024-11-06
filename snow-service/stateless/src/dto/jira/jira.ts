@@ -81,7 +81,17 @@ type Sprint = {
   self: string;
   state: string;
   name: string;
+  startDate?: string;
+  endDate?: string;
+  goal?: string;
 };
+
+export interface SprintResponse {
+  maxResults: number;
+  startAt: number;
+  isLast: boolean;
+  values: Sprint;
+}
 
 type Comment = {
   self: string;
