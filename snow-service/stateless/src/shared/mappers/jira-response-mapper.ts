@@ -8,7 +8,7 @@ export function transformSprintData(sprintIssues: Record<string, any>): SprintDa
         sprintIssues: [],
     };
 
-    const transformIssueFields = (issueField: any) => {
+    const transformIssueFields = (issueField: Record<string, any>) => {
         const {
             statuscategorychangedate,
             timespent,
