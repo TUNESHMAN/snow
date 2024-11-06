@@ -1,6 +1,6 @@
 import { config } from '@config';
 import { Client } from '@dto/client';
-import { BoardsResponse, Issue, IssueResponse } from '@dto/jira';
+import { BoardsResponse, Comment, Issue, IssueResponse } from '@dto/jira';
 import { Report } from '@dto/report';
 import { transformSprintData } from '@shared/mappers';
 import { AddOn } from 'atlassian-connect-express';
@@ -10,6 +10,50 @@ import { Request, Response } from 'express';
 import * as jwt from 'jsonwebtoken';
 
 const atlassianAuthorizationUrl = config.get('atlassianAuthorizationUrl');
+
+const formatObject = (title: string, obj: Record<string, any>): string => {
+  let result = `${title}\n`;
+
+  for (const key in obj) {
+    if (obj.hasOwnProperty(key)) {
+      result += `${key}:\n`;
+
+      const value = obj[key];
+      result += formatValue(value, 1);
+    }
+  }
+
+  return result;
+};
+
+const formatValue = (value: any, indentLevel: number): string => {
+  const indent = '  '.repeat(indentLevel);
+  let result = '';
+
+  if (typeof value === 'string') {
+    result += `${indent}${value}\n`;
+  } else if (Array.isArray(value)) {
+    result += '\n';
+    value.forEach((item) => {
+      if (typeof item === 'object') {
+        result += formatValue(item, indentLevel + 1);
+      } else {
+        result += `${item}\n`;
+      }
+    });
+  } else if (typeof value === 'object' && value !== null) {
+    for (const subKey in value) {
+      if (value.hasOwnProperty(subKey)) {
+        result += `${indent}${subKey}: `;
+        result += formatValue(value[subKey], indentLevel + 1);
+      }
+    }
+  } else {
+    result += `${indent}${value}\n`;
+  }
+
+  return result;
+};
 
 const getOAuthOptions = async (
   { sharedSecret, oauthClientId, baseUrl }: Client,
@@ -148,12 +192,7 @@ export const getIssues = async (
   let startAt = 0,
     maxResults = 0,
     count = 0;
-  const values: any = {
-    None: 0,
-    Low: 0,
-    Med: 0,
-    High: 0,
-  };
+
   let issues: Issue[] = [];
 
   do {
@@ -173,31 +212,47 @@ export const getIssues = async (
   return issues;
 };
 
-export const getIssueRisks = async (
-  client: Client,
-  report: Report,
-): Promise<Record<string, any>> => {
+export const getIssueRisks = async (issues: Issue[]): Promise<string> => {
   // TODO in the future this will come from a DynamoDB lookup on custom fields
-  const values: Record<string, any> = {
-    None: 0,
-    Low: 0,
-    Med: 0,
-    High: 0,
-  };
+  const values: Record<string, any> = {};
 
-  const issues = await getIssues(client, report);
-
+  console.log('ISSUES ', JSON.stringify(issues));
   issues.forEach((issue: Issue) => {
-    if (issue.fields['customfield_10044']) {
-      issue.fields['customfield_10044'].forEach((cf: any) => {
-        values[cf.value]++;
-      });
-    } else {
-      values.None++;
+    if (
+      issue.fields['customfield_10044'] &&
+      issue.fields['customfield_10044'] !== 'None' &&
+      issue.fields['customfield_10049']
+    ) {
+      values[issue.key] = {
+        Description: `${issue.fields['customfield_10044'][0].value} Risk, ${issue.fields['customfield_10049'].join(', ')}`,
+        Comments: issue.fields.comment.comments.map((comment: Comment) => ({
+          [comment.author.displayName]: comment.body,
+        })),
+      };
     }
   });
 
-  return values;
+  return formatObject('Identified Risks', values);
+};
+
+export const getIssueDependencies = async (
+  issues: Issue[],
+): Promise<string> => {
+  // TODO in the future this will come from a DynamoDB lookup on custom fields
+  const values: Record<string, any> = {};
+
+  issues.forEach((issue: Issue) => {
+    if (issue.fields['customfield_10050']) {
+      values[issue.key] = {
+        Despendancy: `${issue.fields['customfield_10050'].map((c: any) => c.value).join(', ')}`,
+        Comments: issue.fields.comment.comments.map((comment: Comment) => ({
+          [comment.author.displayName]: comment.body,
+        })),
+      };
+    }
+  });
+
+  return formatObject('Dependencies/Support needed', values);
 };
 
 export const getSprint = async (

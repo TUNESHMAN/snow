@@ -37,7 +37,9 @@ type Fields = {
   description: string;
   flagged: boolean;
   sprint: Sprint;
-  comment: Comment[];
+  comment: {
+    comments: Comment[];
+  };
   closedSprints: ClosedSprint[];
   worklog: Worklog[];
   [key: string]: any;
@@ -81,19 +83,9 @@ type Sprint = {
   self: string;
   state: string;
   name: string;
-  startDate?: string;
-  endDate?: string;
-  goal?: string;
 };
 
-export interface SprintResponse {
-  maxResults: number;
-  startAt: number;
-  isLast: boolean;
-  values: Sprint;
-}
-
-type Comment = {
+export type Comment = {
   self: string;
   id: string;
   author: User;

@@ -1,5 +1,9 @@
 import { getById, upsert } from '@adapters/secondary/database-adapter';
-import { getIssueRisks } from '@adapters/secondary/jira-adapter';
+import {
+  getIssueDependencies,
+  getIssueRisks,
+  getIssues,
+} from '@adapters/secondary/jira-adapter';
 import { publishMessage } from '@adapters/secondary/queue-adapter';
 import { config } from '@config';
 import { Client } from '@dto/client';
@@ -33,8 +37,12 @@ export async function queueProcessorUseCase(
     serviceTableName,
   );
 
-  const reportResult = await getIssueRisks(client, report);
-  report.content = JSON.stringify(reportResult);
+  const issues = await getIssues(client, report);
+
+  let contentArray: string[] = [];
+  contentArray = [await getIssueRisks(issues), ...contentArray];
+  contentArray = [await getIssueDependencies(issues), ...contentArray];
+  report.content = contentArray.join('\n');
 
   await publishMessage(emailQueueUrl, report);
 
