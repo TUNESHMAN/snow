@@ -75,7 +75,7 @@ export async function queueProcessorUseCase(
   Assistant:
   `;
 
-  logger.info(`Bedrock prompt`, prompt);
+  logger.debug(`Bedrock prompt`, prompt);
 
   const reportStatusPrompt: ActionPromptDto = {
     prompt,
@@ -96,7 +96,7 @@ export async function queueProcessorUseCase(
   contentArray = [await getIssueDependencies(issues), ...contentArray];
   report.content = contentArray.join('\n');
 
-  logger.info(`Generated report`, report);
+  logger.debug(`Generated report`, report);
 
   await publishMessage(emailQueueUrl, report);
 
