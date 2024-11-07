@@ -2,6 +2,7 @@ import { config } from '@config';
 import { Client } from '@dto/client';
 import { BoardsResponse, Comment, Issue, IssueResponse } from '@dto/jira';
 import { Report } from '@dto/report';
+import { transformSprintData } from '@shared/mappers';
 import { AddOn } from 'atlassian-connect-express';
 import * as atlassianJwt from 'atlassian-jwt';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
@@ -252,4 +253,25 @@ export const getIssueDependencies = async (
   });
 
   return formatObject('Dependencies/Support needed', values);
+};
+
+export const getSprint = async (
+  client: Client,
+  report: Report,
+  boardId: number = 1,
+  sprintId: number = 1,
+): Promise<any> => {
+  try {
+    const sprintResponse: Record<string, any> = await get(
+      `/rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue`,
+      client,
+      0,
+      report.userId,
+    );
+
+    return transformSprintData(sprintResponse);
+  } catch (error) {
+    console.error('Error fetching sprints:', error);
+    throw error;
+  }
 };

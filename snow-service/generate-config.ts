@@ -44,7 +44,7 @@ const atlassianConnectConfig = {
             condition: 'user_is_logged_in',
           },
         ],
-      },
+      }
     ],
   },
 };
