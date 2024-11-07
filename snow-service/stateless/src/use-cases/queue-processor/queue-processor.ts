@@ -46,7 +46,7 @@ export async function queueProcessorUseCase(
   const issues = await getIssues(client, report);
   const sprintData = await getSprint(client, report);
 
-  logger.info(`processing scheduled report`, sprintData);
+  logger.debug(`processing scheduled report`, sprintData);
 
   const prompt = `
   Human:   
