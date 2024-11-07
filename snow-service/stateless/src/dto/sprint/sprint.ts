@@ -38,7 +38,6 @@ export type SprintIssueFields = {
   status: Status;
   flagged: boolean;
   summary: string;
-  subtasks: any[]; // Define further if subtasks have a specific structure
   comment: CommentSection;
 };
 
