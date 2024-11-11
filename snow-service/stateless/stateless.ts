@@ -17,6 +17,7 @@ import { CfnWebACL, CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 import { Construct } from 'constructs';
 import {
   ApiCloudFrontDistribution,
+  ApiTestHarnessConstruct,
   CustomStack,
   CustomStackProps,
   ProgressiveLambda,
@@ -115,6 +116,12 @@ export class SnowStatelessStack extends CustomStack {
       POWERTOOLS_TRACER_CAPTURE_RESPONSE: 'true',
       POWERTOOLS_METRICS_NAMESPACE: metricNamespace,
     };
+
+    if (stage !== Stage.prod && stage !== Stage.staging) {
+      new ApiTestHarnessConstruct(this, 'ApiTestHarness', {
+        stage: stage,
+      });
+    }
 
     const addonStreamProcessorTopic = new sns.Topic(
       this,
@@ -699,6 +706,39 @@ export class SnowStatelessStack extends CustomStack {
         {
           id: 'AwsSolutions-SQS3',
           reason: 'DLQ doesn`t need a DLQ',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM4',
+          reason: 'The test harness API is using managed policies.',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/DefaultPolicy/Resource`,
+      [
+        {
+          id: 'AwsSolutions-IAM5',
+          reason: 'The test harness API is using managed policies.',
+        },
+      ],
+    );
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessDynamoDbTable/Resource`,
+      [
+        {
+          id: 'AwsSolutions-DDB3',
+          reason: 'The test harness API does not need PITR.',
         },
       ],
     );
