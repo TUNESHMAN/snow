@@ -1,4 +1,5 @@
 import { upsert } from '@adapters/secondary/database-adapter';
+import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
 import { AddonSettings } from '@dto/addon-settings';
 import { Client } from '@dto/client';
@@ -11,12 +12,28 @@ import { v4 as uuid } from 'uuid';
 
 const serviceTableName = config.get('serviceTableName');
 
+type Values = {
+  key: string;
+  clientKey: string;
+  oauthClientId: string;
+  publicKey: string;
+  sharedSecret: string;
+  serverVersion: string;
+  pluginsVersion: string;
+  baseUrl: string;
+  displayUrl: string;
+  productType: string;
+  description: string;
+  eventType: string;
+  displayUrlServicedeskHelpCenter: string;
+};
+
 export async function processAddonStreamUseCase(
   addon: AddonSettings,
 ): Promise<Client> {
   const createdDate = getISOString();
 
-  const values = JSON.parse(addon.val);
+  const values: Values = JSON.parse(addon.val);
 
   const createdClientRecord: Client = {
     id: addon.clientKey,
@@ -25,9 +42,10 @@ export async function processAddonStreamUseCase(
     type: Entity.Client,
     created: createdDate,
     updated: createdDate,
-    oauthClientId: values.oauthClientId,
-    sharedSecret: values.sharedSecret,
+    oauthClientId: await encryptField(values.oauthClientId),
+    sharedSecret: await encryptField(values.sharedSecret),
     baseUrl: values.baseUrl,
+    key: values.key,
   };
 
   schemaValidator(clientSchema, createdClientRecord);

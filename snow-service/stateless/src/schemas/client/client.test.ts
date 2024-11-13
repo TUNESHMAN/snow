@@ -13,6 +13,7 @@ let client: Client = {
   created: '2024-10-21T10:00:00Z',
   updated: '2024-10-21T12:00:00Z',
   type: Entity.Client,
+  key: 'TESTPROJECT',
 };
 
 describe('client-schema', () => {

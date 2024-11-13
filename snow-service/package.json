@@ -74,6 +74,7 @@
     "@aws-sdk/client-bedrock": "^3.675.0",
     "@aws-sdk/client-bedrock-runtime": "^3.675.0",
     "@aws-sdk/client-dynamodb": "^3.509.0",
+    "@aws-sdk/client-kms": "^3.687.0",
     "@aws-sdk/client-scheduler": "^3.670.0",
     "@aws-sdk/client-ses": "^3.670.0",
     "@aws-sdk/client-sqs": "^3.675.0",

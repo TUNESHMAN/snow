@@ -10,4 +10,5 @@ export type Client = {
   created: string;
   updated: string;
   type: Entity;
+  key: string;
 };

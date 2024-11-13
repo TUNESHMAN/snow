@@ -75,7 +75,7 @@ export async function upsert<T>(
 
     return newItem;
   } catch (error) {
-    console.error('error creating item:', error);
+    logger.error(`error creating item: ${error}`);
     throw error;
   }
 }

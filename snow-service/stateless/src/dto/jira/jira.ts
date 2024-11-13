@@ -78,7 +78,7 @@ type Epic = {
   done: boolean;
 };
 
-type Sprint = {
+export type Sprint = {
   id: number;
   self: string;
   state: string;

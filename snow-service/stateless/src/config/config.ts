@@ -19,6 +19,12 @@ export const config = convict({
     default: '',
     env: 'SERVICE_TABLE_NAME',
   },
+  serviceTableKMSKey: {
+    doc: 'The kms key used by the service table',
+    format: String,
+    default: '',
+    env: 'SERVICE_TABLE_KMS_KEY',
+  },
   addonTableName: {
     doc: 'The database table where we store addons',
     format: String,
