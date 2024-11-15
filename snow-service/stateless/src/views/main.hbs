@@ -4,10 +4,10 @@
     <meta http-equiv='X-UA-Compatible' content='IE=edge' />
     <meta name='ap-local-base-url' content='{{localBaseUrl}}' />
     <title>
+      Snow -
       {{title}}
     </title>
 
-    <link rel='stylesheet' href='/css/addon.css' type='text/css' />
     <!-- External dependencies -->
     <link
       rel='stylesheet'
@@ -27,10 +27,92 @@
 
     <script src='{{hostScriptUrl}}' type='text/javascript'></script>
   </head>
-  <body class='aui-page-hybrid'>
-    <section id='content' role='main'>
-      {{{body}}}
-    </section>
-    <script src='/js/addon.js'></script>
+  <body>
+    <div id='page'>
+      <div id='content'>
+        <!-- role='main' -->
+        <section class='aui-sidebar' aria-label='sidebar'>
+          <div class='aui-sidebar-wrapper'>
+            <div class='aui-sidebar-body'>
+              <div class='aui-page-header'>
+                <div class='aui-page-header-inner'>
+                  <div class='aui-page-header-image'>
+                    <span
+                      class='aui-avatar aui-avatar-project aui-avatar-large'
+                    >
+                      <span class='aui-avatar-inner'>
+                        <img
+                          src='/images/snow-logo.svg'
+                          alt='snowflake logo'
+                          role='presentation'
+                        />
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class='aui-sidebar-group aui-sidebar-group-tier-one'>
+                <ul class='aui-nav'>
+                  <li>
+                    <a class='aui-nav-item' href='#'>
+                      <span
+                        class='aui-icon aui-icon-large aui-iconfont-email'
+                      ></span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class='aui-nav-item' href='#'>
+                      <span
+                        class='aui-icon aui-icon-large aui-iconfont-invite-team'
+                      ></span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class='aui-nav-item' href='#'>
+                      <span
+                        class='aui-icon aui-icon-large aui-iconfont-settings'
+                      ></span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section>
+          {{!-- {{{body}}} --}}
+          <div class='aui-page-header'>
+            <div class='aui-page-header-inner'>
+              <div class='aui-page-header-main'>
+                <h2>Reports.hbs</h2>
+              </div>
+              <div class='aui-page-header-actions'>
+                <button class='aui-button aui-button-primary'>Create Report</button>
+              </div>
+            </div>
+          </div>
+
+          <div class='aui-page-panel'>
+            <div class='aui-page-panel-inner'>
+              <main id='main' role='main' class='aui-page-panel-content'>
+                <p>
+                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                  Phasellus vitae diam in arcu ultricies gravida sed sed nisl.
+                  Curabitur nibh nulla, semper non pharetra eu, suscipit vitae
+                  eros. Donec eget lectus elit. Etiam metus diam, adipiscing
+                  convallis blandit sit amet, sollicitudin sit amet felis.
+                  Phasellus justo elit, rhoncus sed tincidunt a, auctor sit amet
+                  turpis. Praesent turpis lectus, aliquet vitae sollicitudin ac,
+                  convallis vitae urna. Donec consectetur lacus a lacus
+                  tincidunt at varius felis venenatis. Pellentesque dapibus
+                  mattis arcu, a vestibulum lacus congue at.
+                </p>
+              </main>
+            </div>
+          </div>
+        </section>
+      </div>
+      <script src='/js/addon.js'></script>
+    </div>
   </body>
 </html>

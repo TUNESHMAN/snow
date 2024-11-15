@@ -12,11 +12,10 @@
   padding-bottom: 20px;
 }
 
-.main-panel .aui-page-panel-item {
-  padding: 20px 40px 20px 0;
-  height: 100px;
+.aui-page-panel-inner {
+  overflow: hidden;
 }
 
-.ltn-container {
-  padding-bottom: 8rem;
+.main-panel .aui-page-panel-item {
+  padding: 20px 40px 20px 0;
 }

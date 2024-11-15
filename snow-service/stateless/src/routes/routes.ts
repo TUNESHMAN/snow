@@ -1,8 +1,4 @@
 import { config } from '@config';
-import { Report } from '@dto/report';
-import { ValidationError } from '@errors/validation-error';
-import { logger } from '@shared';
-import { createReport } from '@use-cases/create-report';
 import { AddOn } from 'atlassian-connect-express';
 import { Express, Request, Response } from 'express';
 import * as fs from 'fs';
@@ -39,92 +35,41 @@ export default function routes(app: Express, addon: AddOn) {
     res.send('healthy service');
   });
 
-  // This is an example route used by "generalPages" module (see atlassian-connect.json).
-  // Verify that the incoming request is authenticated with Atlassian Connect.
   app.get(
-    '/hello-world',
-    addon.authenticate(),
-    (req: JiraRequest, res: Response) => {
-      //  app.get('/hello-world', (req: Request, res: Response) => {
-
-      res.render(
-        'hello-world.hbs', // change this to 'hello-world.jsx' to use the Atlaskit & React version
-        {
-          title: 'Atlassian Connect',
-          //, issueId: req.query['issueId']
-          //, browserOnly: true // you can set this to disable server-side rendering for react views
-        },
-      );
-    },
-  );
-
-  app.get(
-    '/web-components',
-    addon.authenticate(),
-    (req: JiraRequest, res: Response) => {
-      res.render('web-component-test.hbs', {
-        title: 'Web Components',
-        userOptions: [
-          {
-            label: 'John Doe',
-            value: 'user_001',
-          },
-          {
-            label: 'Jane Smith',
-            value: 'user_002',
-          },
-          {
-            label: 'Alex Johnson',
-            value: 'user_003',
-          },
-          {
-            label: 'Maria Garcia',
-            value: 'user_004',
-          },
-          {
-            label: 'David Lee',
-            value: 'user_005',
-          },
-        ],
-      });
-    },
-  );
-
-  app.get(
-    '/report',
-    addon.authenticate(),
-    (req: JiraRequest, res: Response) => {
-      res.render('report.hbs');
-    },
-  );
-
-  app.post(
     '/reports',
-    addon.checkValidToken(),
-    async (req: JiraRequest, res: Response) => {
-      try {
-        if (
-          !req.body ||
-          !req.context ||
-          !req.context?.userAccountId ||
-          !req.context?.clientKey
-        ) {
-          throw new ValidationError('invalid payload or request');
-        }
-        const newReport = req.body;
-        const { userAccountId, clientKey } = req.context;
-
-        const report: Report = await createReport(
-          newReport,
-          userAccountId,
-          clientKey,
-        );
-
-        res.send(report);
-      } catch (error) {
-        logger.error(`Error storing data: ${error}`);
-        res.sendStatus(500);
-      }
+    addon.authenticate(),
+    (req: JiraRequest, res: Response) => {
+      res.render('main.hbs', { title: 'Reports' });
     },
   );
+
+  // app.post(
+  //   '/reports',
+  //   addon.checkValidToken(),
+  //   async (req: JiraRequest, res: Response) => {
+  //     try {
+  //       if (
+  //         !req.body ||
+  //         !req.context ||
+  //         !req.context?.userAccountId ||
+  //         !req.context?.clientKey
+  //       ) {
+  //         throw new ValidationError('invalid payload or request');
+  //       }
+  //       const newReport = req.body;
+  //       const { userAccountId, clientKey } = req.context;
+
+  //       const report: Report = await createReport(
+  //         newReport,
+  //         userAccountId,
+  //         clientKey,
+  //       );
+
+  //       res.send(report);
+  //     } catch (error) {
+  //       logger.error(`Error storing data: ${error}`);
+  //       res.sendStatus(500);
+  //     }
+  //   },
+  // );
 }

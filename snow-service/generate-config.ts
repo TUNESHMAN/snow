@@ -20,31 +20,18 @@ const atlassianConnectConfig = {
   modules: {
     generalPages: [
       {
-        key: 'report-page-jira',
+        key: 'reports-page-jira',
         location: 'system.top.navigation.bar',
         name: {
-          value: 'Create Report',
+          value: 'Snow Reports',
         },
-        url: '/report',
+        url: '/reports',
         conditions: [
           {
             condition: 'user_is_logged_in',
           },
         ],
       },
-      {
-        key: 'web-comp-page-jira',
-        location: 'system.top.navigation.bar',
-        name: {
-          value: 'AUI & Web Component',
-        },
-        url: '/web-components',
-        conditions: [
-          {
-            condition: 'user_is_logged_in',
-          },
-        ],
-      }
     ],
   },
 };
