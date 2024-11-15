@@ -559,6 +559,7 @@ export class SnowStatelessStack extends CustomStack {
           __dirname,
           '../stateless/src/adapters/primary/queue-processor/queue-processor.adapter.ts',
         ),
+        timeout: cdk.Duration.seconds(10),
         memorySize: 1024,
         handler: 'handler',
         tracing: lambda.Tracing.ACTIVE,
@@ -600,6 +601,17 @@ export class SnowStatelessStack extends CustomStack {
 
     this.serviceTable.grantReadWriteData(queueProcessorLambda);
     this.emailQueue.grantSendMessages(queueProcessorLambda);
+
+    queueProcessorLambda.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: [
+          'bedrock:RetrieveAndGenerate',
+          'bedrock:Retrieve',
+          'bedrock:InvokeModel',
+        ],
+        resources: ['*'],
+      }),
+    );
 
     queueProcessorLambda.addEventSource(
       new lambdaEventSources.SqsEventSource(this.scheduleQueue, {

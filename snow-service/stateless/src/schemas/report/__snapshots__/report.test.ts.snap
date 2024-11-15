@@ -2,6 +2,10 @@
 
 exports[`report-schema should throw an error if content is not in the correct format 1`] = `"[{"instancePath":"/content","schemaPath":"#/properties/content/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
 
+exports[`report-schema should throw an error if projectIds is not in the correct format 1`] = `"[{"instancePath":"/projectIds","schemaPath":"#/properties/projectIds/type","keyword":"type","params":{"type":"array"},"message":"must be array"}]"`;
+
+exports[`report-schema should throw an error if projectIds is not in the correct format array of uuids 1`] = `"[{"instancePath":"/projectIds/0","schemaPath":"#/properties/projectIds/items/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
+
 exports[`report-schema should throw an error if sendEmail is not in the correct format 1`] = `"[{"instancePath":"/sendEmail","schemaPath":"#/properties/sendEmail/type","keyword":"type","params":{"type":"boolean"},"message":"must be boolean"}]"`;
 
 exports[`report-schema should throw an error if the clientId is not in the correct format 1`] = `"[{"instancePath":"/clientId","schemaPath":"#/properties/clientId/pattern","keyword":"pattern","params":{"pattern":"^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"},"message":"must match pattern \\"^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$\\""}]"`;
@@ -26,4 +30,4 @@ exports[`report-schema should throw an error if the user email is not in the cor
 
 exports[`report-schema should throw an error if the userId is not in the correct format 1`] = `"[{"instancePath":"/userId","schemaPath":"#/properties/userId/pattern","keyword":"pattern","params":{"pattern":"^[a-f0-9]{24}$"},"message":"must match pattern \\"^[a-f0-9]{24}$\\""}]"`;
 
-exports[`report-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":13},"message":"must NOT have more than 13 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;
+exports[`report-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":14},"message":"must NOT have more than 14 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;

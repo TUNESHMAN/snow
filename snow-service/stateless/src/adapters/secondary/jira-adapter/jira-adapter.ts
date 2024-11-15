@@ -1,6 +1,6 @@
 import { config } from '@config';
 import { Client } from '@dto/client';
-import { BoardsResponse, Sprint } from '@dto/jira';
+import { BoardsResponse, Epic, EpicsResponse, Issue, Sprint } from '@dto/jira';
 import { Report } from '@dto/report';
 import { SprintDataResponse } from '@dto/sprint';
 import { logger } from '@shared';
@@ -72,7 +72,7 @@ export const getConnectToken = async (
   return token;
 };
 
-export const getWithConnect = <T>(
+export const getWithConnect = <T> (
   req: Request,
   endpoint: string,
   addon: AddOn,
@@ -100,7 +100,7 @@ const axiosGet = async (
   return response.data;
 };
 
-const get = async <T>(
+const get = async <T> (
   token: string,
   path: string,
   client: Client,
@@ -154,7 +154,7 @@ export const getSprint = async (
   try {
     const sprintResponse: Record<string, any> = await get(
       token,
-      `/rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue`,
+      `/rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status`,
       client,
       0,
       report.userId,
@@ -208,7 +208,7 @@ export const getBoardId = async (
 
     return boardId;
   } catch (error) {
-    logger.error(`error fetching sprints: ${error}`);
+    logger.error(`error fetching board id: ${error}`);
     throw error;
   }
 };
@@ -230,11 +230,63 @@ export const getPreviousSprintId = async (
     const closedSprints = sprintsResponse.values.filter(
       (sprint: Sprint) => sprint.state === 'closed',
     );
+
     const previousSprint = closedSprints[closedSprints.length - 1];
 
     return previousSprint?.id ?? 0;
   } catch (error) {
-    logger.error(`error fetching sprints: ${error}`);
+    logger.error(`error fetching previous sprint id: ${error}`);
+    throw error;
+  }
+};
+
+export const getEpics = async (
+  token: string,
+  client: Client,
+  report: Report,
+  projectKey: string,
+): Promise<Epic[]> => {
+  try {
+    const boardId = await getBoardId(token, client, report, projectKey);
+    const epicsResponse: EpicsResponse = await get(
+      token,
+      `/rest/agile/1.0/board/${boardId}/epic`,
+      client,
+      0,
+      report.userId,
+    );
+    const epics: Epic[] = [];
+    for (const epic of epicsResponse.values) {
+      const issue = await getIssue(token, client, report, epic.id);
+      const updatedEpic = { ...epic, comment: issue.fields.comment };
+      epics.push(updatedEpic);
+    }
+
+    return epics;
+  } catch (error) {
+    logger.error(`error fetching epics: ${error}`);
+    throw error;
+  }
+};
+
+export const getIssue = async (
+  token: string,
+  client: Client,
+  report: Report,
+  issueId: number,
+): Promise<Issue> => {
+  try {
+    const issueResponse: Issue = await get(
+      token,
+      `/rest/agile/1.0/issue/${issueId}?fields=comment`,
+      client,
+      0,
+      report.userId,
+    );
+
+    return issueResponse;
+  } catch (error) {
+    logger.error(`error fetching issue: ${error}`);
     throw error;
   }
 };

@@ -71,6 +71,14 @@ export const schema = {
       description:
         'optional value whether to send the email or not for this report',
     },
+    projectIds: {
+      type: 'array',
+      description: 'Jira Project ids that this report should access',
+      items: {
+        type: 'string',
+        description: 'array projectIds',
+      },
+    },
   },
   required: [
     'id',
@@ -84,8 +92,9 @@ export const schema = {
     'userEmail',
     'roleTypeId',
     'reminderDate',
+    'projectIds',
   ],
   additionalProperties: false,
-  minProperties: 11,
-  maxProperties: 13,
+  minProperties: 12,
+  maxProperties: 14,
 };

@@ -94,6 +94,6 @@ export type RoleType = {
   created: string;
   updated: string;
   type: Entity;
-  content: string[];
+  content: ContentTag[];
   emailTitle: string;
 };

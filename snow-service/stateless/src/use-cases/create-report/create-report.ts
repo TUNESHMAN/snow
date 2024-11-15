@@ -17,7 +17,7 @@ export const createReport = async (
   const reportId = uuid();
   const createdDate = getISOString();
   const currentDate = new Date();
-  const futureDate = new Date(currentDate.getTime() + 1 * 20000);
+  const futureDate = new Date(currentDate.getTime() - 6 * 20000);
   const isoString = futureDate.toISOString();
 
   const newReport: Report = {
@@ -30,9 +30,10 @@ export const createReport = async (
     created: createdDate,
     updated: createdDate,
     sendEmail: true,
-    roleTypeId: 'e8c1d2f4-4b2a-4411-b76b-59e7f64ab349',
+    roleTypeId: '99d81e02-c751-4019-9b55-ab20c29986fe',
     userId: userAccountId,
     clientId: clientKey,
+    projectIds: [],
   };
 
   schemaValidator(reportSchema, newReport);

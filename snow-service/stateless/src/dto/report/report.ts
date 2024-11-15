@@ -14,4 +14,5 @@ export type Report = {
   roleTypeId: string;
   sendEmail?: boolean;
   content?: string;
+  projectIds: string[];
 };

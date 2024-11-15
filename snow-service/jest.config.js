@@ -20,6 +20,8 @@ module.exports = {
     '^@dto/(.*)': '<rootDir>/stateless/src/dto/$1',
     '^@use-cases/(.*)': '<rootDir>/stateless/src/use-cases/$1',
     '^@packages/(.*)': '<rootDir>/packages/$1',
+    '^@prompts/(.*)': '<rootDir>/stateless/src/prompts/$1',
+    '^@prompts(.*)$': '<rootDir>/stateless/src/prompts$1',
   },
   modulePathIgnorePatterns: ["<rootDir>/cdk.out/"],
   testPathIgnorePatterns: ["<rootDir>/cdk.out/"],

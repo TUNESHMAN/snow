@@ -35,7 +35,9 @@
       "@dto/*": ["stateless/src/dto/*"],
       "@use-cases/*": ["./stateless/src/use-cases/*"],
       "@packages/*": ["./packages/*"],
-      "@events/*": ["stateless/src/events/*"]
+      "@events/*": ["stateless/src/events/*"],
+      "@prompts/*": ["stateless/src/prompts/*"],
+      "@prompts": ["stateless/src/prompts/index"]
     }
   },
   "exclude": ["node_modules", "cdk.out"]

@@ -50,7 +50,7 @@ export async function emailProcessorUseCase(
   const emailedAuditRecord: ReportAudit = {
     id: emailedAuditRecordId,
     pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#AUDIT#${emailedAuditRecordId}`,
+    sk: `REPORT#${report.id}#AUDITREPORT#${emailedAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Emailed,

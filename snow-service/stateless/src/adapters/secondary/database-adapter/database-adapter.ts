@@ -2,6 +2,8 @@ import {
   DynamoDBClient,
   GetItemCommand,
   PutItemCommand,
+  QueryCommand,
+  QueryCommandOutput,
 } from '@aws-sdk/client-dynamodb';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 import { logger } from '@shared';
@@ -76,6 +78,54 @@ export async function upsert<T>(
     return newItem;
   } catch (error) {
     logger.error(`error creating item: ${error}`);
+    throw error;
+  }
+}
+
+// Example usage:
+// const { items, lastEvaluatedKey: newLastEvaluatedKey } = await list<User>(
+//     tableName,
+//     pageSize,
+//     { pk: "user123", sk: "2023-10-17" }
+// );
+export async function list<T>(
+  tableName: string,
+  pageSize: number,
+  key: { pk: string; sk?: string },
+  lastEvaluatedKey?: KeySchema,
+): Promise<{ items: T[]; lastEvaluatedKey?: KeySchema }> {
+  const exclusiveStartKey: Record<string, any> | undefined = lastEvaluatedKey
+    ? marshall({
+        pk: lastEvaluatedKey.pk,
+        ...(lastEvaluatedKey.sk && { sk: lastEvaluatedKey.sk }),
+      })
+    : undefined;
+  const keyConditionExpression = key.sk ? 'pk = :pk and sk = :sk' : 'pk = :pk';
+  const expressionAttributeValues = marshall({
+    ':pk': key.pk,
+    ...(key.sk && { ':sk': key.sk }),
+  });
+  const params = {
+    TableName: tableName,
+    Limit: pageSize,
+    ExclusiveStartKey: exclusiveStartKey,
+    KeyConditionExpression: keyConditionExpression,
+    ExpressionAttributeValues: expressionAttributeValues,
+  };
+  try {
+    const data: QueryCommandOutput = await dynamoDb.send(
+      new QueryCommand(params),
+    );
+    const items: T[] = data.Items
+      ? data.Items.map((item) => unmarshall(item) as T)
+      : [];
+    const newLastEvaluatedKey = data.LastEvaluatedKey
+      ? (unmarshall(data.LastEvaluatedKey) as KeySchema)
+      : undefined;
+    console.log(`retrieved ${items.length} items from ${tableName}`);
+    return { items, lastEvaluatedKey: newLastEvaluatedKey };
+  } catch (error) {
+    console.error('error listing items:', error);
     throw error;
   }
 }

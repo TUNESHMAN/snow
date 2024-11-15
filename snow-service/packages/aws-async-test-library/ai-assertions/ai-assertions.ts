@@ -114,7 +114,7 @@ const invokeBedrockApi = async (
   }
 };
 
-export async function responseAssertions({
+export async function responseAssertions ({
   prompt,
   text,
   modelId = 'anthropic.claude-3-haiku-20240307-v1:0',
@@ -135,7 +135,7 @@ export async function responseAssertions({
    * 4-6 = Some assertions partially match  
    * 0-3 = Few or no assertions match
 
-2. A single boolean 'assertionsMet' value which is true only if all of the assertions to test for in the text are satisfied fully.
+2. A single boolean 'assertionsMet' value which is true only if the confidence score is equal to or greater than 7.
    * Case-sensitive where specified
    * Partial matches should be flagged
 

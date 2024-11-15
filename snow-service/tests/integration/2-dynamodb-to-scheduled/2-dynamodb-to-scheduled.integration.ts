@@ -38,6 +38,7 @@ describe('dynamodb-to-scheduled', () => {
       roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
       clientId: "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
       sendEmail: false, // used to ensure testing does not send emails
+      projectIds: []
     };
 
     // act - put the report directly into the service dynamodb table

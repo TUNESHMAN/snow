@@ -21,6 +21,10 @@ export interface IssueResponse extends ApiArrayResponse {
   issues: Issue[];
 }
 
+export interface EpicsResponse extends ApiArrayResponse {
+  values: Epic[];
+}
+
 export type Issue = {
   expand: string;
   id: string;
@@ -69,13 +73,24 @@ type AvatarUrls = {
   '48x48': string;
 };
 
-type Epic = {
+export type Epic = {
   id: number;
+  key: string;
+  issueColor: {
+    key: string;
+  };
   self: string;
   name: string;
   summary: string;
   color: { key: string };
   done: boolean;
+  comment?: {
+    self?: string;
+    maxResults?: number;
+    total?: number;
+    startAt?: number;
+    comments: Comment[];
+  };
 };
 
 export type Sprint = {
@@ -86,21 +101,28 @@ export type Sprint = {
 };
 
 export type Comment = {
-  self: string;
+  self?: string;
   id: string;
   author: User;
   body: string;
   updateAuthor: User;
   created: string;
   updated: string;
-  visibility: Visibility;
+  visibility?: Visibility;
+  jsdPublic: boolean;
 };
 
 type User = {
   self: string;
-  name: string;
+  name?: string;
   displayName: string;
   active: boolean;
+  accountId: string;
+  avatarUrls: {
+    [key: string]: any;
+  };
+  timeZone: string;
+  accountType: string;
 };
 
 type Visibility = {

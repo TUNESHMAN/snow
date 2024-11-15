@@ -1,34 +1,29 @@
 import { getById, upsert } from '@adapters/secondary/database-adapter';
-import {
-  getOAuthToken,
-  getPreviousSprintIssues,
-} from '@adapters/secondary/jira-adapter';
+import { getEpics, getOAuthToken } from '@adapters/secondary/jira-adapter';
 import { publishMessage } from '@adapters/secondary/queue-adapter';
 import { config } from '@config';
 import { Client } from '@dto/client';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
+import { ContentTag, RoleType } from '@dto/role-type';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
-import { getISOString, logger, schemaValidator } from '@shared';
+import { getISOString, schemaValidator } from '@shared';
+import { filterEpicData } from '@shared/filters/filter-epics';
+import { logger } from '@shared/index';
+import { projectStatus } from '@shared/report-sections';
 import { SQSRecord } from 'aws-lambda';
 import { v4 as uuid } from 'uuid';
 
 const emailQueueUrl = config.get('emailQueueUrl');
 const serviceTableName = config.get('serviceTableName');
 
-export async function queueProcessorUseCase(
+export async function queueProcessorUseCase (
   newEvent: SQSRecord,
 ): Promise<SQSRecord> {
-  logger.debug(`processing scheduled report: ${JSON.stringify(newEvent)}`);
-
   const report = JSON.parse(newEvent.body) as Report;
 
   logger.info(`processing scheduled report: ${report.id}`);
-
-  // TODO - here we need to:
-  // 1. Get data from Jira.
-  // 2. Run it through Amazon Bedrock.
 
   const client = await getById<Client>(
     { pk: `CLIENT#${report.clientId}`, sk: '#CLIENT' },
@@ -36,21 +31,48 @@ export async function queueProcessorUseCase(
   );
   const oauthToken = await getOAuthToken(client, report.userId);
 
-  const issues = await getPreviousSprintIssues(
-    oauthToken,
-    client,
-    report,
-    'KPROJ',
+  const role = await getById<RoleType>(
+    {
+      pk: `CLIENT#${report.clientId}`,
+      sk: `ROLE#${report.roleTypeId}`,
+    },
+    serviceTableName,
   );
 
-  const sprintData = '';
+  const tags = role.content;
 
-  logger.debug(`processing scheduled report`, sprintData);
+  // const sprintData = await getPreviousSprintIssues(
+  //   oauthToken,
+  //   client,
+  //   report,
+  //   'KPROJ',
+  // );
 
-  let contentArray: string[] = [];
-  report.content = contentArray.join('\n');
+  // TODO get the project key from the report
+  const epicData = await getEpics(oauthToken, client, report, 'KPROJ');
 
-  logger.debug(`Generated report`, report);
+  // const commsPerf = 'Please write high level, formal and consice';
+
+  const reportFragments: string[] = [];
+
+  // report.projectIds.forEach((projectId) => {
+  for (const reportContent of tags) {
+    let reportContentOutput: string;
+    switch (reportContent) {
+      case ContentTag.Status:
+        const filteredEpicData = filterEpicData(epicData);
+        reportContentOutput = await projectStatus(filteredEpicData);
+        break;
+
+      default:
+        reportContentOutput = '';
+        break;
+    }
+    reportFragments.push(reportContentOutput);
+  }
+  // });
+
+  report.content = reportFragments.join('\n');
 
   await publishMessage(emailQueueUrl, report);
 
@@ -60,7 +82,7 @@ export async function queueProcessorUseCase(
   const processedAuditRecord: ReportAudit = {
     id: processedAuditRecordId,
     pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#AUDIT#${processedAuditRecordId}`,
+    sk: `REPORT#${report.id}#AUDITREPORT#${processedAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Processed,
