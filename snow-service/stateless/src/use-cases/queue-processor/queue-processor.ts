@@ -45,11 +45,11 @@ export async function queueProcessorUseCase (
   //   oauthToken,
   //   client,
   //   report,
-  //   'KPROJ',
+  //   'HW',
   // );
 
   // TODO get the project key from the report
-  const epicData = await getEpics(oauthToken, client, report, 'KPROJ');
+  const epicData = await getEpics(oauthToken, client, report, 'HW');
 
   // const commsPerf = 'Please write high level, formal and consice';
 

@@ -154,7 +154,7 @@ export const getSprint = async (
   try {
     const sprintResponse: Record<string, any> = await get(
       token,
-      `/rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status`,
+      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status`,
       client,
       0,
       report.userId,
@@ -198,7 +198,7 @@ export const getBoardId = async (
   try {
     const boardsResponse: BoardsResponse = await get(
       token,
-      `/rest/agile/1.0/board?projectKeyOrId=${projectKey}`,
+      `rest/agile/1.0/board?projectKeyOrId=${projectKey}`,
       client,
       0,
       report.userId,
@@ -222,7 +222,7 @@ export const getPreviousSprintId = async (
   try {
     const sprintsResponse: Record<string, any> = await get(
       token,
-      `/rest/agile/1.0/board/${boardId}/sprint`,
+      `rest/agile/1.0/board/${boardId}/sprint`,
       client,
       0,
       report.userId,
@@ -250,7 +250,7 @@ export const getEpics = async (
     const boardId = await getBoardId(token, client, report, projectKey);
     const epicsResponse: EpicsResponse = await get(
       token,
-      `/rest/agile/1.0/board/${boardId}/epic`,
+      `rest/agile/1.0/board/${boardId}/epic`,
       client,
       0,
       report.userId,
@@ -278,7 +278,7 @@ export const getIssue = async (
   try {
     const issueResponse: Issue = await get(
       token,
-      `/rest/agile/1.0/issue/${issueId}?fields=comment`,
+      `rest/agile/1.0/issue/${issueId}?fields=comment`,
       client,
       0,
       report.userId,
