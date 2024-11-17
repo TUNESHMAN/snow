@@ -72,7 +72,7 @@ export const getConnectToken = async (
   return token;
 };
 
-export const getWithConnect = <T> (
+export const getWithConnect = <T>(
   req: Request,
   endpoint: string,
   addon: AddOn,
@@ -100,7 +100,7 @@ const axiosGet = async (
   return response.data;
 };
 
-const get = async <T> (
+const get = async <T>(
   token: string,
   path: string,
   client: Client,

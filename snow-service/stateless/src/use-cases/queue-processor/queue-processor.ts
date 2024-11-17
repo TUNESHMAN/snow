@@ -18,7 +18,7 @@ import { v4 as uuid } from 'uuid';
 const emailQueueUrl = config.get('emailQueueUrl');
 const serviceTableName = config.get('serviceTableName');
 
-export async function queueProcessorUseCase (
+export async function queueProcessorUseCase(
   newEvent: SQSRecord,
 ): Promise<SQSRecord> {
   const report = JSON.parse(newEvent.body) as Report;

@@ -736,38 +736,40 @@ export class SnowStatelessStack extends CustomStack {
       ],
     );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM4',
-          reason: 'The test harness API is using managed policies.',
-        },
-      ],
-    );
+    if (stage !== Stage.prod && stage !== Stage.staging) {
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/Resource`,
+        [
+          {
+            id: 'AwsSolutions-IAM4',
+            reason: 'The test harness API is using managed policies.',
+          },
+        ],
+      );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/DefaultPolicy/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM5',
-          reason: 'The test harness API is using managed policies.',
-        },
-      ],
-    );
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/DefaultPolicy/Resource`,
+        [
+          {
+            id: 'AwsSolutions-IAM5',
+            reason: 'The test harness API is using managed policies.',
+          },
+        ],
+      );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessDynamoDbTable/Resource`,
-      [
-        {
-          id: 'AwsSolutions-DDB3',
-          reason: 'The test harness API does not need PITR.',
-        },
-      ],
-    );
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessDynamoDbTable/Resource`,
+        [
+          {
+            id: 'AwsSolutions-DDB3',
+            reason: 'The test harness API does not need PITR.',
+          },
+        ],
+      );
+    }
 
     for (const resource of [
       'QueueProcessorLambda',
