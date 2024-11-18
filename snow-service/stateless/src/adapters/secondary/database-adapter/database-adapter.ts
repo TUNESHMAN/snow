@@ -3,6 +3,7 @@ import {
   GetItemCommand,
   PutItemCommand,
   QueryCommand,
+  QueryCommandInput,
   QueryCommandOutput,
 } from '@aws-sdk/client-dynamodb';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
@@ -126,6 +127,60 @@ export async function list<T>(
     return { items, lastEvaluatedKey: newLastEvaluatedKey };
   } catch (error) {
     console.error('error listing items:', error);
+    throw error;
+  }
+}
+
+export async function query<T>(
+  tableName: string,
+  keyConditionExpression: string,
+  expressionAttributeValues: Record<string, any>,
+  expressionAttributeNames?: Record<string, string>,
+  indexName?: string,
+  limit?: number,
+  filterExpression?: string,
+  filterAttributeValues?: Record<string, any>,
+  consistentRead?: boolean,
+  lastEvaluatedKey?: Record<string, any>,
+  scanIndexForward: boolean = true,
+): Promise<{ items: T[]; lastEvaluatedKey?: Record<string, any> }> {
+  const params: QueryCommandInput = {
+    TableName: tableName,
+    KeyConditionExpression: keyConditionExpression,
+    ExpressionAttributeValues: marshall(expressionAttributeValues, {
+      removeUndefinedValues: true,
+    }),
+    IndexName: indexName,
+    Limit: limit,
+    ConsistentRead: consistentRead ? consistentRead : false,
+    ExclusiveStartKey: lastEvaluatedKey,
+    ScanIndexForward: scanIndexForward,
+  };
+
+  if (expressionAttributeNames) {
+    params.ExpressionAttributeNames = expressionAttributeNames;
+  }
+
+  if (filterExpression) {
+    params.FilterExpression = filterExpression;
+    if (filterAttributeValues) {
+      params.ExpressionAttributeValues = {
+        ...params.ExpressionAttributeValues,
+        ...marshall(filterAttributeValues, { removeUndefinedValues: true }),
+      };
+    }
+  }
+
+  try {
+    const data: QueryCommandOutput = await dynamoDb.send(
+      new QueryCommand(params),
+    );
+    const items: T[] = data.Items
+      ? data.Items.map((item) => unmarshall(item) as T)
+      : [];
+    return { items, lastEvaluatedKey: data.LastEvaluatedKey };
+  } catch (error) {
+    logger.error(`error querying dynamoDB: ${error}`);
     throw error;
   }
 }

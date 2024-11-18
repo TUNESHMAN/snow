@@ -146,7 +146,8 @@ paths:
         '204':
           description: Report deleted
 
-  /clients/{clientId}/roles/:
+  # roles
+  /v1/clients/{clientId}/roles/:
     get:
       summary: List Role Types
       tags: ['roles']
@@ -165,6 +166,29 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Role'
+
+    post:
+      summary: Create Role
+      tags: ['roles']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Role'
+      responses:
+        '201':
+          description: Role created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
 
   # users
   /clients/{clientId}/users/:
@@ -541,6 +565,10 @@ components:
           type: string
         name:
           type: string
+        content:
+          type: array
+          items:
+            type: string
         created:
           type: string
         updated:

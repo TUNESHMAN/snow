@@ -32,26 +32,35 @@
 
 <script>
 $(document).ready(function() {
-    $('#reportbutton').on('click', function(event) {
-        event.preventDefault(); // Prevent the default form submission
+  function jwtDecode(t) {
+    let token = {};
+    token.raw = t;
+    token.header = JSON.parse(window.atob(t.split('.')[0]));
+    token.payload = JSON.parse(window.atob(t.split('.')[1]));
+    console.log(token);
+    return (token)
+  }
+  $('#reportbutton').on('click', function(event) {
+      event.preventDefault(); // Prevent the default form submission
 
 
-        AP.context.getToken().then(function(token) {
-          $.ajax({
-            url: '/reports',
-            contentType: "application/json; charset=utf-8",
-            type: 'POST',
-            beforeSend: function(request) {
-              request.setRequestHeader('Authorization', 'JWT ' + token);
-            },
-            data: JSON.stringify({ email: $('#email').val() }),
-            dataType: "json"
-          }).done(function(data) {
-            alert(JSON.stringify(data, null, '\t'));
-          });
+      AP.context.getToken().then(function(token) {
+        const decodedToken = jwtDecode(token);
+        $.ajax({
+          url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+          contentType: "application/json; charset=utf-8",
+          type: 'POST',
+          beforeSend: function(request) {
+            request.setRequestHeader('Authorization', 'JWT ' + token);
+          },
+          data: JSON.stringify({ email: $('#email').val() }),
+          dataType: "json"
+        }).done(function(data) {
+          alert(JSON.stringify(data, null, '\t'));
         });
+      });
 
-    });
+  });
 });
 </script>
 

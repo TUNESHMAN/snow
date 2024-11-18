@@ -1,0 +1,112 @@
+{{!< main}}
+<header class="aui-page-header">
+  <div class="aui-page-header-inner">
+    <div class="aui-page-header-main intro-header">
+      <h1>Role</p>
+    </div>
+  </div>
+</header>
+
+<div class="aui-page-panel main-panel">
+  <div class="aui-page-panel-inner">
+    <section class="aui-page-panel-item">
+    <div class="aui-page-header">
+        <h2>Create Role</h2>
+    </div>
+    <div class="aui-page-content">
+        <form>
+    <div class="field-group">
+        <div class="field">
+            <label for="name" class="aui-label">Name:</label>
+            <input id="name" name="name" class="aui-text-input" required>
+        </div>
+    </div>
+    <button type="button" id="rolebutton" class="aui-button aui-button-primary">Submit</button>
+</form>
+
+        <div id="responseMessage" class="response-message"></div>
+    </div>
+      <div class="aui-group">
+        <table class="aui aui-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Content</th>
+            </tr>
+          </thead>
+          <tbody  id="roles-table">
+          </tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+</div>
+
+<script>
+
+$(document).ready(function() {
+  let roles = []; 
+  function updateRoles(newRoles) { 
+    roles = newRoles; 
+    renderRoles(); 
+  }
+  function renderRoles() { 
+    const $table = $('#roles-table'); 
+    $table.empty();
+    roles.forEach((role) => { 
+      const content = role.content ? role.content.join(', ') : ''; 
+      $table.append(` <tr> <td>${role.name}</td> <td>${content}</td> </tr> `); 
+    }); 
+  }
+
+  function jwtDecode(t) {
+    let token = {};
+    token.raw = t;
+    token.header = JSON.parse(window.atob(t.split('.')[0]));
+    token.payload = JSON.parse(window.atob(t.split('.')[1]));
+    console.log(token);
+    return (token)
+  }
+
+  const getRoles = () => {
+    AP.context.getToken().then(function(token) {
+      const decodedToken = jwtDecode(token);
+      $.ajax({
+        url: `/v1/clients/${decodedToken.payload.iss}/roles`,
+        contentType: "application/json; charset=utf-8",
+        type: 'GET',
+        beforeSend: function(request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        dataType: "json"
+      }).done(function(data) {
+        const sortedRoles = data.sort((r1, r2) => r1.name.localeCompare(r2.name))
+        updateRoles(sortedRoles);
+      });
+    });
+  }
+  getRoles();
+  
+  $('#rolebutton').on('click', function(event) {
+    event.preventDefault();
+
+    AP.context.getToken().then(function(token) {
+      const decodedToken = jwtDecode(token);
+      $.ajax({
+        url: `/v1/clients/${decodedToken.payload.iss}/roles`,
+        contentType: "application/json; charset=utf-8",
+        type: 'POST',
+        beforeSend: function(request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        data: JSON.stringify({ name: $('#name').val(), content: ['Risks'] }),
+        dataType: "json"
+      }).done(function(data) {
+        getRoles();
+      });
+    });
+  });
+});
+</script>
+
+

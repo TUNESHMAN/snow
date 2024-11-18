@@ -23,7 +23,7 @@ export async function processStreamUseCase(report: Report): Promise<Report> {
   const createdAuditRecord: ReportAudit = {
     id: createdAuditRecordId,
     pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#AUDITREPORT#${createdAuditRecordId}`,
+    sk: `REPORT#${report.id}#REPORTAUDIT#${createdAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Created,
@@ -53,7 +53,7 @@ export async function processStreamUseCase(report: Report): Promise<Report> {
   const scheduledAuditRecord: ReportAudit = {
     id: scheduledAuditRecordId,
     pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#AUDITREPORT#${scheduledAuditRecordId}`,
+    sk: `REPORT#${report.id}#REPORTAUDIT#${scheduledAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Scheduled,

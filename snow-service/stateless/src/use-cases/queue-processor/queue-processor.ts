@@ -82,7 +82,7 @@ export async function queueProcessorUseCase(
   const processedAuditRecord: ReportAudit = {
     id: processedAuditRecordId,
     pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#AUDITREPORT#${processedAuditRecordId}`,
+    sk: `REPORT#${report.id}#REPORTAUDIT#${processedAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Processed,

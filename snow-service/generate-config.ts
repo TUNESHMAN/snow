@@ -25,7 +25,20 @@ const atlassianConnectConfig = {
         name: {
           value: 'Create Report',
         },
-        url: '/report',
+        url: '/reports/create',
+        conditions: [
+          {
+            condition: 'user_is_logged_in',
+          },
+        ],
+      },
+      {
+        key: 'role-page-jira',
+        location: 'system.top.navigation.bar',
+        name: {
+          value: 'Create Role',
+        },
+        url: '/roles',
         conditions: [
           {
             condition: 'user_is_logged_in',
