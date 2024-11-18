@@ -30,7 +30,7 @@ export default function routes(app: Express, addon: AddOn) {
   });
 
   // used for the alb healthcheck
-  app.get('/health', async (rreq: JiraRequest, res: Response) => {
+  app.get('/health', async (req: JiraRequest, res: Response) => {
     console.log(`healthcheck`);
     res.send('healthy service');
   });
@@ -39,9 +39,30 @@ export default function routes(app: Express, addon: AddOn) {
     '/reports',
     addon.authenticate(),
     (req: JiraRequest, res: Response) => {
-      res.render('main.hbs', { title: 'Reports' });
+      res.render('reports.hbs', {
+        title: 'Reports',
+        reportsActive: true,
+      });
     },
   );
+
+  app.get(
+    '/recipients',
+    addon.authenticate(),
+    (req: JiraRequest, res: Response) => {
+      res.render('recipients.hbs', {
+        title: 'Recipients',
+        recipientsActive: true,
+      });
+    },
+  );
+
+  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
+    res.render('roles.hbs', {
+      title: 'Roles',
+      rolesActive: true,
+    });
+  });
 
   // app.post(
   //   '/reports',

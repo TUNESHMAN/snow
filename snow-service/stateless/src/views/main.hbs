@@ -3,17 +3,22 @@
     <meta charset='utf-8' />
     <meta http-equiv='X-UA-Compatible' content='IE=edge' />
     <meta name='ap-local-base-url' content='{{localBaseUrl}}' />
+    <meta
+      name='viewport'
+      content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
+    />
     <title>
       Snow -
       {{title}}
     </title>
-
+    <link rel='stylesheet' href='/css/addon.css' type='text/css' />
     <!-- External dependencies -->
     <link
       rel='stylesheet'
       type='text/css'
       href='https://unpkg.com/@atlassian/aui@9/dist/aui/aui-prototyping.css'
     />
+    <script src="https://connect-cdn.atl-paas.net/all.js"></script>
     <script
       src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.js'
     ></script>
@@ -24,16 +29,17 @@
       src='https://unpkg.com/@atlassian/aui@9/dist/aui/aui-prototyping.js'
     ></script>
     <!-- / External dependencies -->
-
     <script src='{{hostScriptUrl}}' type='text/javascript'></script>
+
   </head>
   <body>
     <div id='page'>
       <div id='content'>
-        <!-- role='main' -->
-        <section class='aui-sidebar' aria-label='sidebar'>
+        <div class='aui-sidebar'>
           <div class='aui-sidebar-wrapper'>
             <div class='aui-sidebar-body'>
+
+              <!-- AUI Page Header pattern placed here -->
               <div class='aui-page-header'>
                 <div class='aui-page-header-inner'>
                   <div class='aui-page-header-image'>
@@ -43,51 +49,92 @@
                       <span class='aui-avatar-inner'>
                         <img
                           src='/images/snow-logo.svg'
-                          alt='snowflake logo'
+                          alt=''
                           role='presentation'
                         />
                       </span>
                     </span>
+
                   </div>
                 </div>
               </div>
-              <div class='aui-sidebar-group aui-sidebar-group-tier-one'>
-                <ul class='aui-nav'>
-                  <li>
-                    <a class='aui-nav-item' href='#'>
-                      <span
-                        class='aui-icon aui-icon-large aui-iconfont-email'
-                      ></span>
-                    </a>
-                  </li>
-                  <li>
-                    <a class='aui-nav-item' href='#'>
-                      <span
-                        class='aui-icon aui-icon-large aui-iconfont-invite-team'
-                      ></span>
-                    </a>
-                  </li>
-                  <li>
-                    <a class='aui-nav-item' href='#'>
-                      <span
-                        class='aui-icon aui-icon-large aui-iconfont-settings'
-                      ></span>
-                    </a>
-                  </li>
-                </ul>
-              </div>
+
+              <nav
+                class='aui-navgroup aui-navgroup-vertical'
+                aria-label='Sidebar navigation'
+              >
+                <div class='aui-navgroup-inner'>
+                  <div class='aui-sidebar-group aui-sidebar-group-tier-one'>
+                    <ul class='aui-nav'>
+                        <li class='{{#if reportsActive}}aui-nav-selected {{/if}}ltn-margin-0-0-2-0'>
+                        <a class='aui-nav-item' href='/reports'>
+                          <!-- "selected" Nav items may strictly require or forbid additional assistive labels supporting visually impaired users. See "Design Patterns - current and selected items" page for details -->
+                          <span class='assistive'>Selected item:</span>
+
+                          <span
+                            class='aui-icon'
+                          >
+                          <img src="/images/report-menu-logo.svg" alt="report menu icon">
+                          </span>
+
+                          <span class='aui-nav-item-label'>Reports</span>
+                        </a>
+
+                      </li>
+                      <li class='{{#if recipientsActive}}aui-nav-selected {{/if}}ltn-margin-0-0-2-0'>
+                        <a
+                          class='aui-nav-item'
+                          href='/recipients'
+                        >
+                          <span
+                            class='aui-icon'
+                          >
+                          <img src="/images/recipient-menu-logo.svg" alt="recipient menu logo">
+                          </span>
+                          <span class='aui-nav-item-label'>Recipients</span>
+                        </a>
+                      </li>
+                      <li class='{{#if rolesActive}}aui-nav-selected {{/if}}ltn-margin-0-0-2-0'>
+                        <a class='aui-nav-item' href='/roles'>
+                          <span
+                            class='aui-icon'
+                          >
+                          <img src="/images/role-menu-logo.svg" alt="role menu logo">
+                          </span>
+                          <span class='aui-nav-item-label'>Roles</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </nav>
+            </div>
+
+            <!-- Sidebar footer contains the expand/collapse trigger, and optionally a button or a dropdown with configuration settings -->
+            <div class='aui-sidebar-footer'>
+              <button
+                class='aui-button aui-button-subtle aui-sidebar-toggle aui-sidebar-footer-tipsy'
+                aria-label='Collapse sidebar ( [ )'
+              >
+                <span
+                  class='aui-icon aui-icon-small aui-iconfont-chevron-double-left'
+                ></span>
+              </button>
             </div>
           </div>
-        </section>
+        </div>
         <section>
-          {{!-- {{{body}}} --}}
           <div class='aui-page-header'>
             <div class='aui-page-header-inner'>
               <div class='aui-page-header-main'>
-                <h2>Main.hbs</h2>
+                <h2>{{title}}</h2>
               </div>
               <div class='aui-page-header-actions'>
                 <button class='aui-button aui-button-primary'>Create Report</button>
+                <button id="navigateToRoles">Go to Roles</button>
+                <script>document.getElementById('navigateToRoles').addEventListener('click', 
+                  function() { AP.navigator.go('site', { url: '/roles' }); });
+                </script>
               </div>
             </div>
           </div>
@@ -95,18 +142,8 @@
           <div class='aui-page-panel'>
             <div class='aui-page-panel-inner'>
               <main id='main' role='main' class='aui-page-panel-content'>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Phasellus vitae diam in arcu ultricies gravida sed sed nisl.
-                  Curabitur nibh nulla, semper non pharetra eu, suscipit vitae
-                  eros. Donec eget lectus elit. Etiam metus diam, adipiscing
-                  convallis blandit sit amet, sollicitudin sit amet felis.
-                  Phasellus justo elit, rhoncus sed tincidunt a, auctor sit amet
-                  turpis. Praesent turpis lectus, aliquet vitae sollicitudin ac,
-                  convallis vitae urna. Donec consectetur lacus a lacus
-                  tincidunt at varius felis venenatis. Pellentesque dapibus
-                  mattis arcu, a vestibulum lacus congue at.
-                </p>
+                {{{body}}}
+                {{!-- {{> (lookup . 'partial') }}  --}}
               </main>
             </div>
           </div>

@@ -32,6 +32,30 @@ const atlassianConnectConfig = {
           },
         ],
       },
+      {
+        key: 'recipients-page-jira',
+        name: {
+          value: 'Snow Reports',
+        },
+        url: '/recipients',
+        conditions: [
+          {
+            condition: 'user_is_logged_in',
+          },
+        ],
+      },
+      {
+        key: 'roles-page-jira',
+        name: {
+          value: 'Snow Reports',
+        },
+        url: '/roles',
+        conditions: [
+          {
+            condition: 'user_is_logged_in',
+          },
+        ],
+      },
     ],
   },
 };
