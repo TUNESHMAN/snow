@@ -8,6 +8,7 @@ module.exports = {
   moduleNameMapper: {
     '^@adapters/(.*)': '<rootDir>/stateless/src/adapters/$1',
     '^@config/(.*)': '<rootDir>/stateless/src/config/$1',
+    '^@config(.*)': '<rootDir>/stateless/src/config$1',
     '^@domain/(.*)': '<rootDir>/stateless/src/domain/$1',
     '^@entity/(.*)': '<rootDir>/stateless/src/entity/$1',
     '^@schemas/(.*)': '<rootDir>/stateless/src/schemas/$1',

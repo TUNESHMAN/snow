@@ -6,53 +6,51 @@ import {
 import { projectStatus } from '@shared/report-sections';
 
 describe('ai-prompts', () => {
-
   describe('validation', () => {
     it('should successfully return the correct response', async () => {
       expect.assertions(3);
 
       const epicData = [
         {
-          "comments": [
+          comments: [
             {
-              "body": "On Schedule",
-              "updated": "2024-11-13T17:03:15.322+0000"
+              body: 'On Schedule',
+              updated: '2024-11-13T17:03:15.322+0000',
             },
             {
-              "body": "*Project Status:*\n\nOn Schedule\n\nThe Epic is tracking to be complete on time with no concerns",
-              "updated": "2024-11-14T10:30:48.826+0000"
+              body: '*Project Status:*\n\nOn Schedule\n\nThe Epic is tracking to be complete on time with no concerns',
+              updated: '2024-11-14T10:30:48.826+0000',
             },
             {
-              "body": "*Key Milestone*\n\nEpic Name: Database Set Up\n\nMilestone Date: {{2024-11-15}}\n\nStatus: In Progress\n\nComments: On track to complete by milestone date",
-              "updated": "2024-11-14T12:26:25.345+0000"
+              body: '*Key Milestone*\n\nEpic Name: Database Set Up\n\nMilestone Date: {{2024-11-15}}\n\nStatus: In Progress\n\nComments: On track to complete by milestone date',
+              updated: '2024-11-14T12:26:25.345+0000',
             },
             {
-              "body": "*Risks*\n\nRisk Status: None\n\nDescription: N/A\n\nComments: N/A",
-              "updated": "2024-11-14T12:28:14.624+0000"
-            }
+              body: '*Risks*\n\nRisk Status: None\n\nDescription: N/A\n\nComments: N/A',
+              updated: '2024-11-14T12:28:14.624+0000',
+            },
           ],
-          "summary": "Database Setup"
+          summary: 'Database Setup',
         },
         {
-          "comments": [
+          comments: [
             {
-              "body": "*Project Status:*\n\nBehind Schedule\n\nProgress has been slow due to unforeseen absence. The team is confident they can get back on track.",
-              "updated": "2024-11-14T10:31:02.388+0000"
+              body: '*Project Status:*\n\nBehind Schedule\n\nProgress has been slow due to unforeseen absence. The team is confident they can get back on track.',
+              updated: '2024-11-14T10:31:02.388+0000',
             },
             {
-              "body": "*Key Milestone*\n\nEpic Name: Next Epic\n\nMilestone Date: {{2024-11-21}}\n\nStatus: To-Do\n\nComments: Due to unplanned absence this is now planned for Sprint 3",
-              "updated": "2024-11-14T12:27:31.357+0000"
+              body: '*Key Milestone*\n\nEpic Name: Next Epic\n\nMilestone Date: {{2024-11-21}}\n\nStatus: To-Do\n\nComments: Due to unplanned absence this is now planned for Sprint 3',
+              updated: '2024-11-14T12:27:31.357+0000',
             },
             {
-              "body": "*Risks*\n\nRisk Status: *Medium*\n\nDescription: Resource Allocation\n\nComments: Unplanned absence has impacted availability during this sprint. We have matched available capacity to Sprint Scope and moved 5 Stories out of the Sprint and into the Backlog, but we have additional capacity unaccounted for in the next sprint so no predicted impact to the Project Delivery Date, only the Delivery of this feature.",
-              "updated": "2024-11-14T12:27:55.991+0000"
-            }
+              body: '*Risks*\n\nRisk Status: *Medium*\n\nDescription: Resource Allocation\n\nComments: Unplanned absence has impacted availability during this sprint. We have matched available capacity to Sprint Scope and moved 5 Stories out of the Sprint and into the Backlog, but we have additional capacity unaccounted for in the next sprint so no predicted impact to the Project Delivery Date, only the Delivery of this feature.',
+              updated: '2024-11-14T12:27:55.991+0000',
+            },
           ],
-          "summary": "Next Epic"
-        }
-      ]
+          summary: 'Next Epic',
+        },
+      ];
 
-        ;
       // arrange - we dont use the api test harness in this test - but we ensure the summary is neutral in tone
       const text = await projectStatus(epicData);
 

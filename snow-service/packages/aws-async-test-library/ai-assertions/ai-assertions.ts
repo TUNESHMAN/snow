@@ -1,26 +1,18 @@
 import {
   BedrockRuntimeClient,
-  InvokeModelCommand,
-  InvokeModelCommandInput,
+  ConverseCommand,
+  ConverseCommandInput,
+  Message,
 } from '@aws-sdk/client-bedrock-runtime';
 
 export type ActionPromptDto = {
-  contentType: string;
-  accept: string;
-  prompt: string;
-  max_tokens_to_sample: number;
-  stop_sequences: string[];
+  messages: Message[];
+  maxTokens: number;
+  stopSequences: string[];
   temperature: number;
-  top_p: number;
-  top_k: number;
+  topP: number;
+  topK: number;
 };
-
-export type ModelResponse = {
-  type: string;
-  text: string;
-};
-
-export type ModelResponses = ModelResponse[];
 
 export enum Tone {
   neutral = 'neutral',
@@ -45,89 +37,70 @@ export interface ResponseAssertionsInput {
   prompt: string;
   text: string;
   modelId?: string;
-  bedrockVersion?: string;
-  maxTokensToSample?: number;
+  maxTokens?: number;
   topP?: number;
   topK?: number;
-  contentType?: string;
-  accept?: string;
   stopSequences?: string[];
   temperature?: number;
 }
 
-const bedrock = new BedrockRuntimeClient({});
+const client = new BedrockRuntimeClient({});
 
+// Supported models: - https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html
 const invokeBedrockApi = async (
   actionPromptDto: ActionPromptDto,
   modelId: string,
-  bedrockVersion: string,
-): Promise<ModelResponses> => {
-  const {
-    accept,
-    contentType,
-    max_tokens_to_sample,
-    prompt,
-    top_p,
-    top_k,
-    temperature,
-  } = actionPromptDto;
+): Promise<string> => {
+  const { maxTokens, messages, topP, topK, temperature, stopSequences } =
+    actionPromptDto;
 
-  const body = JSON.stringify({
-    anthropic_version: bedrockVersion,
-    max_tokens: max_tokens_to_sample,
-    temperature: temperature,
-    top_p: top_p,
-    top_k: top_k,
-    messages: [
-      {
-        role: 'user',
-        content: [
-          {
-            type: 'text',
-            text: prompt,
-          },
-        ],
-      },
-    ],
-  });
-
-  const input: InvokeModelCommandInput = {
-    body,
-    contentType,
-    accept,
+  const input: ConverseCommandInput = {
     modelId,
+    messages,
+    inferenceConfig: {
+      maxTokens,
+      stopSequences,
+      temperature,
+      topP,
+    },
+    additionalModelRequestFields: {
+      top_k: topK,
+    },
   };
 
-  const params = new InvokeModelCommand(input);
+  const params = new ConverseCommand(input);
 
   try {
-    const { body: promptResponse } = await bedrock.send(params);
+    const response = await client.send(params);
 
-    const promptResponseJson = JSON.parse(
-      new TextDecoder().decode(promptResponse),
-    );
+    if (!Array.isArray(response?.output?.message?.content))
+      throw new Error('no response returned from model');
 
-    const result = promptResponseJson.content;
-    return result;
+    if (!response.output.message.content[0]?.text)
+      throw new Error('no text response returned from model');
+
+    return response.output.message.content[0].text;
   } catch (error) {
     throw error;
   }
 };
 
-export async function responseAssertions ({
+export async function responseAssertions({
   prompt,
   text,
   modelId = 'anthropic.claude-3-haiku-20240307-v1:0',
-  bedrockVersion = 'bedrock-2023-05-31',
-  maxTokensToSample = 500,
+  maxTokens = 500,
   topP = 0.7,
   topK = 200,
-  contentType = 'application/json',
-  accept = 'application/json',
   stopSequences = [],
   temperature = 0.3,
 }: ResponseAssertionsInput): Promise<AssertionResponse> {
-  const assertionPrompt = `Analyze the following text and assertions to return:
+  const assertionPrompt: Message[] = [
+    {
+      role: 'user',
+      content: [
+        {
+          text: `Analyze the following text and assertions to return:
 
 1. A single overall confidence score (0-10) where:
    * 10 = All assertions perfectly match
@@ -164,22 +137,23 @@ Assertions:
 
  ${prompt}
 
-.Assistant:`;
+.Assistant:`,
+        },
+      ],
+    },
+  ];
 
-  const result: ModelResponses = await invokeBedrockApi(
+  const result = await invokeBedrockApi(
     {
-      contentType,
-      accept,
-      prompt: assertionPrompt,
-      max_tokens_to_sample: maxTokensToSample,
-      stop_sequences: stopSequences,
+      messages: assertionPrompt,
+      maxTokens,
+      stopSequences,
       temperature,
-      top_p: topP,
-      top_k: topK,
+      topP,
+      topK,
     },
     modelId,
-    bedrockVersion,
   );
 
-  return JSON.parse(result[0].text.replace(/[\x00-\x1F\x7F]/g, ''));
+  return JSON.parse(result.replace(/[\x00-\x1F\x7F]/g, ''));
 }

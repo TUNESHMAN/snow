@@ -1,12 +1,12 @@
+import { Message } from '@aws-sdk/client-bedrock-runtime';
+
 export type ActionPromptDto = {
-  contentType: string;
-  accept: string;
-  prompt: string;
-  max_tokens_to_sample: number;
-  stop_sequences: string[];
-  temperature: number;
-  top_p: number;
-  top_k: number;
+  messages: Message[];
+  maxTokens?: number;
+  stopSequences?: string[];
+  temperature?: number;
+  topP?: number;
+  topK?: number;
 };
 
 export type PromptDto = {

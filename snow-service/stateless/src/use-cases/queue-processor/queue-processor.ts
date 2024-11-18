@@ -61,7 +61,7 @@ export async function queueProcessorUseCase(
     switch (reportContent) {
       case ContentTag.Status:
         const filteredEpicData = filterEpicData(epicData);
-        reportContentOutput = await projectStatus(filteredEpicData);
+        reportContentOutput = await projectStatus(filteredEpicData, role.name); // TODO - add comms preferences when user work completed
         break;
 
       default:
