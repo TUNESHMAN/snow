@@ -13,7 +13,7 @@
 }
 
 .aui-page-panel-inner {
-  overflow: hidden;
+  height: 100vh !important;
 }
 
 .main-panel .aui-page-panel-item {
@@ -22,4 +22,18 @@
 
 .ltn-margin-0-0-2-0 {
   margin: 0 0 2em 0 !important;
+}
+
+.aui-sidebar-wrapper {
+  height: 100vh !important;
+}
+
+.no-reports {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  /* width: 50em; */
+  height: 37.5em;
 }
