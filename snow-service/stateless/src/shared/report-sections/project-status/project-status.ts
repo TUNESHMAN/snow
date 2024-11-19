@@ -21,10 +21,9 @@ export function createProjectStatusPrompt(
         Don't use project status from earlier comments only use the most recent when creating the output.
         Rules for creating the output. 
         <rules>
-            <rule>Count the total number of Epics and store it as 'totalNumberOfEpics'.</rule>
-            <rule>Count the number of epics where the status is 'on schedule' 'behind schedule' 'ahead of schedule' or words to that effect.</rule>
-            <rule>Create count variables for 'on schedule' 'behind schedule' 'ahead of schedule' named numOfOnScheduleEpics, numOfBehindScheduleEpics & numOfAheadOfScheduleEpics respectively, and when returning the response give textual descriptions instead of the variable names.</rule>
-            <rule>For each epic in the array, display the value of the summary field, and then a concise and high level summary of the combinaton of each of the body fields from the comments. 
+            <rule>Count the total number of epics, and also the number of epics where the status is 'on schedule' 'behind schedule' 'ahead of schedule' or words to that effect.</rule>
+            <rule>Display the values for 'on schedule' 'behind schedule' 'ahead of schedule' summarized to match the users communication preferences.</rule>
+            <rule>For each epic in the array, display the value of the summary field, and then a summary of the combinaton of each of the body fields from the comments, summarized to match the users communication preferences. 
             Place all of these below the requested results asked for below, and for each epic display contents like this:
             summary value
             comments summary

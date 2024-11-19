@@ -48,29 +48,32 @@ export async function queueProcessorUseCase(
   //   'HW',
   // );
 
-  // TODO get the project key from the report
-  const epicData = await getEpics(oauthToken, client, report, 'HW');
-
   // const commsPerf = 'Please write high level, formal and consice';
 
   const reportFragments: string[] = [];
 
-  // report.projectIds.forEach((projectId) => {
-  for (const reportContent of tags) {
-    let reportContentOutput: string;
-    switch (reportContent) {
-      case ContentTag.Status:
-        const filteredEpicData = filterEpicData(epicData);
-        reportContentOutput = await projectStatus(filteredEpicData, role.name); // TODO - add comms preferences when user work completed
-        break;
+  for (const projectId of report.projectIds) {
+    reportFragments.push(projectId);
+    const epicData = await getEpics(oauthToken, client, report, projectId);
+    for (const reportContent of tags) {
+      let reportContentOutput: string;
+      switch (reportContent) {
+        case ContentTag.Status:
+          const filteredEpicData = filterEpicData(epicData);
+          reportContentOutput = await projectStatus(
+            filteredEpicData,
+            role.name,
+          ); // TODO - add comms preferences when user work completed
+          break;
 
-      default:
-        reportContentOutput = '';
-        break;
+        default:
+          reportContentOutput = '';
+          break;
+      }
+      reportFragments.push(reportContentOutput);
     }
-    reportFragments.push(reportContentOutput);
+    reportFragments.push('\n');
   }
-  // });
 
   report.content = reportFragments.join('\n');
 
