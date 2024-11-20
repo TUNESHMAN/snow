@@ -121,6 +121,10 @@ export default function routes(app: Express, addon: AddOn) {
         const newReport = req.body;
         const { userAccountId, clientKey } = req.context;
 
+        logger.debug(
+          `userAccountId: ${userAccountId}, clientKey: ${clientKey}`,
+        );
+
         const report: Report = await createReport(
           newReport,
           userAccountId,

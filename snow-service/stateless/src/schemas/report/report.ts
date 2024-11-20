@@ -26,6 +26,10 @@ export const schema = {
       format: 'date-time',
       description: 'ISO 8601 Date/Time for when the report is scheduled for',
     },
+    reminderDateCron: {
+      type: 'string',
+      description: 'Optional CRON statement for the reminder',
+    },
     type: {
       type: 'string',
       enum: ['REPORT'],
@@ -96,5 +100,5 @@ export const schema = {
   ],
   additionalProperties: false,
   minProperties: 12,
-  maxProperties: 14,
+  maxProperties: 15,
 };

@@ -39,13 +39,19 @@ export async function processStreamUseCase(report: Report): Promise<Report> {
     createdAuditRecord.id,
   );
 
-  await scheduleEvent(
-    report,
-    destinationQueueArn,
-    scheduleRoleArn,
-    scheduleGroupName,
-    destinationDeadLetterQueueArn,
-  );
+  await scheduleEvent({
+    eventId: report.id,
+    event: report,
+    destinationQueueArn: destinationQueueArn,
+    scheduleRoleArn: scheduleRoleArn,
+    scheduleGroupName: scheduleGroupName,
+    destinationDeadLetterQueueArn: destinationDeadLetterQueueArn,
+    reportDate: report.reminderDate,
+    enabled: true,
+    reportDateCron: report.reminderDateCron
+      ? report.reminderDateCron
+      : undefined,
+  });
 
   const scheduledAuditRecordId = uuid();
   const scheduledDate = getISOString();

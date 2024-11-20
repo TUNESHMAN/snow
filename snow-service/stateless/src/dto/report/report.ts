@@ -4,7 +4,6 @@ export type Report = {
   id: string;
   pk: string;
   sk: string;
-  reminderDate: string;
   userEmail: string;
   userId: string;
   clientId: string;
@@ -15,4 +14,6 @@ export type Report = {
   sendEmail?: boolean;
   content?: string;
   projectIds: string[];
+  reminderDate: string;
+  reminderDateCron?: string;
 };

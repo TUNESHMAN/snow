@@ -18,6 +18,7 @@ let report: Report = {
   sendEmail: true,
   content: 'this is some content for the email as a string',
   projectIds: ['PROJ1', 'PROJ2', 'PROJ3'],
+  reminderDateCron: '0 6 * * 1',
 };
 
 describe('report-schema', () => {
@@ -178,6 +179,19 @@ describe('report-schema', () => {
     const badBody = {
       ...report,
       reminderDate: '10-10-2024',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the reminder date CRON is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      reminderDateCron: 1,
     };
 
     // act / assert

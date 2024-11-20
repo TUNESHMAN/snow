@@ -1,26 +1,50 @@
 import {
   ActionAfterCompletion,
   CreateScheduleCommand,
+  CreateScheduleCommandOutput,
   FlexibleTimeWindowMode,
   SchedulerClient,
+  ScheduleState,
 } from '@aws-sdk/client-scheduler';
 
-import { Report } from '@dto/report';
 import { formatISODatetimeForScheduler } from '@shared/date-utils';
 
 const client = new SchedulerClient({});
 
-export async function scheduleEvent(
-  event: Report,
-  destinationQueueArn: string,
-  scheduleRoleArn: string,
-  scheduleGroupName: string,
-  destinationDeadLetterQueueArn: string,
-) {
-  await client.send(
+export interface ScheduleEventInput {
+  eventId: string;
+  event: Record<string, any>;
+  destinationQueueArn: string;
+  scheduleRoleArn: string;
+  scheduleGroupName: string;
+  destinationDeadLetterQueueArn: string;
+  enabled: boolean;
+  reportDate: string;
+  reportDateCron?: string;
+  endDate?: string;
+}
+
+export async function scheduleEvent({
+  eventId,
+  event,
+  destinationQueueArn,
+  scheduleRoleArn,
+  scheduleGroupName,
+  destinationDeadLetterQueueArn,
+  reportDate,
+  enabled,
+  reportDateCron,
+  endDate,
+}: ScheduleEventInput): Promise<CreateScheduleCommandOutput> {
+  let scheduleExpression = reportDateCron
+    ? `cron(${reportDateCron})`
+    : `at(${formatISODatetimeForScheduler(reportDate)})`;
+
+  const result = await client.send(
     new CreateScheduleCommand({
-      Name: event.id,
+      Name: eventId,
       GroupName: scheduleGroupName,
+      State: enabled ? ScheduleState.ENABLED : ScheduleState.DISABLED,
       ActionAfterCompletion: ActionAfterCompletion.DELETE,
       Target: {
         RoleArn: scheduleRoleArn,
@@ -31,10 +55,12 @@ export async function scheduleEvent(
       FlexibleTimeWindow: {
         Mode: FlexibleTimeWindowMode.OFF,
       },
-      Description: `${event.id} was created.`,
-      ScheduleExpression: `at(${formatISODatetimeForScheduler(
-        event.reminderDate,
-      )})`,
+      Description: `${eventId} was created.`,
+      ScheduleExpression: scheduleExpression,
+      StartDate: new Date(reportDate), // we ensure the first occurance is set as the start date
+      EndDate: endDate ? new Date(endDate) : undefined,
     }),
   );
+
+  return result;
 }
