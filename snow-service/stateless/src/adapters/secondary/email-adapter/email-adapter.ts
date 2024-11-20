@@ -21,7 +21,7 @@ export async function sendEmail(
           Data: subject,
         },
         Body: {
-          Text: {
+          Html: {
             Data: emailBody,
           },
         },

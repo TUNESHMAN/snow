@@ -7,6 +7,10 @@
   "created": "2023-10-01T10:00:00Z",
   "updated": "2023-10-20T12:30:00Z",
   "type": "ROLE",
-  "emailTitle": "CTO Report",
-  "content": ["status", "risks", "capacity", "debt"]
+  "content": [
+    "status",
+    "risks",
+    "capacity",
+    "debt"
+  ]
 }

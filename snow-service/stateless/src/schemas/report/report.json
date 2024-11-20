@@ -4,6 +4,7 @@
   "sk": "REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb",
   "reminderDate": "2024-11-15T14:30:00Z",
   "type": "REPORT",
+  "emailSubject": "Snow Report",
   "userEmail": "user@example.com",
   "created": "2024-10-21T12:00:00Z",
   "updated": "2024-10-21T12:30:00Z",

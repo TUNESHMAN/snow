@@ -13,6 +13,7 @@ export type Report = {
   roleTypeId: string;
   sendEmail?: boolean;
   content?: string;
+  emailSubject: string;
   projectIds: string[];
   reminderDate: string;
   reminderDateCron?: string;

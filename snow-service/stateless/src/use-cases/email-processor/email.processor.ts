@@ -23,9 +23,8 @@ export async function emailProcessorUseCase(
   logger.info(`emailing scheduled report: ${report.id}`);
 
   if (report.sendEmail) {
-    // TODO - this will come from the Report entity
-    const emailSubject = `report`;
     const emailBody = report.content;
+    const emailSubject = report.emailSubject;
     if (!emailBody) {
       throw new ValidationError('no email body');
     }
@@ -33,6 +32,9 @@ export async function emailProcessorUseCase(
     logger.debug(
       `sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
     );
+    if (!emailBody) {
+      throw new ValidationError('no email body');
+    }
     await sendEmail(
       fromEmailAddress,
       [report.userEmail],

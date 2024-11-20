@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`report template should create the correct template with name and content 1`] = `
+"<html>
+  <body style="font-family: Inter;">
+  <p style="font-size: 16px; font-family: Inter, sans-serif;">Dear <span><strong>Report User</strong>,</span></p>
+
+  <p style="font-size: 16px; font-family: Inter, sans-serif;">Returned generated content</p>
+
+  <hr style="margin: 45px 0; border: none; border-top: 1px solid #000; width: 75px;" />
+
+  <!-- Add a hyperlink here -->
+  <p style="font-size: 16px; font-family: Inter, sans-serif;">
+    <a href="https://www.google.com" style="color: #1A6ECE; text-decoration: underline;">
+      Share your feedback >
+    </a>
+  </p>
+
+  </body>
+  </html>"
+`;

@@ -54,10 +54,6 @@ export const schema = {
       description:
         'Array of strings representing the content associated with the role type.',
     },
-    emailTitle: {
-      type: 'string',
-      description: 'The email title for this role.',
-    },
   },
   required: [
     'id',
@@ -69,9 +65,8 @@ export const schema = {
     'updated',
     'type',
     'content',
-    'emailTitle',
   ],
   additionalProperties: false,
-  minProperties: 10,
-  maxProperties: 10,
+  minProperties: 9,
+  maxProperties: 9,
 };

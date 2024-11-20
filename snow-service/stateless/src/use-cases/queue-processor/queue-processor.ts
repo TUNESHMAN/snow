@@ -12,6 +12,7 @@ import { getISOString, schemaValidator } from '@shared';
 import { filterEpicData } from '@shared/filters/filter-epics';
 import { logger } from '@shared/index';
 import { projectStatus } from '@shared/report-sections';
+import { reportTemplate } from '@shared/templates/report-template';
 import { SQSRecord } from 'aws-lambda';
 import { v4 as uuid } from 'uuid';
 
@@ -75,7 +76,12 @@ export async function queueProcessorUseCase(
     reportFragments.push('\n');
   }
 
-  report.content = reportFragments.join('\n');
+  const fragmentsContent = reportFragments.join('\n');
+
+  report.content = reportTemplate(
+    role.name,
+    fragmentsContent.replace(/(?:\r\n|\r|\n)/g, '<br>'),
+  );
 
   await publishMessage(emailQueueUrl, report);
 

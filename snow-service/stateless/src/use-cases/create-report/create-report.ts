@@ -11,7 +11,7 @@ import { v4 as uuid } from 'uuid';
 const serviceTableName = config.get('serviceTableName');
 
 export const createReport = async (
-  report: { email: string; projectIds: string[] },
+  report: { email: string; projectIds: string[]; emailSubject: string },
   userAccountId: string,
   clientKey: string,
 ) => {
@@ -38,6 +38,7 @@ export const createReport = async (
     roleTypeId: '99d81e02-c751-4019-9b55-ab20c29986fe',
     userId: userAccountId,
     clientId: clientKey,
+    emailSubject: report.emailSubject,
     projectIds: report.projectIds,
   };
 

@@ -21,6 +21,12 @@
             <input type="email" id="email" name="email" class="aui-text-input" required>
         </div>
     </div>
+     <div class="field-group"></div>
+        <div class="field">
+            <label for="emailSubject" class="aui-label">Email Subject:</label>
+            <input id="emailSubject" name="emailSubject" class="aui-text-input" required>
+        </div>
+    </div>
     <div class="field-group"></div>
         <div class="field">
             <label for="projectIds" class="aui-label">Project Ids:</label>
@@ -59,7 +65,11 @@ $(document).ready(function() {
           beforeSend: function(request) {
             request.setRequestHeader('Authorization', 'JWT ' + token);
           },
-          data: JSON.stringify({ email: $('#email').val(), projectIds: $('#projectIds').val().split(',') }),
+          data: JSON.stringify({ 
+            email: $('#email').val(), 
+            projectIds: $('#projectIds').val().split(',') ,
+            emailSubject: $('#emailSubject').val(),
+          }),
           dataType: "json"
         }).done(function(data) {
           alert(JSON.stringify(data, null, '\t'));

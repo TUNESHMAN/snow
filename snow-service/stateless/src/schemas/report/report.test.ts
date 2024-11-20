@@ -17,6 +17,7 @@ let report: Report = {
   roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
   sendEmail: true,
   content: 'this is some content for the email as a string',
+  emailSubject: 'email subject',
   projectIds: ['PROJ1', 'PROJ2', 'PROJ3'],
   reminderDateCron: '0 6 * * 1',
 };
@@ -36,6 +37,7 @@ describe('report-schema', () => {
       reminderDate: '2024-11-15T14:30:00Z',
       type: Entity.Report,
       userEmail: 'user@example.com',
+      emailSubject: 'email subject',
       created: '2024-10-21T12:00:00Z',
       updated: '2024-10-21T12:30:00Z',
       roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
@@ -148,19 +150,6 @@ describe('report-schema', () => {
     ).toThrowErrorMatchingSnapshot();
   });
 
-  it('should throw an error if the userId is not in the correct format', () => {
-    // arrange
-    const badBody = {
-      ...report,
-      userId: 'test',
-    };
-
-    // act / assert
-    expect(() =>
-      schemaValidator(schema, badBody),
-    ).toThrowErrorMatchingSnapshot();
-  });
-
   it('should throw an error if the roleTypeId is not in the correct format', () => {
     // arrange
     const badBody = {
@@ -244,6 +233,19 @@ describe('report-schema', () => {
     const badBody = {
       ...report,
       content: 123,
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if subject is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      emailSubject: 123,
     };
 
     // act / assert

@@ -33,7 +33,6 @@ export const createRole = async (
     sk: `ROLE#${roleId}`,
     type: Entity.Role,
     name: role.name,
-    emailTitle: `${role.name} Report`,
     created: createdDate,
     updated: createdDate,
     clientId: clientKey,

@@ -13,7 +13,6 @@ let roleType: RoleType = {
   updated: '2023-10-20T12:30:00Z',
   type: Entity.Role,
   content: [ContentTag.Status, ContentTag.Risks],
-  emailTitle: 'CTO Report',
 };
 
 describe('role-type-schema', () => {
@@ -130,19 +129,6 @@ describe('role-type-schema', () => {
     const badBody = {
       ...roleType,
       name: 1,
-    };
-
-    // act / assert
-    expect(() =>
-      schemaValidator(schema, badBody),
-    ).toThrowErrorMatchingSnapshot();
-  });
-
-  it('should throw an error if the email title is not in the correct format', () => {
-    // arrange
-    const badBody = {
-      ...roleType,
-      emailTitle: 1,
     };
 
     // act / assert

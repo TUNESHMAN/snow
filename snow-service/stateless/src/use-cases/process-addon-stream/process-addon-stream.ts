@@ -70,7 +70,6 @@ export async function processAddonStreamUseCase(
       created: createdDate,
       updated: createdDate,
       content: role.content,
-      emailTitle: role.emailTitle,
     };
 
     schemaValidator(roleTypeSchema, createRole);

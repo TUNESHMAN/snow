@@ -20,7 +20,6 @@ export const emailProcessorAdapter = async ({
     const recordPromises = Records.map(async (record: SQSRecord) => {
       return await emailProcessorUseCase(record);
     });
-
     return Promise.allSettled(recordPromises);
   } catch (error) {
     let errorMessage = 'Unknown error';

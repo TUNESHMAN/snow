@@ -10,7 +10,8 @@ export const schema = {
     },
     pk: {
       type: 'string',
-      pattern: '^USER#[a-f0-9]{24}$',
+      pattern:
+        '^USER#([0-9a-fA-F]{6}:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|([0-9a-fA-F]{24})$',
       description:
         'Primary key in the format `USER#<userId>` where userId is a UUID v4',
     },
@@ -39,6 +40,10 @@ export const schema = {
       type: 'string',
       description: 'The content of the report',
     },
+    emailSubject: {
+      type: 'string',
+      description: 'The email subject of the report',
+    },
     userEmail: {
       type: 'string',
       format: 'email',
@@ -46,7 +51,6 @@ export const schema = {
     },
     userId: {
       type: 'string',
-      pattern: '^[a-f0-9]{24}$',
       description: 'UUID v4 for the associated user ID',
     },
     clientId: {
@@ -96,9 +100,10 @@ export const schema = {
     'userEmail',
     'roleTypeId',
     'reminderDate',
+    'emailSubject',
     'projectIds',
   ],
   additionalProperties: false,
-  minProperties: 12,
-  maxProperties: 15,
+  minProperties: 13,
+  maxProperties: 16,
 };

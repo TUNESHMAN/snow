@@ -34,6 +34,7 @@ describe('dynamodb-to-scheduled', () => {
       reminderDate: getISOString(),
       type: Entity.Report,
       userEmail: 'lee.gilmore@leighton.com',
+      emailSubject: 'Snow Report',
       created: '2024-10-21T12:00:00Z',
       updated: '2024-10-21T12:30:00Z',
       roleTypeId: '2a58b07c-ab03-4199-888d-401cca567467',
