@@ -37,61 +37,39 @@ export default function routes(app: Express, addon: AddOn) {
   });
 
   // used for the alb healthcheck
-  app.get('/health', async (rreq: JiraRequest, res: Response) => {
+  app.get('/health', async (req: JiraRequest, res: Response) => {
     console.log(`healthcheck`);
     res.send('healthy service');
   });
 
-  // This is an example route used by "generalPages" module (see atlassian-connect.json).
-  // Verify that the incoming request is authenticated with Atlassian Connect.
   app.get(
-    '/hello-world',
+    '/reports',
     addon.authenticate(),
     (req: JiraRequest, res: Response) => {
-      //  app.get('/hello-world', (req: Request, res: Response) => {
-
-      res.render(
-        'hello-world.hbs', // change this to 'hello-world.jsx' to use the Atlaskit & React version
-        {
-          title: 'Atlassian Connect',
-          //, issueId: req.query['issueId']
-          //, browserOnly: true // you can set this to disable server-side rendering for react views
-        },
-      );
-    },
-  );
-
-  app.get(
-    '/web-components',
-    addon.authenticate(),
-    (req: JiraRequest, res: Response) => {
-      res.render('web-component-test.hbs', {
-        title: 'Web Components',
-        userOptions: [
-          {
-            label: 'John Doe',
-            value: 'user_001',
-          },
-          {
-            label: 'Jane Smith',
-            value: 'user_002',
-          },
-          {
-            label: 'Alex Johnson',
-            value: 'user_003',
-          },
-          {
-            label: 'Maria Garcia',
-            value: 'user_004',
-          },
-          {
-            label: 'David Lee',
-            value: 'user_005',
-          },
-        ],
+      res.render('reports.hbs', {
+        title: 'Reports',
+        reportsActive: true,
       });
     },
   );
+
+  app.get(
+    '/recipients',
+    addon.authenticate(),
+    (req: JiraRequest, res: Response) => {
+      res.render('recipients.hbs', {
+        title: 'Recipients',
+        recipientsActive: true,
+      });
+    },
+  );
+
+  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
+    res.render('roles.hbs', {
+      title: 'Roles',
+      rolesActive: true,
+    });
+  });
 
   app.get(
     '/reports/create',
@@ -100,10 +78,6 @@ export default function routes(app: Express, addon: AddOn) {
       res.render('report.hbs');
     },
   );
-
-  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
-    res.render('roles.hbs');
-  });
 
   app.post(
     '/v1/clients/:clientId/reports',

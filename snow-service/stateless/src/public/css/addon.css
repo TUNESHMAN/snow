@@ -12,11 +12,41 @@
   padding-bottom: 20px;
 }
 
-.main-panel .aui-page-panel-item {
-  padding: 20px 40px 20px 0;
-  height: 100px;
+.aui-page-panel-inner {
+  /* height: 100vh !important; */
 }
 
-.ltn-container {
-  padding-bottom: 8rem;
+.main-panel .aui-page-panel-item {
+  padding: 20px 40px 20px 0;
+}
+
+.ltn-margin-0-0-2-0 {
+  margin: 0 0 2em 0 !important;
+}
+
+.aui-sidebar-wrapper {
+  height: 100vh !important;
+}
+
+.no-reports {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  /* width: 50em; */
+  height: 37.5em;
+}
+
+.ltn-feedback-option {
+  margin-top: 6.25em !important;
+}
+
+.ltn-page-header {
+  margin-bottom: 2.875em !important;
+}
+
+.ltn-section-background {
+  background-color: #fff !important;
+  border-bottom: none !important;
 }

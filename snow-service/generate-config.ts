@@ -20,12 +20,12 @@ const atlassianConnectConfig = {
   modules: {
     generalPages: [
       {
-        key: 'report-page-jira',
+        key: 'reports-page-jira',
         location: 'system.top.navigation.bar',
         name: {
-          value: 'Create Report',
+          value: 'Snow Reports',
         },
-        url: '/reports/create',
+        url: '/reports',
         conditions: [
           {
             condition: 'user_is_logged_in',
@@ -33,10 +33,21 @@ const atlassianConnectConfig = {
         ],
       },
       {
-        key: 'role-page-jira',
-        location: 'system.top.navigation.bar',
+        key: 'recipients-page-jira',
         name: {
-          value: 'Create Role',
+          value: 'Recipients',
+        },
+        url: '/recipients',
+        conditions: [
+          {
+            condition: 'user_is_logged_in',
+          },
+        ],
+      },
+      {
+        key: 'roles-page-jira',
+        name: {
+          value: 'Roles',
         },
         url: '/roles',
         conditions: [
@@ -45,19 +56,6 @@ const atlassianConnectConfig = {
           },
         ],
       },
-      {
-        key: 'web-comp-page-jira',
-        location: 'system.top.navigation.bar',
-        name: {
-          value: 'AUI & Web Component',
-        },
-        url: '/web-components',
-        conditions: [
-          {
-            condition: 'user_is_logged_in',
-          },
-        ],
-      }
     ],
   },
 };
