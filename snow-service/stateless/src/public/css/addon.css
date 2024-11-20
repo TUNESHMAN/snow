@@ -45,3 +45,8 @@
 .ltn-page-header {
   margin-bottom: 2.875em !important;
 }
+
+.ltn-section-background {
+  background-color: #fff !important;
+  border-bottom: none !important;
+}
