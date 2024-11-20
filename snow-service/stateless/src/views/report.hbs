@@ -1,0 +1,73 @@
+{{!< main}}
+<header class="aui-page-header">
+  <div class="aui-page-header-inner">
+    <div class="aui-page-header-main intro-header">
+      <h1>Report</p>
+    </div>
+  </div>
+</header>
+
+<div class="aui-page-panel main-panel">
+  <div class="aui-page-panel-inner">
+    <section class="aui-page-panel-item">
+    <div class="aui-page-header">
+        <h2>Create Report</h2>
+    </div>
+    <div class="aui-page-content">
+        <form>
+    <div class="field-group">
+        <div class="field">
+            <label for="email" class="aui-label">Email:</label>
+            <input type="email" id="email" name="email" class="aui-text-input" required>
+        </div>
+    </div>
+    <div class="field-group"></div>
+        <div class="field">
+            <label for="projectIds" class="aui-label">Project Ids:</label>
+            <input id="projectIds" name="projectIds" class="aui-text-input" required>
+        </div>
+    </div>
+    <button type="button" id="reportbutton" class="aui-button aui-button-primary">Submit</button>
+</form>
+
+        <div id="responseMessage" class="response-message"></div>
+    </div>
+    </section>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+  function jwtDecode(t) {
+    let token = {};
+    token.raw = t;
+    token.header = JSON.parse(window.atob(t.split('.')[0]));
+    token.payload = JSON.parse(window.atob(t.split('.')[1]));
+    console.log(token);
+    return (token)
+  }
+  $('#reportbutton').on('click', function(event) {
+      event.preventDefault(); // Prevent the default form submission
+
+
+      AP.context.getToken().then(function(token) {
+        const decodedToken = jwtDecode(token);
+        $.ajax({
+          url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+          contentType: "application/json; charset=utf-8",
+          type: 'POST',
+          beforeSend: function(request) {
+            request.setRequestHeader('Authorization', 'JWT ' + token);
+          },
+          data: JSON.stringify({ email: $('#email').val(), projectIds: $('#projectIds').val().split(',') }),
+          dataType: "json"
+        }).done(function(data) {
+          alert(JSON.stringify(data, null, '\t'));
+        });
+      });
+
+  });
+});
+</script>
+
+

@@ -1,76 +1,37 @@
 import { config } from '@config';
 import { Client } from '@dto/client';
-import { BoardsResponse, Comment, Issue, IssueResponse } from '@dto/jira';
+import { BoardsResponse, Epic, EpicsResponse, Issue, Sprint } from '@dto/jira';
 import { Report } from '@dto/report';
+import { SprintDataResponse } from '@dto/sprint';
+import { logger } from '@shared';
 import { transformSprintData } from '@shared/mappers';
 import { AddOn } from 'atlassian-connect-express';
 import * as atlassianJwt from 'atlassian-jwt';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Request, Response } from 'express';
 import * as jwt from 'jsonwebtoken';
+import { decryptField } from '../kms-adapter';
 
 const atlassianAuthorizationUrl = config.get('atlassianAuthorizationUrl');
 
-const formatObject = (title: string, obj: Record<string, any>): string => {
-  let result = `${title}\n`;
-
-  for (const key in obj) {
-    if (obj.hasOwnProperty(key)) {
-      result += `${key}:\n`;
-
-      const value = obj[key];
-      result += formatValue(value, 1);
-    }
-  }
-
-  return result;
-};
-
-const formatValue = (value: any, indentLevel: number): string => {
-  const indent = '  '.repeat(indentLevel);
-  let result = '';
-
-  if (typeof value === 'string') {
-    result += `${indent}${value}\n`;
-  } else if (Array.isArray(value)) {
-    result += '\n';
-    value.forEach((item) => {
-      if (typeof item === 'object') {
-        result += formatValue(item, indentLevel + 1);
-      } else {
-        result += `${item}\n`;
-      }
-    });
-  } else if (typeof value === 'object' && value !== null) {
-    for (const subKey in value) {
-      if (value.hasOwnProperty(subKey)) {
-        result += `${indent}${subKey}: `;
-        result += formatValue(value[subKey], indentLevel + 1);
-      }
-    }
-  } else {
-    result += `${indent}${value}\n`;
-  }
-
-  return result;
-};
-
-const getOAuthOptions = async (
+export const getOAuthToken = async (
   { sharedSecret, oauthClientId, baseUrl }: Client,
   userAccountId: string,
-): Promise<AxiosRequestConfig> => {
+): Promise<string> => {
   const nowInSeconds = Math.floor(Date.now() / 1000);
 
+  const decryptedOauthClientId = await decryptField(oauthClientId);
+  const decryptedSharedSecret = await decryptField(sharedSecret);
+
   const jwtPayload = {
-    iss: `urn:atlassian:connect:clientid:${oauthClientId}`,
+    iss: `urn:atlassian:connect:clientid:${decryptedOauthClientId}`,
     sub: `urn:atlassian:connect:useraccountid:${userAccountId}`,
     tnt: baseUrl,
     aud: atlassianAuthorizationUrl,
     iat: nowInSeconds,
     exp: nowInSeconds + 120,
   };
-
-  const assertion = jwt.sign(jwtPayload, sharedSecret);
+  const assertion = jwt.sign(jwtPayload, decryptedSharedSecret);
 
   const response = await axios.post(
     `${atlassianAuthorizationUrl}/oauth2/token`,
@@ -86,43 +47,29 @@ const getOAuthOptions = async (
     },
   );
 
-  const options: AxiosRequestConfig = {
-    headers: {
-      Authorization: `Bearer ${response.data.access_token}`,
-      Accept: 'application/json',
-    },
-  };
-
-  return options;
+  return response.data.access_token;
 };
 
-const getConnectOptions = async (
+export const getConnectToken = async (
   method: string,
   path: string,
-  { sharedSecret }: Client,
-): Promise<AxiosRequestConfig> => {
+  { sharedSecret, key }: Client,
+): Promise<string> => {
   const nowInSeconds = Math.floor(Date.now() / 1000);
 
   const req = atlassianJwt.fromMethodAndUrl(method, +'/' + path);
+  const decryptedSharedSecret = await decryptField(sharedSecret);
 
   const tokenData = {
-    iss: 'SNOW-develop',
+    iss: key,
     iat: nowInSeconds,
     exp: nowInSeconds + 120,
     qsh: atlassianJwt.createQueryStringHash(req),
   };
 
-  const token = atlassianJwt.encodeSymmetric(tokenData, sharedSecret);
+  const token = atlassianJwt.encodeSymmetric(tokenData, decryptedSharedSecret);
 
-  const options: AxiosRequestConfig = {
-    headers: {
-      Authorization: `JWT ${token}`,
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-  };
-
-  return options;
+  return token;
 };
 
 export const getWithConnect = <T>(
@@ -153,7 +100,8 @@ const axiosGet = async (
   return response.data;
 };
 
-export const get = async <T>(
+const get = async <T>(
+  token: string,
   path: string,
   client: Client,
   startAt: number,
@@ -161,9 +109,20 @@ export const get = async <T>(
 ): Promise<T> => {
   let options: AxiosRequestConfig;
   if (path.includes('rest/agile') && userAccountId) {
-    options = await getOAuthOptions(client, userAccountId);
+    options = {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    };
   } else {
-    options = await getConnectOptions('GET', path, client);
+    options = {
+      headers: {
+        Authorization: `JWT ${token}`,
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+    };
   }
   options.params = {
     startAt,
@@ -173,7 +132,7 @@ export const get = async <T>(
 };
 
 export const getAllBoards = async (
-  req: any,
+  req: Request,
   addon: AddOn,
 ): Promise<BoardsResponse> => {
   const boardResponse: BoardsResponse = await getWithConnect(
@@ -185,85 +144,17 @@ export const getAllBoards = async (
   return boardResponse;
 };
 
-export const getIssues = async (
-  client: Client,
-  report: Report,
-): Promise<Issue[]> => {
-  let startAt = 0,
-    maxResults = 0,
-    count = 0;
-
-  let issues: Issue[] = [];
-
-  do {
-    const issueResponse: IssueResponse = await get(
-      'rest/agile/1.0/board/1/issue',
-      client,
-      startAt,
-      report.userId,
-    );
-    issues = [...issues, ...issueResponse.issues];
-
-    startAt += issueResponse.maxResults;
-    maxResults = issueResponse.maxResults;
-    count++;
-  } while (startAt < maxResults && count < 3);
-
-  return issues;
-};
-
-export const getIssueRisks = async (issues: Issue[]): Promise<string> => {
-  // TODO in the future this will come from a DynamoDB lookup on custom fields
-  const values: Record<string, any> = {};
-
-  console.log('ISSUES ', JSON.stringify(issues));
-  issues.forEach((issue: Issue) => {
-    if (
-      issue.fields['customfield_10044'] &&
-      issue.fields['customfield_10044'] !== 'None' &&
-      issue.fields['customfield_10049']
-    ) {
-      values[issue.key] = {
-        Description: `${issue.fields['customfield_10044'][0].value} Risk, ${issue.fields['customfield_10049'].join(', ')}`,
-        Comments: issue.fields.comment.comments.map((comment: Comment) => ({
-          [comment.author.displayName]: comment.body,
-        })),
-      };
-    }
-  });
-
-  return formatObject('Identified Risks', values);
-};
-
-export const getIssueDependencies = async (
-  issues: Issue[],
-): Promise<string> => {
-  // TODO in the future this will come from a DynamoDB lookup on custom fields
-  const values: Record<string, any> = {};
-
-  issues.forEach((issue: Issue) => {
-    if (issue.fields['customfield_10050']) {
-      values[issue.key] = {
-        Despendancy: `${issue.fields['customfield_10050'].map((c: any) => c.value).join(', ')}`,
-        Comments: issue.fields.comment.comments.map((comment: Comment) => ({
-          [comment.author.displayName]: comment.body,
-        })),
-      };
-    }
-  });
-
-  return formatObject('Dependencies/Support needed', values);
-};
-
 export const getSprint = async (
+  token: string,
   client: Client,
   report: Report,
-  boardId: number = 1,
-  sprintId: number = 1,
-): Promise<any> => {
+  boardId: number,
+  sprintId: number,
+): Promise<SprintDataResponse> => {
   try {
     const sprintResponse: Record<string, any> = await get(
-      `/rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue`,
+      token,
+      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status`,
       client,
       0,
       report.userId,
@@ -271,7 +162,131 @@ export const getSprint = async (
 
     return transformSprintData(sprintResponse);
   } catch (error) {
-    console.error('Error fetching sprints:', error);
+    logger.error(`error fetching sprints: ${error}`);
+    throw error;
+  }
+};
+
+export const getPreviousSprintIssues = async (
+  token: string,
+  client: Client,
+  report: Report,
+  projectKey: string,
+): Promise<SprintDataResponse> => {
+  try {
+    const boardId = await getBoardId(token, client, report, projectKey);
+    const previousSprintId = await getPreviousSprintId(
+      token,
+      client,
+      report,
+      boardId,
+    );
+
+    return await getSprint(token, client, report, boardId, previousSprintId);
+  } catch (error) {
+    logger.error(`error fetching sprints: ${error}`);
+    throw error;
+  }
+};
+
+export const getBoardId = async (
+  token: string,
+  client: Client,
+  report: Report,
+  projectKey: string,
+): Promise<number> => {
+  try {
+    const boardsResponse: BoardsResponse = await get(
+      token,
+      `rest/agile/1.0/board?projectKeyOrId=${projectKey}`,
+      client,
+      0,
+      report.userId,
+    );
+
+    const boardId = boardsResponse.values[0].id;
+
+    return boardId;
+  } catch (error) {
+    logger.error(`error fetching board id: ${error}`);
+    throw error;
+  }
+};
+
+export const getPreviousSprintId = async (
+  token: string,
+  client: Client,
+  report: Report,
+  boardId: number,
+): Promise<number> => {
+  try {
+    const sprintsResponse: Record<string, any> = await get(
+      token,
+      `rest/agile/1.0/board/${boardId}/sprint`,
+      client,
+      0,
+      report.userId,
+    );
+    const closedSprints = sprintsResponse.values.filter(
+      (sprint: Sprint) => sprint.state === 'closed',
+    );
+
+    const previousSprint = closedSprints[closedSprints.length - 1];
+
+    return previousSprint?.id ?? 0;
+  } catch (error) {
+    logger.error(`error fetching previous sprint id: ${error}`);
+    throw error;
+  }
+};
+
+export const getEpics = async (
+  token: string,
+  client: Client,
+  report: Report,
+  projectKey: string,
+): Promise<Epic[]> => {
+  try {
+    const boardId = await getBoardId(token, client, report, projectKey);
+    const epicsResponse: EpicsResponse = await get(
+      token,
+      `rest/agile/1.0/board/${boardId}/epic`,
+      client,
+      0,
+      report.userId,
+    );
+    const epics: Epic[] = [];
+    for (const epic of epicsResponse.values) {
+      const issue = await getIssue(token, client, report, epic.id);
+      const updatedEpic = { ...epic, comment: issue.fields.comment };
+      epics.push(updatedEpic);
+    }
+
+    return epics;
+  } catch (error) {
+    logger.error(`error fetching epics: ${error}`);
+    throw error;
+  }
+};
+
+export const getIssue = async (
+  token: string,
+  client: Client,
+  report: Report,
+  issueId: number,
+): Promise<Issue> => {
+  try {
+    const issueResponse: Issue = await get(
+      token,
+      `rest/agile/1.0/issue/${issueId}?fields=comment`,
+      client,
+      0,
+      report.userId,
+    );
+
+    return issueResponse;
+  } catch (error) {
+    logger.error(`error fetching issue: ${error}`);
     throw error;
   }
 };

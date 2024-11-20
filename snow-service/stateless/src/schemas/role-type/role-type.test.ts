@@ -1,5 +1,5 @@
 import { Entity } from '@dto/entity';
-import { RoleType } from '@dto/role-type';
+import { ContentTag, RoleType } from '@dto/role-type';
 import { schemaValidator } from '@shared';
 import { schema } from './role-type';
 
@@ -12,7 +12,7 @@ let roleType: RoleType = {
   created: '2023-10-01T10:00:00Z',
   updated: '2023-10-20T12:30:00Z',
   type: Entity.Role,
-  content: ['status', 'risks'],
+  content: [ContentTag.Status, ContentTag.Risks],
   emailTitle: 'CTO Report',
 };
 

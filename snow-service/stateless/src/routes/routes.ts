@@ -1,4 +1,11 @@
 import { config } from '@config';
+import { Report } from '@dto/report';
+import { RoleType } from '@dto/role-type';
+import { ValidationError } from '@errors/validation-error';
+import { logger } from '@shared';
+import { createReport } from '@use-cases/create-report';
+import { createRole } from '@use-cases/create-role';
+import { listRoles } from '@use-cases/list-roles';
 import { AddOn } from 'atlassian-connect-express';
 import { Express, Request, Response } from 'express';
 import * as fs from 'fs';
@@ -58,6 +65,10 @@ export default function routes(app: Express, addon: AddOn) {
   );
 
   app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
+    res.render('roles.hbs');
+  });
+
+  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
     res.render('roles.hbs', {
       title: 'Roles',
       rolesActive: true,
@@ -86,11 +97,52 @@ export default function routes(app: Express, addon: AddOn) {
   //         clientKey,
   //       );
 
-  //       res.send(report);
-  //     } catch (error) {
-  //       logger.error(`Error storing data: ${error}`);
-  //       res.sendStatus(500);
-  //     }
-  //   },
-  // );
+        res.send(report);
+      } catch (error) {
+        logger.error(`Error storing data: ${error}`);
+        res.sendStatus(500);
+      }
+    },
+  );
+
+  app.post(
+    '/v1/clients/:clientId/roles',
+    addon.checkValidToken(),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body || !req.context || !req.context?.clientKey) {
+          throw new ValidationError('invalid payload or request');
+        }
+        const newRole = req.body;
+        const { clientKey } = req.context;
+
+        const role: RoleType = await createRole(newRole, clientKey);
+
+        res.send(role);
+      } catch (error) {
+        logger.error(`Error storing data: ${error}`);
+        res.sendStatus(500);
+      }
+    },
+  );
+
+  app.get(
+    '/v1/clients/:clientId/roles',
+    addon.checkValidToken(),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body || !req.context || !req.context?.clientKey) {
+          throw new ValidationError('invalid payload or request');
+        }
+        const { clientKey } = req.context;
+
+        const roles: RoleType[] = await listRoles(clientKey);
+
+        res.send(roles);
+      } catch (error) {
+        logger.error(`Error storing data: ${error}`);
+        res.sendStatus(500);
+      }
+    },
+  );
 }

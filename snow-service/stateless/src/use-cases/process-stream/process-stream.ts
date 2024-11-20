@@ -23,7 +23,7 @@ export async function processStreamUseCase(report: Report): Promise<Report> {
   const createdAuditRecord: ReportAudit = {
     id: createdAuditRecordId,
     pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#AUDIT#${createdAuditRecordId}`,
+    sk: `REPORT#${report.id}#REPORTAUDIT#${createdAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Created,
@@ -39,13 +39,19 @@ export async function processStreamUseCase(report: Report): Promise<Report> {
     createdAuditRecord.id,
   );
 
-  await scheduleEvent(
-    report,
-    destinationQueueArn,
-    scheduleRoleArn,
-    scheduleGroupName,
-    destinationDeadLetterQueueArn,
-  );
+  await scheduleEvent({
+    eventId: report.id,
+    event: report,
+    destinationQueueArn: destinationQueueArn,
+    scheduleRoleArn: scheduleRoleArn,
+    scheduleGroupName: scheduleGroupName,
+    destinationDeadLetterQueueArn: destinationDeadLetterQueueArn,
+    reportDate: report.reminderDate,
+    enabled: true,
+    reportDateCron: report.reminderDateCron
+      ? report.reminderDateCron
+      : undefined,
+  });
 
   const scheduledAuditRecordId = uuid();
   const scheduledDate = getISOString();
@@ -53,7 +59,7 @@ export async function processStreamUseCase(report: Report): Promise<Report> {
   const scheduledAuditRecord: ReportAudit = {
     id: scheduledAuditRecordId,
     pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#AUDIT#${scheduledAuditRecordId}`,
+    sk: `REPORT#${report.id}#REPORTAUDIT#${scheduledAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Scheduled,

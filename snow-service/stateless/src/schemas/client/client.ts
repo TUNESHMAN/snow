@@ -27,6 +27,10 @@ export const schema = {
       type: 'string',
       description: 'The Client shared secret',
     },
+    key: {
+      type: 'string',
+      description: 'The Client key',
+    },
     baseUrl: {
       type: 'string',
       pattern:
@@ -61,6 +65,6 @@ export const schema = {
     'type',
   ],
   additionalProperties: false,
-  minProperties: 9,
-  maxProperties: 9,
+  minProperties: 10,
+  maxProperties: 10,
 };

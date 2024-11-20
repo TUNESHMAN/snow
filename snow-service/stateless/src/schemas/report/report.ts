@@ -26,6 +26,10 @@ export const schema = {
       format: 'date-time',
       description: 'ISO 8601 Date/Time for when the report is scheduled for',
     },
+    reminderDateCron: {
+      type: 'string',
+      description: 'Optional CRON statement for the reminder',
+    },
     type: {
       type: 'string',
       enum: ['REPORT'],
@@ -71,6 +75,14 @@ export const schema = {
       description:
         'optional value whether to send the email or not for this report',
     },
+    projectIds: {
+      type: 'array',
+      description: 'Jira Project ids that this report should access',
+      items: {
+        type: 'string',
+        description: 'array projectIds',
+      },
+    },
   },
   required: [
     'id',
@@ -84,8 +96,9 @@ export const schema = {
     'userEmail',
     'roleTypeId',
     'reminderDate',
+    'projectIds',
   ],
   additionalProperties: false,
-  minProperties: 11,
-  maxProperties: 13,
+  minProperties: 12,
+  maxProperties: 15,
 };

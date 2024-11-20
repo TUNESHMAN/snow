@@ -17,6 +17,8 @@ let report: Report = {
   roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
   sendEmail: true,
   content: 'this is some content for the email as a string',
+  projectIds: ['PROJ1', 'PROJ2', 'PROJ3'],
+  reminderDateCron: '0 6 * * 1',
 };
 
 describe('report-schema', () => {
@@ -37,6 +39,7 @@ describe('report-schema', () => {
       created: '2024-10-21T12:00:00Z',
       updated: '2024-10-21T12:30:00Z',
       roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
+      projectIds: ['PROJ1', 'PROJ2', 'PROJ3'],
     };
     expect(() => schemaValidator(schema, reportWithoutOptional)).not.toThrow();
   });
@@ -184,6 +187,19 @@ describe('report-schema', () => {
     ).toThrowErrorMatchingSnapshot();
   });
 
+  it('should throw an error if the reminder date CRON is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      reminderDateCron: 1,
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
   it('should throw an error if the user email is not in the correct format', () => {
     // arrange
     const badBody = {
@@ -210,11 +226,37 @@ describe('report-schema', () => {
     ).toThrowErrorMatchingSnapshot();
   });
 
+  it('should throw an error if projectIds is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      projectIds: 123,
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
   it('should throw an error if content is not in the correct format', () => {
     // arrange
     const badBody = {
       ...report,
       content: 123,
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if projectIds is not in the correct format array of uuids', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      projectIds: [123],
     };
 
     // act / assert

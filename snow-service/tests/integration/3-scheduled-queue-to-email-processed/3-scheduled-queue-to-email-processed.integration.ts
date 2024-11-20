@@ -5,6 +5,7 @@ import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
 import { publishMessage } from '@packages/aws-async-test-library/sqs/publish-message';
+import { getISOString } from '@shared/date-utils';
 import { Stage } from '../../../types';
 import { getStage } from '../../../utils';
 
@@ -36,14 +37,15 @@ describe('3-scheduled-queue-to-email-processed', () => {
       pk: `USER#${userId}`,
       userId: userId,
       sk: `REPORT#${id}`,
-      reminderDate: '2024-01-01T01:01:00Z', // we put this in the past so it is invoked straight away
+      reminderDate: getISOString(),
       type: Entity.Report,
       userEmail: 'lee.gilmore@leighton.com',
       created: '2024-10-21T12:00:00Z',
       updated: '2024-10-21T12:30:00Z',
-      roleTypeId: 'f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97',
-      clientId: "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+      roleTypeId: '2a58b07c-ab03-4199-888d-401cca567467',
+      clientId: 'd7c6269c-ce8e-35c3-8860-9b5dccf82f15',
       sendEmail: false, // used to ensure testing does not send emails
+      projectIds: [],
     };
 
     // act - publish the message to the processing queue

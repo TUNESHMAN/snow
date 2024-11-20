@@ -5,6 +5,7 @@ import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as codeDeploy from 'aws-cdk-lib/aws-codedeploy';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as kms from 'aws-cdk-lib/aws-kms';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as lambdaEventSources from 'aws-cdk-lib/aws-lambda-event-sources';
 import * as scheduler from 'aws-cdk-lib/aws-scheduler';
@@ -123,6 +124,11 @@ export class SnowStatelessStack extends CustomStack {
       });
     }
 
+    const serviceTableKMSKey = new kms.Key(this, 'ServiceTableKMSKey', {
+      enableKeyRotation: true,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    });
+
     const addonStreamProcessorTopic = new sns.Topic(
       this,
       'AddonStreamProcessorAlarmTopic',
@@ -164,6 +170,7 @@ export class SnowStatelessStack extends CustomStack {
         SERVICE_TABLE_NAME: this.serviceTable.tableName,
         ACCOUNT_ID: account,
         REGION: region,
+        SERVICE_TABLE_KMS_KEY: serviceTableKMSKey.keyArn,
       },
       stageName: stage,
       application: addonStreamProcessorLambdaApplication,
@@ -183,6 +190,8 @@ export class SnowStatelessStack extends CustomStack {
       serviceName: lambdaConfig.POWERTOOLS_SERVICE_NAME,
       region: cdk.Stack.of(this).region,
     });
+
+    serviceTableKMSKey.grantEncryptDecrypt(addonStreamProcessorLambda);
 
     this.serviceTable.grantReadWriteData(addonStreamProcessorLambda);
 
@@ -458,54 +467,56 @@ export class SnowStatelessStack extends CustomStack {
       },
     ).accessLogsBucket;
 
-    const rules: CfnWebACL.RuleProperty[] = [
-      {
-        name: 'CRSRule',
-        priority: 0,
-        statement: {
-          managedRuleGroupStatement: {
-            name: 'AWSManagedRulesCommonRuleSet',
-            vendorName: 'AWS',
+    if (stage === Stage.prod || stage === Stage.staging) {
+      const rules: CfnWebACL.RuleProperty[] = [
+        {
+          name: 'CRSRule',
+          priority: 0,
+          statement: {
+            managedRuleGroupStatement: {
+              name: 'AWSManagedRulesCommonRuleSet',
+              vendorName: 'AWS',
+            },
+          },
+          visibilityConfig: {
+            cloudWatchMetricsEnabled: true,
+            metricName: `${metricNamespace}-CRSRule`,
+            sampledRequestsEnabled: true,
+          },
+          overrideAction: {
+            none: {},
           },
         },
+      ];
+
+      const webACL = new CfnWebACL(this, 'WebACL', {
+        scope: 'REGIONAL',
+        defaultAction: { allow: {} },
         visibilityConfig: {
           cloudWatchMetricsEnabled: true,
-          metricName: `${metricNamespace}-CRSRule`,
+          metricName: `${metricNamespace}-webACL`,
           sampledRequestsEnabled: true,
         },
-        overrideAction: {
-          none: {},
+        rules,
+      });
+
+      const webACLAssociation = new CfnWebACLAssociation(
+        this,
+        'WebACLAssociation',
+        {
+          webAclArn: webACL.attrArn,
+          resourceArn: cdk.Fn.join('', [
+            'arn:aws:apigateway:',
+            cdk.Stack.of(this).region,
+            '::/restapis/',
+            api.restApiId,
+            '/stages/',
+            api.deploymentStage.stageName,
+          ]),
         },
-      },
-    ];
-
-    const webACL = new CfnWebACL(this, 'WebACL', {
-      scope: 'REGIONAL',
-      defaultAction: { allow: {} },
-      visibilityConfig: {
-        cloudWatchMetricsEnabled: true,
-        metricName: `${metricNamespace}-webACL`,
-        sampledRequestsEnabled: true,
-      },
-      rules,
-    });
-
-    const webACLAssociation = new CfnWebACLAssociation(
-      this,
-      'WebACLAssociation',
-      {
-        webAclArn: webACL.attrArn,
-        resourceArn: cdk.Fn.join('', [
-          'arn:aws:apigateway:',
-          cdk.Stack.of(this).region,
-          '::/restapis/',
-          api.restApiId,
-          '/stages/',
-          api.deploymentStage.stageName,
-        ]),
-      },
-    );
-    webACLAssociation.node.addDependency(api);
+      );
+      webACLAssociation.node.addDependency(api);
+    }
 
     this.emailDeadLetterQueue = new sqs.Queue(this, 'EmailDeadLetterQueue', {
       queueName: `${stage}-snow-email-dead-letter-queue`,
@@ -548,6 +559,7 @@ export class SnowStatelessStack extends CustomStack {
           __dirname,
           '../stateless/src/adapters/primary/queue-processor/queue-processor.adapter.ts',
         ),
+        timeout: cdk.Duration.seconds(10),
         memorySize: 1024,
         handler: 'handler',
         tracing: lambda.Tracing.ACTIVE,
@@ -579,13 +591,27 @@ export class SnowStatelessStack extends CustomStack {
           SERVICE_TABLE_NAME: this.serviceTable.tableName,
           ACCOUNT_ID: account,
           REGION: region,
+          SERVICE_TABLE_KMS_KEY: serviceTableKMSKey.keyArn,
           ...lambdaConfig,
         },
       });
     this.addWidgets(queueProcessorWidgets);
 
+    serviceTableKMSKey.grantEncryptDecrypt(queueProcessorLambda);
+
     this.serviceTable.grantReadWriteData(queueProcessorLambda);
     this.emailQueue.grantSendMessages(queueProcessorLambda);
+
+    queueProcessorLambda.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: [
+          'bedrock:RetrieveAndGenerate',
+          'bedrock:Retrieve',
+          'bedrock:InvokeModel',
+        ],
+        resources: ['*'],
+      }),
+    );
 
     queueProcessorLambda.addEventSource(
       new lambdaEventSources.SqsEventSource(this.scheduleQueue, {
@@ -710,38 +736,40 @@ export class SnowStatelessStack extends CustomStack {
       ],
     );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM4',
-          reason: 'The test harness API is using managed policies.',
-        },
-      ],
-    );
+    if (stage !== Stage.prod && stage !== Stage.staging) {
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/Resource`,
+        [
+          {
+            id: 'AwsSolutions-IAM4',
+            reason: 'The test harness API is using managed policies.',
+          },
+        ],
+      );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/DefaultPolicy/Resource`,
-      [
-        {
-          id: 'AwsSolutions-IAM5',
-          reason: 'The test harness API is using managed policies.',
-        },
-      ],
-    );
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessLambda/ServiceRole/DefaultPolicy/Resource`,
+        [
+          {
+            id: 'AwsSolutions-IAM5',
+            reason: 'The test harness API is using managed policies.',
+          },
+        ],
+      );
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessDynamoDbTable/Resource`,
-      [
-        {
-          id: 'AwsSolutions-DDB3',
-          reason: 'The test harness API does not need PITR.',
-        },
-      ],
-    );
+      NagSuppressions.addResourceSuppressionsByPath(
+        this,
+        `/SnowStatelessStack-${stage}/ApiTestHarness/ApiTestHarnessDynamoDbTable/Resource`,
+        [
+          {
+            id: 'AwsSolutions-DDB3',
+            reason: 'The test harness API does not need PITR.',
+          },
+        ],
+      );
+    }
 
     for (const resource of [
       'QueueProcessorLambda',

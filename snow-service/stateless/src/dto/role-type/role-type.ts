@@ -22,6 +22,7 @@ export enum ContentTag {
 }
 
 export type BaseRoleType = {
+  id: string;
   name: string;
   emailTitle: string;
   content: ContentTag[];
@@ -31,6 +32,7 @@ export type BaseRoleTypes = BaseRoleType[];
 
 export const baseRoleTypes: BaseRoleType[] = [
   {
+    id: '99d81e02-c751-4019-9b55-ab20c29986fe',
     name: 'CTO',
     emailTitle: 'CTO Report',
     content: [
@@ -41,6 +43,7 @@ export const baseRoleTypes: BaseRoleType[] = [
     ],
   },
   {
+    id: 'dd4358c4-3d14-4fd0-a89d-80689148d6c1',
     name: 'CBO',
     emailTitle: 'CBO Report',
     content: [
@@ -52,6 +55,7 @@ export const baseRoleTypes: BaseRoleType[] = [
     ],
   },
   {
+    id: '2a58b07c-ab03-4199-888d-401cca567467',
     name: 'CEO',
     emailTitle: 'CEO Report',
     content: [
@@ -62,6 +66,7 @@ export const baseRoleTypes: BaseRoleType[] = [
     ],
   },
   {
+    id: 'ae25979c-f0a1-4162-bed1-2866770f255d',
     name: 'CFO',
     emailTitle: 'CFO Report',
     content: [
@@ -73,6 +78,7 @@ export const baseRoleTypes: BaseRoleType[] = [
     ],
   },
   {
+    id: 'ff477884-f1a6-4594-a0a7-20c858d0278d',
     name: 'CCO',
     emailTitle: 'CCO Report',
     content: [
@@ -94,6 +100,6 @@ export type RoleType = {
   created: string;
   updated: string;
   type: Entity;
-  content: string[];
+  content: ContentTag[];
   emailTitle: string;
 };

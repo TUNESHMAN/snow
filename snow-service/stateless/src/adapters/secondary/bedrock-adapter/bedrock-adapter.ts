@@ -1,78 +1,57 @@
 import {
   BedrockRuntimeClient,
-  InvokeModelCommand,
+  ConverseCommand,
+  ConverseCommandInput,
 } from '@aws-sdk/client-bedrock-runtime';
 import { config } from '@config';
 import { ActionPromptDto } from '@dto/action-prompt';
 import { logger } from '@shared';
 
 const modelId = config.get('bedrockModelId');
-const bedrockVersion = config.get('bedrockVersion');
 
-const bedrock = new BedrockRuntimeClient({});
+const client = new BedrockRuntimeClient({});
 
-export type ModelResponse = {
-  type: string;
-  text: string;
-};
-
-export type ModelResponses = ModelResponse[];
-
-export const invokeBedrockApi = async (
-  actionPromptDto: ActionPromptDto,
-): Promise<ModelResponses> => {
-  const {
-    accept,
-    contentType,
-    max_tokens_to_sample,
-    prompt,
-    top_p,
-    top_k,
-    temperature,
-  } = actionPromptDto;
-
-  const body = JSON.stringify({
-    anthropic_version: bedrockVersion,
-    max_tokens: max_tokens_to_sample,
-    temperature: temperature,
-    top_p: top_p,
-    top_k: top_k,
-    messages: [
-      {
-        role: 'user',
-        content: [
-          {
-            type: 'text',
-            text: prompt,
-          },
-        ],
-      },
-    ],
-  });
-
-  const input = {
-    body,
-    contentType,
-    accept,
+// Supported models: - https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html
+export const invokeBedrockApi = async ({
+  messages,
+  maxTokens = 500,
+  topP = 0.7,
+  topK = 200,
+  stopSequences = [],
+  temperature = 0.3,
+}: ActionPromptDto): Promise<string> => {
+  const input: ConverseCommandInput = {
     modelId,
+    messages,
+    inferenceConfig: {
+      maxTokens,
+      stopSequences,
+      temperature,
+      topP,
+    },
+    additionalModelRequestFields: {
+      top_k: topK,
+    },
   };
 
-  const params = new InvokeModelCommand(input);
+  const params = new ConverseCommand(input);
+
+  logger.debug(`converse params: ${{ params }}`);
 
   try {
-    const { body: promptResponse } = await bedrock.send(params);
+    const response = await client.send(params);
 
-    const promptResponseJson = JSON.parse(
-      new TextDecoder().decode(promptResponse),
-    );
+    logger.debug(`converse response: ${{ response }}`);
 
-    const result = promptResponseJson.content;
+    if (!Array.isArray(response?.output?.message?.content))
+      throw new Error('no response returned from model');
 
-    logger.debug(`Full prompt response: ${result}`);
+    if (!response.output.message.content[0]?.text)
+      throw new Error('no text response returned from model');
 
-    return result;
+    return response.output.message.content[0].text;
   } catch (error) {
-    logger.error(`error processing data: ${error}`);
+    logger.error(`error: ${error}`);
     throw error;
   }
 };

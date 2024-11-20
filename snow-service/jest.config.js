@@ -8,6 +8,7 @@ module.exports = {
   moduleNameMapper: {
     '^@adapters/(.*)': '<rootDir>/stateless/src/adapters/$1',
     '^@config/(.*)': '<rootDir>/stateless/src/config/$1',
+    '^@config(.*)': '<rootDir>/stateless/src/config$1',
     '^@domain/(.*)': '<rootDir>/stateless/src/domain/$1',
     '^@entity/(.*)': '<rootDir>/stateless/src/entity/$1',
     '^@schemas/(.*)': '<rootDir>/stateless/src/schemas/$1',
@@ -20,6 +21,8 @@ module.exports = {
     '^@dto/(.*)': '<rootDir>/stateless/src/dto/$1',
     '^@use-cases/(.*)': '<rootDir>/stateless/src/use-cases/$1',
     '^@packages/(.*)': '<rootDir>/packages/$1',
+    '^@prompts/(.*)': '<rootDir>/stateless/src/prompts/$1',
+    '^@prompts(.*)$': '<rootDir>/stateless/src/prompts$1',
   },
   modulePathIgnorePatterns: ["<rootDir>/cdk.out/"],
   testPathIgnorePatterns: ["<rootDir>/cdk.out/"],
