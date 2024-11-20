@@ -65,37 +65,45 @@ export default function routes(app: Express, addon: AddOn) {
   );
 
   app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
-    res.render('roles.hbs');
-  });
-
-  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
     res.render('roles.hbs', {
       title: 'Roles',
       rolesActive: true,
     });
   });
 
-  // app.post(
-  //   '/reports',
-  //   addon.checkValidToken(),
-  //   async (req: JiraRequest, res: Response) => {
-  //     try {
-  //       if (
-  //         !req.body ||
-  //         !req.context ||
-  //         !req.context?.userAccountId ||
-  //         !req.context?.clientKey
-  //       ) {
-  //         throw new ValidationError('invalid payload or request');
-  //       }
-  //       const newReport = req.body;
-  //       const { userAccountId, clientKey } = req.context;
+  app.get(
+    '/reports/create',
+    addon.authenticate(),
+    (req: JiraRequest, res: Response) => {
+      res.render('report.hbs');
+    },
+  );
 
-  //       const report: Report = await createReport(
-  //         newReport,
-  //         userAccountId,
-  //         clientKey,
-  //       );
+  app.post(
+    '/v1/clients/:clientId/reports',
+    addon.checkValidToken(),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (
+          !req.body ||
+          !req.context ||
+          !req.context?.userAccountId ||
+          !req.context?.clientKey
+        ) {
+          throw new ValidationError('invalid payload or request');
+        }
+        const newReport = req.body;
+        const { userAccountId, clientKey } = req.context;
+
+        logger.debug(
+          `userAccountId: ${userAccountId}, clientKey: ${clientKey}`,
+        );
+
+        const report: Report = await createReport(
+          newReport,
+          userAccountId,
+          clientKey,
+        );
 
         res.send(report);
       } catch (error) {
