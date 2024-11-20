@@ -8,7 +8,6 @@ import { BaseRoleType, baseRoleTypes, RoleType } from '@dto/role-type';
 import { schema as clientSchema } from '@schemas/client';
 import { schema as roleTypeSchema } from '@schemas/role-type';
 import { getISOString, logger, schemaValidator } from '@shared';
-import { v4 as uuid } from 'uuid';
 
 const serviceTableName = config.get('serviceTableName');
 
@@ -61,12 +60,10 @@ export async function processAddonStreamUseCase(
   logger.debug(`creating base roles for clientId ${client.id}`);
 
   const rolePromises = baseRoleTypes.map((role: BaseRoleType) => {
-    const roleId = uuid();
-
     const createRole: RoleType = {
-      id: roleId,
+      id: role.id,
       pk: `CLIENT#${client.id}`,
-      sk: `ROLE#${roleId}`,
+      sk: `ROLE#${role.id}`,
       type: Entity.Role,
       name: role.name,
       clientId: client.id,
