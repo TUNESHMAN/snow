@@ -68,7 +68,11 @@
                   <div class='aui-sidebar-group aui-sidebar-group-tier-one'>
                     <ul class='aui-nav'>
                       <li class='{{#if reportsActive}}aui-nav-selected {{/if}}ltn-margin-0-0-2-0'>
-                        <a class='aui-nav-item' href='/reports'>
+                        <a 
+                          class='aui-nav-item' 
+                          href='/reportss-page-jira' 
+                          id='navigateToReports'
+                        >
                           <span class="aui-icon aui-icon-large aui-iconfont-email" role="img" aria-label="reports menu logo" />
                           </span>
 
@@ -78,7 +82,8 @@
                       <li class='{{#if recipientsActive}}aui-nav-selected {{/if}}ltn-margin-0-0-2-0'>
                         <a
                           class='aui-nav-item'
-                          href='/recipients'
+                          href='/recipients-page-jira'
+                          id='navigateToRecipients'
                         >
                           <span class="aui-icon aui-icon-large aui-iconfont-mention" role="img" aria-label="recipients menu logo" />
                           </span>
@@ -86,7 +91,7 @@
                         </a>
                       </li>
                       <li class='{{#if rolesActive}}aui-nav-selected {{/if}}ltn-margin-0-0-2-0'>
-                        <a class='aui-nav-item' href='/roles'>
+                        <a class='aui-nav-item' href='/roles-page-jira' id='navigateToRoles'>
                           <span class="aui-icon aui-icon-large aui-iconfont-settings" role="img" aria-label="roles menu logo" />
                           </span>
                           <span class='aui-nav-item-label'>Roles</span>

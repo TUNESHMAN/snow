@@ -46,23 +46,23 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
-  // app.get(
-  //   '/recipients',
-  //   addon.authenticate(),
-  //   (req: JiraRequest, res: Response) => {
-  //     res.render('recipients.hbs', {
-  //       title: 'Recipients',
-  //       recipientsActive: true,
-  //     });
-  //   },
-  // );
+  app.get(
+    '/recipients',
+    addon.authenticate(),
+    (req: JiraRequest, res: Response) => {
+      res.render('recipients.hbs', {
+        title: 'Recipients',
+        recipientsActive: true,
+      });
+    },
+  );
 
-  // app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
-  //   res.render('roles.hbs', {
-  //     title: 'Roles',
-  //     rolesActive: true,
-  //   });
-  // });
+  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
+    res.render('roles.hbs', {
+      title: 'Roles',
+      rolesActive: true,
+    });
+  });
 
   // app.post(
   //   '/reports',

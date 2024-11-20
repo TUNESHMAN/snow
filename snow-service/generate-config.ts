@@ -35,7 +35,7 @@ const atlassianConnectConfig = {
       {
         key: 'recipients-page-jira',
         name: {
-          value: 'Snow Reports',
+          value: 'Recipients',
         },
         url: '/recipients',
         conditions: [
@@ -47,7 +47,7 @@ const atlassianConnectConfig = {
       {
         key: 'roles-page-jira',
         name: {
-          value: 'Snow Reports',
+          value: 'Roles',
         },
         url: '/roles',
         conditions: [
