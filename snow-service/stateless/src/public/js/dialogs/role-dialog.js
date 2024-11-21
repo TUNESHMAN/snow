@@ -7,11 +7,12 @@ document.addEventListener('DOMContentLoaded', function () {
    * @param {string} defaultText - (Optional) The default option text to show.
    */
 
-  async function populateSelectElement(
+  async function populateSelectElement (
     selectElementId,
     apiUrl,
     optionBuilder,
     defaultText = 'Choose an option...',
+    optionData = []
   ) {
     const selectElement = document.getElementById(selectElementId);
 
@@ -21,13 +22,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     try {
-      const response = await fetch(apiUrl);
+      let data = [];
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
+      if (apiUrl.includes('https://')) {
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        data = await response.json();
+      } else {
+        data = optionData;
       }
 
-      const data = await response.json();
 
       // Clear existing options
       selectElement.innerHTML = '';
@@ -66,20 +74,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div
                   style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
                 >
-                  <form id='reportform' class='aui top-label' novalidate>
+                  <form id='roleform' class='aui top-label' novalidate>
                     <fieldset>
                       <div class='field-group'>
-                        <label for='recipients'>
-                          Recipients
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <select id='recipients' name='recipients' multiple required></select>
-                      </div>
-                      <div class='field-group'>
-                        <label for='emailSubject'>
-                          Email Title/Subject
+                        <label for='name'>
+                          Role name
                           <span class='aui-icon icon-required'>
                             required
                           </span>
@@ -87,50 +86,24 @@ document.addEventListener('DOMContentLoaded', function () {
                         <input
                           class='text full-width-field'
                           type='text'
-                          id='emailSubject'
-                          name='emailSubject'
-                          title='email subject/title'
+                          id='name'
+                          name='name'
+                          title='name'
                           required
                         />
                       </div>
-                      <div class='aui-group aui-group-split'>
-                        <div class='aui-item'>
-                          <div class='field-group'>
-                            <label for='role'>
-                              Role
-                              <span class='aui-icon icon-required'>
-                                required
-                              </span>
-                            </label>
-                            <select id='role' name='role' required></select>
-                          </div>
-                        </div>
-                        <div class='aui-item'>
-                          <div class='field-group'>
-                            <label for='frequency'>
-                              Frequency
-                              <span class='aui-icon icon-required'>
-                                required
-                              </span>
-                            </label>
-                            <select id='frequency' name='frequency' required>
-                              <option value=''>Choose an option...</option>
-                              <option value='bi-weekly'>Bi-weekly</option>
-                              <option value='weekly'>Weekly</option>
-                              <option value='fornightly'>Fornightly</option>
-                            </select>
-                          </div>
-                        </div>
-                      </div>
+
                       <div class='field-group'>
-                        <label for='projects'>
-                          Projects
+                        <label for='roleContent'>
+                          Content
                           <span class='aui-icon icon-required'>
                             required
                           </span>
                         </label>
-                        <select id='projects' name='projects' multiple required></select>
+                        <select id='roleContent' name='roleContent' multiple required></select>
                       </div>
+                      
+                      
                       <div style='display: flex; justify-content:space-between; margin-top:2rem'>
                         <div>
                           <div class='checkbox'>
@@ -166,64 +139,45 @@ document.addEventListener('DOMContentLoaded', function () {
       dialog.show();
 
       // Initialize the AUI selects
-      AJS.$('#recipients').auiSelect2();
-      AJS.$('#role').auiSelect2();
-      AJS.$('#projects').auiSelect2();
-      AJS.$('#frequency').auiSelect2();
-
+      AJS.$('#roleContent').auiSelect2();
       populateSelectElement(
-        'recipients',
-        'https://jsonplaceholder.typicode.com/users',
-        (user) => {
+        'roleContent',
+        '',
+        (content) => {
           const option = document.createElement('option');
-          option.value = user.id; // Set the value to user ID
-          option.textContent = user.name; // Set the display text to user name
+          option.value = content;
+          option.textContent = content;
           return option;
         },
-        'Choose recipients...',
+        'Choose content...',
+        [
+          'Status',
+          'Risks',
+          'Capacity',
+          'Debt',
+          'Revenue',
+          'Expansion',
+          'Alignment',
+          'Partnerships',
+          'Budget',
+          'Scope',
+          'Sentiment',
+          'Timesheets',
+          'Invoiced',
+          'CashFlow',
+          'Satisfaction',
+          'Deliverables',
+          'Feedback',
+          'Quality ',
+        ]
       );
 
-      populateSelectElement(
-        'role',
-        'https://jsonplaceholder.typicode.com/posts/',
-        (post) => {
-          const option = document.createElement('option');
-          option.value = post.id; // Set the value to post ID
-          option.textContent = post.title; // Set the display text to post title
-          return option;
-        },
-        'Choose a role...',
-      );
-
-      populateSelectElement(
-        'projects',
-        'https://jsonplaceholder.typicode.com/albums',
-        (album) => {
-          const option = document.createElement('option');
-          option.value = album.id; // Set the value to album ID
-          option.textContent = album.title; // Set the display text to album title
-          return option;
-        },
-        'Choose projects...',
-      );
-
-      // document
-      //   .getElementById('dialog-submit')
-      //   .addEventListener('click', function () {
-      //     alert('Button Clicked!');
-      //     dialog.hide();
-      //     document.getElementById('report-dialog').remove(); // Clean up
-      //   });
-
+      $('#dialog-cancel').click(() => {
+        dialog.hide();
+        document.getElementById('role-dialog').remove();
+      })
       document
-        .getElementById('dialog-cancel')
-        .addEventListener('click', function () {
-          dialog.hide();
-          document.getElementById('report-dialog').remove(); // Clean up
-        });
-
-      document
-        .getElementById('reportform')
+        .getElementById('roleform')
         .addEventListener('submit', function (event) {
           event.preventDefault();
 
@@ -262,27 +216,24 @@ document.addEventListener('DOMContentLoaded', function () {
             const formData = new FormData(form);
             const data = {};
             formData.forEach((value, key) => {
-              data[key] = value;
+              if (data[key]) {
+                data[key] += ',' + value
+              } else {
+                data[key] = value;
+              }
             });
 
             const createAnother = data.createAnother === 'on';
             delete data.createAnother;
 
             form.reset();
+            AJS.$('#roleContent').auiSelect2();
 
-            AJS.$('#recipients').auiSelect2('val', '');
-            AJS.$('#role').auiSelect2('val', '');
-            AJS.$('#projects').auiSelect2('val', '');
-
-            console.log(formData);
+            submitForm(data);
 
             if (!createAnother) {
-              alert('submitted - closing');
-              console.log('Form submission complete');
               dialog.hide();
-              document.getElementById('report-dialog').remove();
-            } else {
-              alert('submitted - creating another');
+              document.getElementById('role-dialog').remove();
             }
           } else {
             console.warn(
@@ -291,4 +242,86 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         });
     });
+
+  let roles = [];
+  function updateRoles (newRoles) {
+    roles = newRoles;
+    renderRoles();
+  }
+  function renderRoles () {
+    const $table = $('#roles-table');
+    $table.empty();
+    roles.forEach((role) => {
+      const content = role.content.map(c => `<span>${c.charAt(0).toUpperCase() + c.slice(1)}</span>`).join('');
+      $table.append(`<tr>
+        <td class="role-name"><img src='/images/role-icon.svg' alt='role icon' /> ${role.name}</td>
+        <td class="role-content">${content}</td>
+        <td class="role-action"><img src='/images/edit-icon.svg' alt='edit icon' /><img class="delete-icon" id="${role.id}" src='/images/delete-icon.svg' alt='delete icon' /></td>
+        </tr>`);
+    });
+  }
+
+  $('#roles-table').on('click', '.delete-icon', (event) => {
+    const roleId = event.target.id;
+    AP.context.getToken().then((function (roleId) {
+      return function (token) {
+        const decodedToken = jwtDecode(token); $.ajax({
+          url: `/v1/clients/${decodedToken.payload.iss}/roles/${roleId}`,
+          contentType: "application/json; charset=utf-8",
+          type: 'DELETE',
+          beforeSend: function (request) {
+            request.setRequestHeader('Authorization', 'JWT ' + token);
+          },
+          dataType: "json"
+        }).done(() => { getRoles(); });
+      };
+    })(roleId));
+  });
+
+  function jwtDecode (t) {
+    let token = {};
+    token.raw = t;
+    token.header = JSON.parse(window.atob(t.split('.')[0]));
+    token.payload = JSON.parse(window.atob(t.split('.')[1]));
+
+    return (token)
+  }
+
+  const submitForm = (data) => {
+    AP.context.getToken().then(function (token) {
+      const decodedToken = jwtDecode(token);
+      $.ajax({
+        url: `/v1/clients/${decodedToken.payload.iss}/roles`,
+        contentType: "application/json; charset=utf-8",
+        type: 'POST',
+        beforeSend: function (request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        data: JSON.stringify({ name: data.name, content: data.roleContent.split(',') }),
+        dataType: "json"
+      }).done(() => {
+        getRoles();
+      });
+    });
+  }
+
+  const getRoles = () => {
+    AP.context.getToken().then(function (token) {
+      const decodedToken = jwtDecode(token);
+      $.ajax({
+        url: `/v1/clients/${decodedToken.payload.iss}/roles`,
+        contentType: "application/json; charset=utf-8",
+        type: 'GET',
+        beforeSend: function (request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        dataType: "json"
+      }).done(function (data) {
+        const sortedRoles = data.sort((r1, r2) => r1.name.localeCompare(r2.name))
+        updateRoles(sortedRoles);
+      });
+    });
+  }
+  getRoles();
+
 });

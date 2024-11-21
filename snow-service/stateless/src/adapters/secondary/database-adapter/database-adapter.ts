@@ -1,4 +1,5 @@
 import {
+  DeleteItemCommand,
   DynamoDBClient,
   GetItemCommand,
   PutItemCommand,
@@ -181,6 +182,37 @@ export async function query<T>(
     return { items, lastEvaluatedKey: data.LastEvaluatedKey };
   } catch (error) {
     logger.error(`error querying dynamoDB: ${error}`);
+    throw error;
+  }
+}
+
+export async function deleteItem(
+  tableName: string,
+  keys: { pk: string; sk?: string },
+): Promise<void> {
+  const keyParams: { [key: string]: any } = {
+    pk: { S: keys.pk },
+  };
+
+  if (keys.sk) {
+    keyParams['sk'] = { S: keys.sk };
+  }
+
+  const params = {
+    TableName: tableName,
+    Key: keyParams,
+  };
+
+  try {
+    await dynamoDb.send(new DeleteItemCommand(params));
+
+    logger.debug(
+      `Item with keys pk: ${keys.pk}, sk: ${keys.sk} deleted successfully`,
+    );
+  } catch (error) {
+    logger.error(
+      `Error deleting item with keys pk: ${keys.pk}, sk: ${keys.sk}: ${error}`,
+    );
     throw error;
   }
 }
