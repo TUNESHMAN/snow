@@ -50,3 +50,31 @@
   background-color: #fff !important;
   border-bottom: none !important;
 }
+
+.ltn-label {
+  height: 1.25em !important;
+  margin: 0em !important;
+  padding: 0 0.25em 0 0.25em !important;
+  font-size: 0.875em !important;
+  text-align: center !important;
+  line-height: 1.25em !important;
+}
+
+.ltn-role-label {
+  background-color: #b3d4ff !important;
+  color: #0747a6 !important;
+}
+
+.ltn-project-label {
+  background-color: #c0b6f2 !important;
+  color: #403294 !important;
+}
+
+td {
+  vertical-align: middle !important;
+  border-bottom: 0 !important;
+}
+
+.ltn-table-label {
+  text-align: center !important;
+}

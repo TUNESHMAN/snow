@@ -135,6 +135,26 @@ export default function routes(app: Express, addon: AddOn) {
   );
 
   app.get(
+    '/v1/clients/:clientId/reports',
+    addon.checkValidToken(),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.context || !req.context?.clientKey) {
+          throw new ValidationError('invalid payload or request');
+        }
+        const { clientKey } = req.context;
+
+        const reports: Report[] = await listReports(clientKey);
+
+        res.send(reports);
+      } catch (error) {
+        logger.error(`Error storing data: ${error}`);
+        res.sendStatus(500);
+      }
+    },
+  );
+
+  app.get(
     '/v1/clients/:clientId/roles',
     addon.checkValidToken(),
     async (req: JiraRequest, res: Response) => {
