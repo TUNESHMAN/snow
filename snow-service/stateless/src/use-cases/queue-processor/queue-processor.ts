@@ -1,6 +1,7 @@
 import { getById, upsert } from '@adapters/secondary/database-adapter';
 import { getEpics, getOAuthToken } from '@adapters/secondary/jira-adapter';
 import { publishMessage } from '@adapters/secondary/queue-adapter';
+import { putObject } from '@adapters/secondary/s3-adapter';
 import { config } from '@config';
 import { Client } from '@dto/client';
 import { Entity } from '@dto/entity';
@@ -18,6 +19,7 @@ import { v4 as uuid } from 'uuid';
 
 const emailQueueUrl = config.get('emailQueueUrl');
 const serviceTableName = config.get('serviceTableName');
+const reportBucketName = config.get('reportBucketName');
 
 export async function queueProcessorUseCase(
   newEvent: SQSRecord,
@@ -78,9 +80,15 @@ export async function queueProcessorUseCase(
 
   const fragmentsContent = reportFragments.join('\n');
 
-  report.content = reportTemplate(
+  const content = reportTemplate(
     role.name,
     fragmentsContent.replace(/(?:\r\n|\r|\n)/g, '<br>'),
+  );
+
+  await putObject(
+    reportBucketName,
+    `${client.id}/${report.userId}/${report.id}.txt`,
+    content,
   );
 
   await publishMessage(emailQueueUrl, report);

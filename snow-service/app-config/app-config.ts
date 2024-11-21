@@ -31,6 +31,7 @@ export interface EnvironmentConfig {
     forgeTableName: string;
     installationTableName: string;
     serviceTableName: string;
+    reportBucketName: string;
   };
 }
 
@@ -70,6 +71,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           forgeTableName: `ForgeSettings-${Stage.test}`,
           installationTableName: `InstallationClientKeys-${Stage.test}`,
           serviceTableName: `service-table-${Stage.test}`,
+          reportBucketName: `${Stage.test}-snow-report-bucket`,
         },
       };
     case Stage.staging:
@@ -106,6 +108,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           forgeTableName: `ForgeSettings-${Stage.staging}`,
           installationTableName: `InstallationClientKeys-${Stage.staging}`,
           serviceTableName: `service-table-${Stage.staging}`,
+          reportBucketName: `${Stage.staging}-snow-report-bucket`,
         },
       };
     case Stage.prod:
@@ -142,6 +145,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           forgeTableName: `ForgeSettings-${Stage.prod}`,
           installationTableName: `InstallationClientKeys-${Stage.prod}`,
           serviceTableName: `service-table-${Stage.prod}`,
+          reportBucketName: `${Stage.prod}-snow-report-bucket`,
         },
       };
     case Stage.develop:
@@ -178,6 +182,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           forgeTableName: `ForgeSettings-${Stage.develop}`,
           installationTableName: `InstallationClientKeys-${Stage.develop}`,
           serviceTableName: `service-table-${Stage.develop}`,
+          reportBucketName: `${Stage.develop}-snow-report-bucket`,
         },
       };
     default:
@@ -214,6 +219,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           forgeTableName: `ForgeSettings-${stage}`,
           installationTableName: `InstallationClientKeys-${stage}`,
           serviceTableName: `service-table-${stage}`,
+          reportBucketName: `${stage}-snow-report-bucket`,
         },
       };
   }

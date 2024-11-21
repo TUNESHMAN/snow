@@ -1,5 +1,6 @@
 import * as cdk from 'aws-cdk-lib';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as s3 from 'aws-cdk-lib/aws-s3';
 
 import { Aspects } from 'aws-cdk-lib';
 import { AwsSolutionsChecks } from 'cdk-nag';
@@ -14,6 +15,7 @@ export interface SnowStatefulStackProps extends cdk.StackProps {
     forgeTableName: string;
     installationTableName: string;
     serviceTableName: string;
+    reportBucketName: string;
   };
   shared: {
     stage: string;
@@ -25,6 +27,7 @@ export class SnowStatefulStack extends cdk.Stack {
   public forgeTable: dynamodb.Table;
   public installationTable: dynamodb.Table;
   public serviceTable: dynamodb.Table;
+  public reportBucket: s3.Bucket;
 
   constructor(scope: Construct, id: string, props: SnowStatefulStackProps) {
     super(scope, id, props);
@@ -36,6 +39,7 @@ export class SnowStatefulStack extends cdk.Stack {
         forgeTableName,
         installationTableName,
         serviceTableName,
+        reportBucketName,
       },
     } = props;
 
@@ -47,6 +51,31 @@ export class SnowStatefulStack extends cdk.Stack {
       'snow:cost-allocation:ApplicationId': `snow-${stage}`,
       'snow:cost-allocation:Environment': `${stage}`,
     };
+
+    const reportsAccessLogsBucket = new s3.Bucket(
+      this,
+      `ReportBucketAccessLogs`,
+      {
+        bucketName: `${reportBucketName}-access-logs`,
+        objectOwnership: s3.ObjectOwnership.OBJECT_WRITER,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+        enforceSSL: true,
+      },
+    );
+
+    this.reportBucket = new s3.Bucket(this, 'ReportBucket', {
+      autoDeleteObjects: true,
+      bucketName: reportBucketName,
+      objectOwnership: s3.ObjectOwnership.OBJECT_WRITER,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      enforceSSL: true,
+      serverAccessLogsBucket: reportsAccessLogsBucket,
+    });
+
+    this.reportBucket.addLifecycleRule({
+      enabled: true,
+      expiration: cdk.Duration.days(7),
+    });
 
     this.addonTable = new dynamodb.Table(this, 'TenantTable', {
       tableName: addonTableName,

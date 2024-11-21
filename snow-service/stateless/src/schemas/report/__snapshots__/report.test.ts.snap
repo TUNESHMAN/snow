@@ -1,7 +1,5 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`report-schema should throw an error if content is not in the correct format 1`] = `"[{"instancePath":"/content","schemaPath":"#/properties/content/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
-
 exports[`report-schema should throw an error if projectIds is not in the correct format 1`] = `"[{"instancePath":"/projectIds","schemaPath":"#/properties/projectIds/type","keyword":"type","params":{"type":"array"},"message":"must be array"}]"`;
 
 exports[`report-schema should throw an error if projectIds is not in the correct format array of uuids 1`] = `"[{"instancePath":"/projectIds/0","schemaPath":"#/properties/projectIds/items/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
@@ -32,4 +30,4 @@ exports[`report-schema should throw an error if the updated date is not in the c
 
 exports[`report-schema should throw an error if the user email is not in the correct format 1`] = `"[{"instancePath":"/userEmail","schemaPath":"#/properties/userEmail/format","keyword":"format","params":{"format":"email"},"message":"must match format \\"email\\""}]"`;
 
-exports[`report-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":16},"message":"must NOT have more than 16 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;
+exports[`report-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":15},"message":"must NOT have more than 15 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;

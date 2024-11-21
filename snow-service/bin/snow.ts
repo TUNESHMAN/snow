@@ -29,4 +29,5 @@ new SnowStatelessStack(app, `SnowStatelessStack-${stage}`, {
   addonTable: statefulStack.addonTable,
   installationTable: statefulStack.installationTable,
   serviceTable: statefulStack.serviceTable,
+  reportBucket: statefulStack.reportBucket,
 });
