@@ -48,6 +48,9 @@ jobs:
       - name: Empty Logs Bucket
         run: aws s3 rm s3://${{ env.STAGE }}-snow-distribution-access-logs --recursive
 
+      - name: Empty Reports Logs Bucket
+        run: aws s3 rm s3://${{ env.STAGE }}-snow-report-bucket-access-logs --recursive
+
       - name: Remove Ephemeral Stacks
         env:
           STAGE: ${{env.STAGE}}

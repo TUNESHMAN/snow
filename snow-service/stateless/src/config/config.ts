@@ -101,4 +101,10 @@ export const config = convict({
     env: 'LAMBDA_TASK_ROOT',
     nullable: false,
   },
+  reportBucketName: {
+    doc: 'The report bucket name',
+    format: String,
+    default: '',
+    env: 'REPORT_BUCKET_NAME',
+  },
 }).validate({ allowed: 'strict' });

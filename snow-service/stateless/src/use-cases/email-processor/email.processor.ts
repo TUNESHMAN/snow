@@ -1,5 +1,6 @@
 import { upsert } from '@adapters/secondary/database-adapter';
 import { sendEmail } from '@adapters/secondary/email-adapter';
+import { deleteObject, getObject } from '@adapters/secondary/s3-adapter';
 import { config } from '@config';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
@@ -12,6 +13,7 @@ import { v4 as uuid } from 'uuid';
 
 const serviceTableName = config.get('serviceTableName');
 const fromEmailAddress = config.get('fromEmailAddress');
+const reportBucketName = config.get('reportBucketName');
 
 export async function emailProcessorUseCase(
   newEvent: SQSRecord,
@@ -23,7 +25,15 @@ export async function emailProcessorUseCase(
   logger.info(`emailing scheduled report: ${report.id}`);
 
   if (report.sendEmail) {
-    const emailBody = report.content;
+    const emailBody = await getObject(
+      reportBucketName,
+      `${report.clientId}/${report.id}.txt`,
+    );
+    await deleteObject(
+      reportBucketName,
+      `${report.clientId}/${report.userId}/${report.id}.txt`,
+    );
+
     const emailSubject = report.emailSubject;
     if (!emailBody) {
       throw new ValidationError('no email body');

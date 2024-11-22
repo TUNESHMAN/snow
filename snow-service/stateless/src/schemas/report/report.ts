@@ -36,10 +36,6 @@ export const schema = {
       enum: ['REPORT'],
       description: 'The type of entity',
     },
-    content: {
-      type: 'string',
-      description: 'The content of the report',
-    },
     emailSubject: {
       type: 'string',
       description: 'The email subject of the report',
@@ -104,6 +100,6 @@ export const schema = {
     'projectIds',
   ],
   additionalProperties: false,
-  minProperties: 13,
-  maxProperties: 16,
+  minProperties: 12,
+  maxProperties: 15,
 };

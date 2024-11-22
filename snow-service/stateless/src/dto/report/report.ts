@@ -12,7 +12,6 @@ export type Report = {
   type: Entity;
   roleTypeId: string;
   sendEmail?: boolean;
-  content?: string;
   emailSubject: string;
   projectIds: string[];
   reminderDate: string;

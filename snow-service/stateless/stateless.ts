@@ -8,6 +8,7 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kms from 'aws-cdk-lib/aws-kms';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as lambdaEventSources from 'aws-cdk-lib/aws-lambda-event-sources';
+import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as scheduler from 'aws-cdk-lib/aws-scheduler';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
@@ -64,6 +65,7 @@ export interface SnowStatelessStackProps extends CustomStackProps {
   forgeTable: dynamodb.Table;
   installationTable: dynamodb.Table;
   serviceTable: dynamodb.Table;
+  reportBucket: s3.Bucket;
 }
 
 export class SnowStatelessStack extends CustomStack {
@@ -73,6 +75,7 @@ export class SnowStatelessStack extends CustomStack {
   private scheduleDeadLetterQueue: sqs.Queue;
   private serviceTable: dynamodb.Table;
   private addonTable: dynamodb.Table;
+  private reportBucket: s3.Bucket;
 
   constructor(scope: Construct, id: string, props: SnowStatelessStackProps) {
     super(scope, id, props);
@@ -90,10 +93,12 @@ export class SnowStatelessStack extends CustomStack {
       env: { account, region },
       serviceTable,
       addonTable,
+      reportBucket,
     } = props;
 
     this.serviceTable = serviceTable;
     this.addonTable = addonTable;
+    this.reportBucket = reportBucket;
 
     const tags: Tags = {
       'snow:operations:StackId': 'Stateless',
@@ -592,10 +597,13 @@ export class SnowStatelessStack extends CustomStack {
           ACCOUNT_ID: account,
           REGION: region,
           SERVICE_TABLE_KMS_KEY: serviceTableKMSKey.keyArn,
+          REPORT_BUCKET_NAME: this.reportBucket.bucketName,
           ...lambdaConfig,
         },
       });
     this.addWidgets(queueProcessorWidgets);
+
+    this.reportBucket.grantWrite(queueProcessorLambda);
 
     serviceTableKMSKey.grantEncryptDecrypt(queueProcessorLambda);
 
@@ -679,12 +687,15 @@ export class SnowStatelessStack extends CustomStack {
           SERVICE_TABLE_NAME: this.serviceTable.tableName,
           ACCOUNT_ID: account,
           REGION: region,
+          REPORT_BUCKET_NAME: this.reportBucket.bucketName,
         },
       });
     this.addWidgets(emailProcessorWidgets);
     this.serviceTable.grantReadWriteData(emailProcessorLambda);
 
     this.serviceTable.grantReadWriteData(emailProcessorLambda);
+
+    this.reportBucket.grantReadWrite(emailProcessorLambda);
 
     emailProcessorLambda.addToRolePolicy(
       new iam.PolicyStatement({
