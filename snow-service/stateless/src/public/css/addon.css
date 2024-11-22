@@ -51,6 +51,59 @@
   border-bottom: none !important;
 }
 
+.ltn-page {
+  min-height: 800px;
+}
+
+.roles-page-header {
+  padding-bottom: 20px;
+}
+
+.role-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px 4px;
+  gap: 10px;
+}
+
+.roles-table td {
+  border: none !important;
+}
+
+.role-action-heading {
+  padding-left: 30px !important;
+}
+
+.role-name img {
+  width: 20px;
+  vertical-align: bottom;
+  margin-right: 10px;
+}
+
+.role-action img {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.role-action img:nth-of-type(1) {
+  margin-right: 40px;
+}
+
+.role-content span {
+  min-width: 46px;
+  height: 20px;
+  background: #ffe380;
+  border-radius: 3px;
+  flex: none;
+  flex-grow: 0;
+  order: 0;
+  flex-grow: 0;
+  padding: 1px 4px;
+}
+
 .ltn-label {
   height: 1.25em !important;
   margin: 0em !important;

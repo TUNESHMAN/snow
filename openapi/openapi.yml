@@ -190,6 +190,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Role'
 
+    delete:
+      summary: Delete Role
+      tags: ['roles']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: roleId
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Role deleted
+
   # users
   /clients/{clientId}/users/:
     get:
