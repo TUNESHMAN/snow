@@ -51,8 +51,8 @@
   border-bottom: none !important;
 }
 
-.create-roles-page {
-  height: 800px;
+.ltn-page {
+  min-height: 800px;
 }
 
 .roles-page-header {
@@ -60,13 +60,11 @@
 }
 
 .role-content {
-
   display: flex;
   flex-direction: row;
   align-items: center;
   padding: 0px 4px;
   gap: 10px;
-
 }
 
 .roles-table td {
@@ -97,7 +95,7 @@
 .role-content span {
   min-width: 46px;
   height: 20px;
-  background: #FFE380;
+  background: #ffe380;
   border-radius: 3px;
   flex: none;
   flex-grow: 0;
