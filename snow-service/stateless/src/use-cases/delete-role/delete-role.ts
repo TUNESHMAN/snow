@@ -1,5 +1,7 @@
-import { deleteItem } from '@adapters/secondary/database-adapter';
+import { deleteItem, getById } from '@adapters/secondary/database-adapter';
 import { config } from '@config';
+import { RoleType } from '@dto/role-type';
+import { ResourceNotFoundError } from '@errors/resource-not-found';
 
 const serviceTableName = config.get('serviceTableName');
 
@@ -7,8 +9,20 @@ export const deleteRole = async (
   clientId: string,
   roleId: string,
 ): Promise<void> => {
-  const pk = `CLIENT#${clientId}`;
-  const sk = `ROLE#${roleId}`;
+  const role = await getById<RoleType>(
+    {
+      pk: `CLIENT#${clientId}`,
+      sk: `ROLE#${roleId}`,
+    },
+    serviceTableName,
+  );
 
-  await deleteItem(serviceTableName, { pk, sk });
+  if (!role) {
+    throw new ResourceNotFoundError(`Role not found for Id ${roleId}`);
+  }
+
+  await deleteItem(serviceTableName, {
+    pk: `CLIENT#${clientId}`,
+    sk: `ROLE#${roleId}`,
+  });
 };

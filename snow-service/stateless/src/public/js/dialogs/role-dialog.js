@@ -123,7 +123,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
               </div>
             </section>
-            <script src='/js/forms/role-form.js'></script>
             `;
 
       const dialogTemplate = Handlebars.compile(htmlString);
@@ -153,22 +152,13 @@ document.addEventListener('DOMContentLoaded', function () {
         [
           'Status',
           'Risks',
-          'Capacity',
-          'Debt',
-          'Revenue',
-          'Expansion',
-          'Alignment',
-          'Partnerships',
-          'Budget',
-          'Scope',
+          'Blockers',
+          'Dependencies',
           'Sentiment',
-          'Timesheets',
-          'Invoiced',
-          'CashFlow',
-          'Satisfaction',
-          'Deliverables',
-          'Feedback',
-          'Quality ',
+          'Milestones',
+          'Budget',
+          'Sprint Status',
+          'Sprint Goal',
         ]
       );
 

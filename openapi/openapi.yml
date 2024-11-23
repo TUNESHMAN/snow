@@ -547,6 +547,10 @@ components:
           type: string
         surname:
           type: string
+        email:
+          type: string
+        jiraUserId:
+          type: string
         created:
           type: string
         updated:
@@ -564,6 +568,10 @@ components:
         firstName:
           type: string
         surname:
+          type: string
+        email:
+          type: string
+        jiraUserId:
           type: string
         created:
           type: string

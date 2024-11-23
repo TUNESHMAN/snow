@@ -4,7 +4,6 @@ export type Report = {
   id: string;
   pk: string;
   sk: string;
-  userEmail: string;
   userId: string;
   clientId: string;
   created: string;
