@@ -1,71 +1,27 @@
 {{!< main}}
 
-<div class="aui-page-panel main-panel">
-  <div class="aui-page-panel-inner">
-    <section class="aui-page-panel-item">
+<div class='aui-page-panel main-panel ltn-page'>
+  <div class='aui-page-panel-inner'>
+    <section class='aui-page-panel-item'>
 
-      {{#if reportCount}}
-        <div class='reports'>
-          <table class='aui'>
-            <thead>
-              <tr>
-                <th>Email Title/Subject</th>
-                <th>Frequency</th>
-                <th>Role</th>
-                <th>Project(s)</th>
-                <th>Recipient(s)</th>
-                <th class='ltn-table-label' colspan='2'>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{#each reports}}
-                <tr>
-                  <td>{{emailTitleSubject}}</td>
-                  <td>{{frequency}}</td>
-                  <td class=''>
-                    <label class="aui-label ltn-label ltn-role-label">
-                      {{role}}
-                    </label>
-                  <td>
-                    {{#each projects}}
-                      <label class='aui-label ltn-label ltn-project-label'>
-                        {{this}}
-                      </label>
-                    {{/each}}
-                  </td>
-                  <td>
-                    <aui-avatar-group size='medium'>
-                      {{#each recipients}}
-                        <aui-avatar aria-label='User (online)'>
-                          <aui-avatar-badged placement='top-start'>
-                            <svg
-                              height='100%'
-                              version='1.1'
-                              viewBox='0 0 8 8'
-                              fill='#36B37E'
-                              width='100%'
-                              xmlns='http://www.w3.org/2000/svg'
-                            >
-                              <description>Online</description>
-                              <circle cx='4' cy='4' r='4'></circle>
-                            </svg>
-                          </aui-avatar-badged>
-                        </aui-avatar>
-                      {{/each}}
-                    </aui-avatar-group>
-                  </td>
-                  <td class='ltn-table-label'>
-                    <img src='/images/edit-logo.svg' alt='' />
-                  </td>
-                  <td class='ltn-table-label'>
-                    <img src='/images/delete-logo.svg' alt='' />
-                  </td>
-                </tr>
-              {{/each}}
-            </tbody>
-          </table>
-        </div>
-      {{else}}
+      {{!-- {{#if reportCount}} --}}
+      <div class='reports'>
+        <table class='aui'>
+          <thead>
+            <tr>
+              <th>Email Title/Subject</th>
+              <th>Frequency</th>
+              <th>Role</th>
+              <th>Project(s)</th>
+              <th>Recipient(s)</th>
+              <th class='ltn-table-label' colspan='2'>Action</th>
+            </tr>
+          </thead>
+          <tbody id='reports-table'>
+          </tbody>
+        </table>
+      </div>
+      {{!-- {{else}}
         <div class='no-reports'>
           <img
             src='/images/no-reports-logo.svg'
@@ -73,13 +29,12 @@
           />
           <h3>No reports available!</h3>
           <p>
-            Create a report to allow users to start receiving email reports directly to
-            their inbox
+            Create a report to allow users to start receiving email reports
+            directly to their inbox
           </p>
         </div>
 
-  
-      {{/if}}
+      {{/if}} --}}
 
     </section>
   </div>

@@ -291,4 +291,108 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         });
     });
+
+  let reports = [
+    {
+      emailTitleSubject: 'CTO: Technical status & key metrics',
+      frequency: 'Weekly',
+      role: 'CTO',
+      projects: ['1345', '1061'],
+      recipients: ['teamlead@example.com', 'manager@example.com'],
+    },
+    {
+      emailTitleSubject: 'CEO: Key status & insights',
+      frequency: 'Monthly',
+      role: 'CEO',
+      projects: ['1345', '1061'],
+      recipients: ['manager@example.com', 'hr@example.com'],
+    },
+    {
+      emailTitleSubject: 'CCO: Key status & insights',
+      frequency: 'Fortnightly',
+      role: 'CCO',
+      projects: ['1345', '1061'],
+      recipients: ['it.support@example.com', 'operations@example.com'],
+    },
+    {
+      emailTitleSubject: 'CFO: Budget & key milestones',
+      frequency: 'Weekly',
+      role: 'CFO',
+      projects: ['1345', '1061', '2033'],
+      recipients: ['marketing@example.com', 'strategy@example.com'],
+    },
+    {
+      emailTitleSubject: 'CBO: Key metrics & updates',
+      frequency: 'Fortnightly',
+      role: 'CBO',
+      projects: ['1345', '1856'],
+      recipients: ['sales@example.com', 'manager@example.com'],
+    },
+  ];
+
+  function updateReports(newReports) {
+    reports = newReports;
+    renderReports();
+  }
+
+  function parseProjects(items, className) {
+    return items
+      .map(
+        (item) => `
+          <label class='aui-label ltn-label ${className}'>
+            ${item}
+          </label>
+        `,
+      )
+      .join('');
+  }
+
+  function parseRecipients(items) {
+    return items
+      .map(
+        (item) => `
+          <aui-avatar size="medium" type="user"
+            src="https://icon-library.com/images/avatar-icon-images/avatar-icon-images-4.jpg" title="my-customer-avatar"
+            alt="">
+            <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; color: #8c8d92; font-weight: bold;">
+              ${item.toUpperCase().slice(0, 2)}
+            </span>
+          </aui-avatar>
+        `,
+      )
+      .join('');
+  }
+
+  function renderReports() {
+    const $table = $('#reports-table');
+    $table.empty();
+    reports.forEach((report) => {
+      let projectHtml = parseProjects(report.projects, 'ltn-project-label');
+      let recipientsHtml = parseRecipients(report.recipients);
+
+      $table.append(`<tr>
+        <td class="report-title">${report.emailTitleSubject}</td>
+        <td class="report-frequency">${report.frequency}</td>
+        <td class="report-role">
+          <label class='aui-label ltn-label ltn-role-label'>  
+            ${report.role}
+          </label>
+        </td>
+        <td class="report-projects">${projectHtml}</td>
+        <td class="report-recipients">
+          <aui-avatar-group size='medium'>
+            ${recipientsHtml}
+          </aui-avatar-group>
+        </td>
+        <td class='ltn-table-label'>
+          <img src='/images/edit-logo.svg' alt='edit icon' />
+        </td>
+        <td class='ltn-table-label'>
+          <img src='/images/delete-logo.svg' alt='delete icon' />
+        </td>
+      </tr>`);
+    });
+  }
+
+  renderReports();
 });
