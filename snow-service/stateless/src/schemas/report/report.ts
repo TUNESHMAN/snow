@@ -11,9 +11,9 @@ export const schema = {
     pk: {
       type: 'string',
       pattern:
-        '^USER#([0-9a-fA-F]{6}:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|([0-9a-fA-F]{24})$',
+        '^CLIENT#([0-9a-fA-F]{6}:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|([0-9a-fA-F]{24})$',
       description:
-        'Primary key in the format `USER#<userId>` where userId is a UUID v4',
+        'Primary key in the format `CLIENT#<clientId>` where clientId is a UUID v4',
     },
     sk: {
       type: 'string',
@@ -39,11 +39,6 @@ export const schema = {
     emailSubject: {
       type: 'string',
       description: 'The email subject of the report',
-    },
-    userEmail: {
-      type: 'string',
-      format: 'email',
-      description: 'The users email who we are sending the email to',
     },
     userId: {
       type: 'string',
@@ -93,7 +88,6 @@ export const schema = {
     'created',
     'updated',
     'type',
-    'userEmail',
     'roleTypeId',
     'reminderDate',
     'emailSubject',

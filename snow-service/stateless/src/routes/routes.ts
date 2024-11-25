@@ -1,12 +1,16 @@
 import { config } from '@config';
 import { Report } from '@dto/report';
 import { RoleType } from '@dto/role-type';
+import { User } from '@dto/user';
 import { ValidationError } from '@errors/validation-error';
-import { logger } from '@shared';
+import { logger, serviceErrorHandler } from '@shared';
 import { createReport } from '@use-cases/create-report';
 import { createRole } from '@use-cases/create-role';
+import { createUser } from '@use-cases/create-user';
 import { deleteRole } from '@use-cases/delete-role';
+import { deleteUser } from '@use-cases/delete-user';
 import { listRoles } from '@use-cases/list-roles';
+import { listUsers } from '@use-cases/list-users';
 import { AddOn } from 'atlassian-connect-express';
 import { Express, Request, Response } from 'express';
 import * as fs from 'fs';
@@ -85,31 +89,19 @@ export default function routes(app: Express, addon: AddOn) {
     addon.checkValidToken(),
     async (req: JiraRequest, res: Response) => {
       try {
-        if (
-          !req.body ||
-          !req.context ||
-          !req.context?.userAccountId ||
-          !req.context?.clientKey
-        ) {
+        if (!req.body || !req.context || !req.context?.clientKey) {
           throw new ValidationError('invalid payload or request');
         }
         const newReport = req.body;
-        const { userAccountId, clientKey } = req.context;
+        const { clientKey } = req.context;
 
-        logger.debug(
-          `userAccountId: ${userAccountId}, clientKey: ${clientKey}`,
-        );
+        logger.debug(`clientKey: ${clientKey}`);
 
-        const report: Report = await createReport(
-          newReport,
-          userAccountId,
-          clientKey,
-        );
+        const report: Report = await createReport(newReport, clientKey);
 
         res.send(report);
       } catch (error) {
-        logger.error(`Error storing data: ${error}`);
-        res.sendStatus(500);
+        serviceErrorHandler(error, res);
       }
     },
   );
@@ -129,8 +121,7 @@ export default function routes(app: Express, addon: AddOn) {
 
         res.send(role);
       } catch (error) {
-        logger.error(`Error storing data: ${error}`);
-        res.sendStatus(500);
+        serviceErrorHandler(error, res);
       }
     },
   );
@@ -169,8 +160,7 @@ export default function routes(app: Express, addon: AddOn) {
 
         res.send(roles);
       } catch (error) {
-        logger.error(`Error storing data: ${error}`);
-        res.sendStatus(500);
+        serviceErrorHandler(error, res);
       }
     },
   );
@@ -188,10 +178,68 @@ export default function routes(app: Express, addon: AddOn) {
 
         await deleteRole(clientKey, roleId);
 
-        res.sendStatus(204);
+        res.status(204).send({ message: 'Role deleted' });
       } catch (error) {
-        logger.error(`Error storing data: ${error}`);
-        res.sendStatus(500);
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.get(
+    '/v1/clients/:clientId/users',
+    addon.checkValidToken(),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body || !req.context || !req.context?.clientKey) {
+          throw new ValidationError('invalid payload or request');
+        }
+        const { clientKey } = req.context;
+
+        const users: User[] = await listUsers(clientKey);
+
+        res.send(users);
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.post(
+    '/v1/clients/:clientId/users',
+    addon.checkValidToken(),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body || !req.context || !req.context?.clientKey) {
+          throw new ValidationError('invalid payload or request');
+        }
+        const newUser = req.body;
+        const { clientKey } = req.context;
+
+        const user: User = await createUser(newUser, clientKey);
+
+        res.send(user);
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.delete(
+    '/v1/clients/:clientId/users/:userId',
+    addon.checkValidToken(),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        const { userId } = req.params;
+        if (!req.context || !req.context?.clientKey || !userId) {
+          throw new ValidationError('Invalid payload or request');
+        }
+        const { clientKey } = req.context;
+
+        await deleteUser(clientKey, userId);
+
+        res.status(204).send({ message: 'User deleted' });
+      } catch (error) {
+        serviceErrorHandler(error, res);
       }
     },
   );

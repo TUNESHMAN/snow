@@ -3,22 +3,13 @@ import { Entity } from '@dto/entity';
 export enum ContentTag {
   Status = 'status',
   Risks = 'risks',
-  Capacity = 'capacity',
-  Debt = 'debt',
-  Revenue = 'revenue',
-  Expansion = 'expansion',
-  Alignment = 'alignment',
-  Partnerships = 'partnerships',
-  Budget = 'budget',
-  Scope = 'scope',
+  Blockers = 'blockers',
+  Dependencies = 'dependencies',
   Sentiment = 'sentiment',
-  Timesheets = 'timesheets',
-  Invoiced = 'invoiced',
-  CashFlow = 'cashflow',
-  Satisfaction = 'satisfaction',
-  Deliverables = 'deliverables',
-  Feedback = 'feedback',
-  Quality = 'quality',
+  Milestones = 'milestones',
+  Budget = 'budget',
+  SprintStatus = 'sprintStatus',
+  SprintGoal = 'sprintGoal',
 }
 
 export type BaseRoleType = {
@@ -33,55 +24,27 @@ export const baseRoleTypes: BaseRoleType[] = [
   {
     id: '99d81e02-c751-4019-9b55-ab20c29986fe',
     name: 'CTO',
-    content: [
-      ContentTag.Status,
-      ContentTag.Risks,
-      ContentTag.Capacity,
-      ContentTag.Debt,
-    ],
+    content: [ContentTag.Status, ContentTag.Risks],
   },
   {
     id: 'dd4358c4-3d14-4fd0-a89d-80689148d6c1',
     name: 'CBO',
-    content: [
-      ContentTag.Revenue,
-      ContentTag.Expansion,
-      ContentTag.Alignment,
-      ContentTag.Partnerships,
-      ContentTag.Risks,
-    ],
+    content: [ContentTag.Risks],
   },
   {
     id: '2a58b07c-ab03-4199-888d-401cca567467',
     name: 'CEO',
-    content: [
-      ContentTag.Status,
-      ContentTag.Budget,
-      ContentTag.Scope,
-      ContentTag.Sentiment,
-    ],
+    content: [ContentTag.Status, ContentTag.Budget, ContentTag.Sentiment],
   },
   {
     id: 'ae25979c-f0a1-4162-bed1-2866770f255d',
     name: 'CFO',
-    content: [
-      ContentTag.Timesheets,
-      ContentTag.Budget,
-      ContentTag.Invoiced,
-      ContentTag.CashFlow,
-      ContentTag.Risks,
-    ],
+    content: [ContentTag.Budget, ContentTag.Risks],
   },
   {
     id: 'ff477884-f1a6-4594-a0a7-20c858d0278d',
     name: 'CCO',
-    content: [
-      ContentTag.Satisfaction,
-      ContentTag.Deliverables,
-      ContentTag.Feedback,
-      ContentTag.Quality,
-      ContentTag.Risks,
-    ],
+    content: [ContentTag.Risks],
   },
 ];
 

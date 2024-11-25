@@ -1,11 +1,10 @@
 {
   "id": "b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb",
-  "pk": "USER#f65e7d8c-18d2-4a69-9214-1f093ba4675a",
+  "pk": "CLIENT#f65e7d8c-18d2-4a69-9214-1f093ba4675a",
   "sk": "REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb",
   "reminderDate": "2024-11-15T14:30:00Z",
   "type": "REPORT",
   "emailSubject": "Snow Report",
-  "userEmail": "user@example.com",
   "created": "2024-10-21T12:00:00Z",
   "updated": "2024-10-21T12:30:00Z",
   "roleTypeId": "f8a1c7e9-3bb8-4b61-b3c9-1b46df8e5b97",

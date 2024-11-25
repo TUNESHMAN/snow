@@ -51,6 +51,11 @@
   border-bottom: none !important;
 }
 
+.create-roles-page,
+.create-recipients-page {
+  height: 800px;
+}
+
 .ltn-page {
   min-height: 800px;
 }
@@ -59,7 +64,8 @@
   padding-bottom: 20px;
 }
 
-.role-content {
+.role-content,
+.recipient-content {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -67,32 +73,38 @@
   gap: 10px;
 }
 
-.roles-table td {
+.roles-table td,
+.recipients-table td {
   border: none !important;
 }
 
-.role-action-heading {
+.role-action-heading,
+.recipients-action-heading {
   padding-left: 30px !important;
 }
 
-.role-name img {
+.role-name img,
+.recipient-name img {
   width: 20px;
   vertical-align: bottom;
   margin-right: 10px;
 }
 
-.role-action img {
+.role-action img,
+.recipient-action img {
   width: 15px;
   height: 15px;
   margin-top: 2px;
   cursor: pointer;
 }
 
-.role-action img:nth-of-type(1) {
+.role-action img:nth-of-type(1),
+.recipient-action img:nth-of-type(1) {
   margin-right: 40px;
 }
 
-.role-content span {
+.role-content span,
+.recipient-content span {
   min-width: 46px;
   height: 20px;
   background: #ffe380;

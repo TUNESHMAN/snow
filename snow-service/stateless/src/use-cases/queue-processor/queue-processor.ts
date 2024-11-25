@@ -90,6 +90,10 @@ export async function queueProcessorUseCase(
     `${client.id}/${report.userId}/${report.id}.txt`,
     content,
   );
+  logger.info(
+    'Report added to S3:',
+    `${client.id}/${report.userId}/${report.id}.txt`,
+  );
 
   await publishMessage(emailQueueUrl, report);
 

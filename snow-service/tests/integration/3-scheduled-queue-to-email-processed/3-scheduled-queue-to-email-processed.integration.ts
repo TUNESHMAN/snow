@@ -39,7 +39,6 @@ describe('3-scheduled-queue-to-email-processed', () => {
       sk: `REPORT#${id}`,
       reminderDate: getISOString(),
       type: Entity.Report,
-      userEmail: 'lee.gilmore@leighton.com',
       emailSubject: 'Snow Report',
       created: '2024-10-21T12:00:00Z',
       updated: '2024-10-21T12:30:00Z',

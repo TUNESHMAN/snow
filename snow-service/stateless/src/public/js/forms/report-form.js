@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
     (user) => {
       const option = document.createElement('option');
       option.value = user.id; // Set the value to user ID
-      option.textContent = user.name; // Set the display text to user name
+      option.textContent = user.firstName; // Set the display text to user name
       return option;
     },
     'Choose recipients...',

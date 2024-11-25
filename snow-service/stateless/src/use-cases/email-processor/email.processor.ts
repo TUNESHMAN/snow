@@ -1,10 +1,11 @@
-import { upsert } from '@adapters/secondary/database-adapter';
+import { getById, upsert } from '@adapters/secondary/database-adapter';
 import { sendEmail } from '@adapters/secondary/email-adapter';
 import { deleteObject, getObject } from '@adapters/secondary/s3-adapter';
 import { config } from '@config';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
+import { User } from '@dto/user';
 import { ValidationError } from '@errors/validation-error';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
 import { getISOString, logger, schemaValidator } from '@shared';
@@ -45,12 +46,12 @@ export async function emailProcessorUseCase(
     if (!emailBody) {
       throw new ValidationError('no email body');
     }
-    await sendEmail(
-      fromEmailAddress,
-      [report.userEmail],
-      emailSubject,
-      emailBody,
+    const user = await getById<User>(
+      { pk: `CLIENT#${report.clientId}`, sk: `USER#${report.userId}` },
+      serviceTableName,
     );
+
+    await sendEmail(fromEmailAddress, [user.email], emailSubject, emailBody);
   } else {
     logger.debug(
       `not sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
