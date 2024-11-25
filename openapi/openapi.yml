@@ -219,7 +219,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/User'
+              $ref: '#/components/schemas/CreateUser'
       responses:
         '201':
           description: User created
@@ -292,8 +292,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CommunicationPreferences'
-
+                type: array
+                items:
+                  type: string
   # clients
   /v1/clients/{clientId}/:
     get:
@@ -496,8 +497,6 @@ components:
     CreateUser:
       type: object
       properties:
-        id:
-          type: string
         firstName:
           type: string
         surname:
@@ -505,10 +504,6 @@ components:
         email:
           type: string
         jiraUserId:
-          type: string
-        created:
-          type: string
-        updated:
           type: string
         communicationPreferences:
           type: array
@@ -554,19 +549,6 @@ components:
           type: string
         updated:
           type: string
-
-    Project:
-      type: object
-      properties:
-        id:
-          type: string
-        created:
-          type: string
-        updated:
-          type: string
-        type:
-          type: string
-
     Feedback:
       type: object
       properties:
@@ -589,15 +571,3 @@ components:
           type: integer
           format: int32
           description: Rating provided in the feedback
-
-    CommunicationPreferences:
-      type: object
-      properties:
-        id:
-          type: string
-        created:
-          type: string
-        updated:
-          type: string
-        type:
-          type: string

@@ -11,6 +11,7 @@ import { createUser } from '@use-cases/create-user';
 import { deleteReport } from '@use-cases/delete-report';
 import { deleteRole } from '@use-cases/delete-role';
 import { deleteUser } from '@use-cases/delete-user';
+import { getCommunicationPreferences } from '@use-cases/get-communication-preferences';
 import { getReport } from '@use-cases/get-report';
 import { listReports } from '@use-cases/list-reports';
 import { listRoles } from '@use-cases/list-roles';
@@ -401,6 +402,27 @@ export default function routes(app: Express, addon: AddOn) {
         await deleteUser(clientId, userId);
 
         res.status(204).send('User deleted');
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.get(
+    '/v1/clients/:clientId/communication-preferences',
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        const { clientId } = req.params;
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const preferences: string[] = getCommunicationPreferences(clientId);
+
+        res.send(preferences);
       } catch (error) {
         serviceErrorHandler(error, res);
       }

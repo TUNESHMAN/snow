@@ -11,6 +11,7 @@ An AI-powered JIRA extension that delivers personalised project progress summari
 - [Configuration Files](#configuration-files)
 - [Installing the App in Jira](#installing-the-app-in-jira)
 - [Testing](#testing)
+- [Postman](#postman)
 - [Todo List](#todo-list)
 
 ## Getting Started
@@ -282,12 +283,13 @@ Testing in the repo is split between:
 - **int tests** (specific to secondary adapters) (`npm run test:int or test:int:watch`) - this is specifically testing the secondary adapters against services.
 - **unit tests** (`npm run test or test:watch`) - this is the running of the unit tests.
 
-## Todo List
+## Postman
 
-- [ ] Ensure Cors options are per stage.
-- [x] Added API proxy integration
-- [ ] Replace console logs with Logger.
-- [ ] Use the Progressive Lambda construct and ensure for develop and ephermeral it is set as all at once deploy.
+We have a Postman file in our repo here: `postman/snow-service.postman_collection.json` which allows us to hit the relevant API endpoints.
+
+In order to do this, we have a switch in the `routes` file which removes the API token validation middleware if the main `service` lambda function lambdalith has the evnvironment variable `DEVELOPMENT_MODE` set to `true`.
+
+> Note: This is only to be used in ephemeral environments whilst in development.
 
 ## UI Testing and Development with Storybook
 
