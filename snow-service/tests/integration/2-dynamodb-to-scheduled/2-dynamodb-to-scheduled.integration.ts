@@ -24,7 +24,7 @@ describe('dynamodb-to-scheduled', () => {
 
     // arrange
     const id = generateRandomId();
-    const userId = '5c5a107b4f37f144ac730781';
+    const userId = '4d8f0e97-6365-452a-9ba0-ab4219029f3c';
     const clientId = 'd7c6269c-ce8e-35c3-8860-9b5dccf82f15';
 
     const report: Report = {

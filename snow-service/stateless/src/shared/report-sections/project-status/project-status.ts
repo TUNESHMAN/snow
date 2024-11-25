@@ -28,7 +28,7 @@ export function createProjectStatusPrompt(
             summary value
             comments summary
             </rule>
-            <rule>Only return the results without any explanations or preamble</rule>
+            <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
         </rules>
 
         Data: ${sanitizedData}
