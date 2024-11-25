@@ -223,4 +223,60 @@ export default function routes(app: Express, addon: AddOn) {
       }
     },
   );
+
+  app.get(
+    '/v1/clients/:clientId/reports',
+    addon.checkValidToken(),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body || !req.context || !req.context?.clientKey) {
+          throw new ValidationError('invalid payload or request');
+        }
+        // const { clientKey } = req.context;
+
+        const reports = [
+          {
+            emailTitleSubject: 'CTO: Technical status & key metrics',
+            frequency: 'Weekly',
+            role: 'CTO',
+            projects: ['1345', '1061'],
+            recipients: ['teamlead@example.com', 'manager@example.com'],
+          },
+          {
+            emailTitleSubject: 'CEO: Key status & insights',
+            frequency: 'Monthly',
+            role: 'CEO',
+            projects: ['1345', '1061'],
+            recipients: ['manager@example.com', 'hr@example.com'],
+          },
+          {
+            emailTitleSubject: 'CCO: Key status & insights',
+            frequency: 'Fortnightly',
+            role: 'CCO',
+            projects: ['1345', '1061'],
+            recipients: ['it.support@example.com', 'operations@example.com'],
+          },
+          {
+            emailTitleSubject: 'CFO: Budget & key milestones',
+            frequency: 'Weekly',
+            role: 'CFO',
+            projects: ['1345', '1061', '2033'],
+            recipients: ['marketing@example.com', 'strategy@example.com'],
+          },
+          {
+            emailTitleSubject: 'CBO: Key metrics & updates',
+            frequency: 'Fortnightly',
+            role: 'CBO',
+            projects: ['1345', '1856'],
+            recipients: ['sales@example.com', 'manager@example.com'],
+          },
+        ];
+
+        res.send(reports);
+      } catch (error) {
+        logger.error(`Error storing data: ${error}`);
+        res.sendStatus(500);
+      }
+    },
+  );
 }
