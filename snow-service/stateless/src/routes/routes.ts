@@ -1,9 +1,11 @@
 import { config } from '@config';
+import { Report } from '@dto/report';
 import { RoleType } from '@dto/role-type';
 import { User } from '@dto/user';
 import { ForbiddenError } from '@errors/forbidden-error';
 import { ValidationError } from '@errors/validation-error';
 import { logger, serviceErrorHandler } from '@shared';
+import { createReport } from '@use-cases/create-report';
 import { createRole } from '@use-cases/create-role';
 import { createUser } from '@use-cases/create-user';
 import { deleteReport } from '@use-cases/delete-report';
@@ -129,10 +131,6 @@ export default function routes(app: Express, addon: AddOn) {
       res.render('report.hbs');
     },
   );
-
-  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
-    res.render('roles.hbs');
-  });
 
   app.post(
     '/v1/clients/:clientId/reports',
@@ -283,26 +281,6 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
-  // app.get(
-  //   '/v1/clients/:clientId/reports',
-  //   addon.checkValidToken(),
-  //   async (req: JiraRequest, res: Response) => {
-  //     try {
-  //       if (!req.context || !req.context?.clientKey) {
-  //         throw new ValidationError('invalid payload or request');
-  //       }
-  //       const { clientKey } = req.context;
-
-  //       const reports: Report[] = await listReports(clientKey);
-
-  //       res.send(reports);
-  //     } catch (error) {
-  //       logger.error(`Error storing data: ${error}`);
-  //       res.sendStatus(500);
-  //     }
-  //   },
-  // );
-
   app.get(
     '/v1/clients/:clientId/roles',
     addTokenCheck(addon, developmentMode),
@@ -421,68 +399,6 @@ export default function routes(app: Express, addon: AddOn) {
         res.status(204).send('User deleted');
       } catch (error) {
         serviceErrorHandler(error, res);
-      }
-    },
-  );
-
-  app.get(
-    '/v1/clients/:clientId/reports',
-    addon.checkValidToken(),
-    async (req: JiraRequest, res: Response) => {
-      try {
-        if (!req.body || !req.context || !req.context?.clientKey) {
-          throw new ValidationError('invalid payload or request');
-        }
-        // const { clientKey } = req.context;
-
-        const reports = [
-          {
-            id: '9d81d1ec-712c-4d5f-a45e-812f5a92a64a',
-            emailTitleSubject: 'CTO: Technical status & key metrics',
-            frequency: 'Weekly',
-            role: 'CTO',
-            projects: ['1345', '1061'],
-            recipients: ['teamlead@example.com', 'manager@example.com'],
-          },
-          {
-            id: 'de6d5a56-28dc-4b1b-96b1-68c238273e62',
-            emailTitleSubject: 'CEO: Key status & insights',
-            frequency: 'Monthly',
-            role: 'CEO',
-            projects: ['1345', '1061'],
-            recipients: ['manager@example.com', 'hr@example.com'],
-          },
-          {
-            id: '65b857cf-28ff-43e8-8e68-cb967cd003b3',
-            emailTitleSubject: 'CCO: Key status & insights',
-            frequency: 'Fortnightly',
-            role: 'CCO',
-            projects: ['1345', '1061'],
-            recipients: ['it.support@example.com', 'operations@example.com'],
-          },
-
-          {
-            id: '78423df2-2e22-42d3-b64b-bdf55a63b5af',
-            emailTitleSubject: 'CFO: Budget & key milestones',
-            frequency: 'Weekly',
-            role: 'CFO',
-            projects: ['1345', '1061', '2033'],
-            recipients: ['marketing@example.com', 'strategy@example.com'],
-          },
-          {
-            id: '4a03aa85-1a9d-4df1-b6e8-b83f37bc1259',
-            emailTitleSubject: 'CBO: Key metrics & updates',
-            frequency: 'Fortnightly',
-            role: 'CBO',
-            projects: ['1345', '1856'],
-            recipients: ['sales@example.com', 'manager@example.com'],
-          },
-        ];
-
-        res.send(reports);
-      } catch (error) {
-        logger.error(`Error storing data: ${error}`);
-        res.sendStatus(500);
       }
     },
   );
