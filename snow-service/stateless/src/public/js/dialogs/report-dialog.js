@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
    * @param {string} defaultText - (Optional) The default option text to show.
    */
 
-  async function populateSelectElement (
+  async function populateSelectElement(
     selectElementId,
     apiUrl,
     optionBuilder,
@@ -384,13 +384,10 @@ document.addEventListener('DOMContentLoaded', function () {
             ${recipientsHtml}
           </aui-avatar-group>
         </td>
-        <td class='ltn-table-label'>
-          <img src='/images/edit-logo.svg' alt='edit icon' />
-        </td>
-        <td class='ltn-table-label'>
-          <img src='/images/delete-logo.svg' alt='delete icon' />
-        </td>
-      </tr>`);
+        <td class="report-action">
+          <img src='/images/edit-icon.svg' alt='edit icon' />
+          <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+        </td>`);
     });
   }
 
