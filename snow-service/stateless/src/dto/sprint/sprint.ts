@@ -1,4 +1,3 @@
-// TODO: Need to add the sprint request object as well
 export type SprintDataResponse = {
   sprintInformation: SprintInformation;
   sprintIssues: SprintIssue[];

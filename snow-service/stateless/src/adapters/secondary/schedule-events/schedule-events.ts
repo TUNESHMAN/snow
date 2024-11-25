@@ -5,11 +5,16 @@ import {
   DeleteScheduleCommand,
   DeleteScheduleCommandOutput,
   FlexibleTimeWindowMode,
+  GetScheduleCommand,
+  GetScheduleCommandOutput,
   SchedulerClient,
   ScheduleState,
+  UpdateScheduleCommand,
+  UpdateScheduleCommandOutput,
 } from '@aws-sdk/client-scheduler';
 
 import { formatISODatetimeForScheduler } from '@shared/date-utils';
+import { logger } from '@shared/logger';
 
 const client = new SchedulerClient({});
 
@@ -77,5 +82,64 @@ export async function deleteScheduledEvent(
       GroupName: scheduleGroupName,
     }),
   );
+  return result;
+}
+
+export async function getScheduledEvent(
+  eventId: string,
+  scheduleGroupName: string,
+): Promise<GetScheduleCommandOutput | null> {
+  try {
+    const result = await client.send(
+      new GetScheduleCommand({
+        Name: eventId,
+        GroupName: scheduleGroupName,
+      }),
+    );
+    return result;
+  } catch (error) {
+    logger.debug(`schedule does not exist`);
+    return null;
+  }
+}
+
+export async function updateScheduledEvent({
+  eventId,
+  event,
+  destinationQueueArn,
+  scheduleRoleArn,
+  scheduleGroupName,
+  destinationDeadLetterQueueArn,
+  reportDate,
+  enabled,
+  reportDateCron,
+  endDate,
+}: ScheduleEventInput): Promise<UpdateScheduleCommandOutput> {
+  let scheduleExpression = reportDateCron
+    ? `cron(${reportDateCron})`
+    : `at(${formatISODatetimeForScheduler(reportDate)})`;
+
+  const result = await client.send(
+    new UpdateScheduleCommand({
+      Name: eventId,
+      GroupName: scheduleGroupName,
+      State: enabled ? ScheduleState.ENABLED : ScheduleState.DISABLED,
+      ActionAfterCompletion: ActionAfterCompletion.DELETE,
+      Target: {
+        RoleArn: scheduleRoleArn,
+        Arn: destinationQueueArn,
+        Input: JSON.stringify(event),
+        DeadLetterConfig: { Arn: destinationDeadLetterQueueArn },
+      },
+      FlexibleTimeWindow: {
+        Mode: FlexibleTimeWindowMode.OFF,
+      },
+      Description: `${eventId} was created.`,
+      ScheduleExpression: scheduleExpression,
+      StartDate: new Date(reportDate),
+      EndDate: endDate ? new Date(endDate) : undefined,
+    }),
+  );
+
   return result;
 }

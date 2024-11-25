@@ -404,8 +404,10 @@ export class SnowStatelessStack extends CustomStack {
       initialPolicy: [
         new iam.PolicyStatement({
           actions: [
+            'scheduler:GetSchedule',
             'scheduler:CreateSchedule',
             'scheduler:DeleteSchedule',
+            'scheduler:UpdateSchedule',
             'iam:PassRole',
             'scheduler:CreateScheduleGroup',
           ],

@@ -1,7 +1,9 @@
 import { deleteItem, upsert } from '@adapters/secondary/database-adapter';
 import {
   deleteScheduledEvent,
+  getScheduledEvent,
   scheduleEvent,
+  updateScheduledEvent,
 } from '@adapters/secondary/schedule-events';
 import { config } from '@config';
 import { Entity } from '@dto/entity';
@@ -83,8 +85,43 @@ export async function processStreamUseCase(
         );
         break;
       case 'update':
-        // TODO - check if one exists before updating as it may be a one off
-        await deleteScheduledEvent(report.id, scheduleGroupName);
+        const scheduleToUpdateExists = await getScheduledEvent(
+          report.id,
+          scheduleGroupName,
+        );
+
+        if (scheduleToUpdateExists) {
+          logger.debug(
+            `scheduled event already exists for reportId: ${report.id}, so updating it`,
+          );
+
+          await updateScheduledEvent({
+            eventId: report.id,
+            event: report,
+            destinationQueueArn,
+            scheduleRoleArn,
+            scheduleGroupName,
+            destinationDeadLetterQueueArn,
+            reportDate: report.reminderDate,
+            enabled: true,
+            reportDateCron: report.reminderDateCron ?? undefined,
+          });
+        } else {
+          logger.debug(
+            `scheduled event does not exist for reportId: ${report.id}, so creating it`,
+          );
+          await scheduleEvent({
+            eventId: report.id,
+            event: report,
+            destinationQueueArn,
+            scheduleRoleArn,
+            scheduleGroupName,
+            destinationDeadLetterQueueArn,
+            reportDate: report.reminderDate,
+            enabled: true,
+            reportDateCron: report.reminderDateCron ?? undefined,
+          });
+        }
 
         const amendedAuditRecord = createAuditRecord(
           report,
@@ -92,24 +129,25 @@ export async function processStreamUseCase(
         );
 
         await handleUpsertAuditRecord(amendedAuditRecord);
-
-        // TODO - change this to an update event
-        await scheduleEvent({
-          eventId: report.id,
-          event: report,
-          destinationQueueArn,
-          scheduleRoleArn,
-          scheduleGroupName,
-          destinationDeadLetterQueueArn,
-          reportDate: report.reminderDate,
-          enabled: true,
-          reportDateCron: report.reminderDateCron ?? undefined,
-        });
-
         logger.info(`Report updated and rescheduled for ID ${report.id}.`);
         break;
       case 'delete':
-        await deleteScheduledEvent(report.id, scheduleGroupName);
+        const scheduleToDeleteExists = await getScheduledEvent(
+          report.id,
+          scheduleGroupName,
+        );
+
+        if (scheduleToDeleteExists) {
+          logger.debug(
+            `schedule exists with reportId: ${report.id}, so deleting it`,
+          );
+
+          await deleteScheduledEvent(report.id, scheduleGroupName);
+        } else {
+          logger.debug(
+            `schedule does not exist with reportId: ${report.id}, so ignoring it`,
+          );
+        }
 
         await deleteItem(serviceTableName, {
           pk: `CLIENT#${report.clientId}`,
