@@ -107,4 +107,10 @@ export const config = convict({
     default: '',
     env: 'REPORT_BUCKET_NAME',
   },
+  developmentMode: {
+    doc: 'whether or not we are in development mode',
+    format: Boolean,
+    default: false,
+    env: 'DEVELOPMENT_MODE',
+  },
 }).validate({ allowed: 'strict' });

@@ -359,8 +359,8 @@ document.addEventListener('DOMContentLoaded', function () {
           request.setRequestHeader('Authorization', 'JWT ' + token);
         },
         data: JSON.stringify({
-          name: data.firstName,
-          name: data.surname,
+          firstName: data.firstName,
+          surname: data.surname,
           email: data.email,
           jiraUserId: data.jiraUserId,
           communicationPreferences: data.communicationPreferences.split(',')

@@ -1,9 +1,13 @@
-import { upsert } from '@adapters/secondary/database-adapter';
-import { scheduleEvent } from '@adapters/secondary/schedule-events';
+import { deleteItem, upsert } from '@adapters/secondary/database-adapter';
+import {
+  deleteScheduledEvent,
+  scheduleEvent,
+} from '@adapters/secondary/schedule-events';
 import { config } from '@config';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
+import { ValidationError } from '@errors/validation-error';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
 import { getISOString, logger, schemaValidator } from '@shared';
 import { v4 as uuid } from 'uuid';
@@ -16,68 +20,118 @@ const destinationDeadLetterQueueArn = config.get(
 );
 const serviceTableName = config.get('serviceTableName');
 
-export async function processStreamUseCase(report: Report): Promise<Report> {
-  const createdAuditRecordId = uuid();
-  const createdDate = getISOString();
-
-  const createdAuditRecord: ReportAudit = {
-    id: createdAuditRecordId,
-    pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#REPORTAUDIT#${createdAuditRecordId}`,
+const createAuditRecord = (
+  report: Report,
+  status: ReportAuditStatuses,
+): ReportAudit => {
+  const id = uuid();
+  const date = getISOString();
+  return {
+    id,
+    pk: `REPORT#${report.id}`,
+    sk: `REPORTAUDIT#${id}`,
     reportId: report.id,
     type: Entity.ReportAudit,
-    status: ReportAuditStatuses.Created,
-    created: createdDate,
-    updated: createdDate,
+    status,
+    created: date,
+    updated: date,
   };
+};
 
-  schemaValidator(reportAuditSchema, createdAuditRecord);
+const handleUpsertAuditRecord = async (
+  auditRecord: ReportAudit,
+): Promise<void> => {
+  schemaValidator(reportAuditSchema, auditRecord);
+  await upsert<ReportAudit>(auditRecord, serviceTableName, auditRecord.id);
+};
 
-  await upsert<ReportAudit>(
-    createdAuditRecord,
-    serviceTableName,
-    createdAuditRecord.id,
-  );
+export async function processStreamUseCase(
+  report: Report,
+  action: 'create' | 'update' | 'delete',
+): Promise<Report> {
+  try {
+    switch (action) {
+      case 'create':
+        const createdAuditRecord = createAuditRecord(
+          report,
+          ReportAuditStatuses.Created,
+        );
+        await handleUpsertAuditRecord(createdAuditRecord);
 
-  await scheduleEvent({
-    eventId: report.id,
-    event: report,
-    destinationQueueArn: destinationQueueArn,
-    scheduleRoleArn: scheduleRoleArn,
-    scheduleGroupName: scheduleGroupName,
-    destinationDeadLetterQueueArn: destinationDeadLetterQueueArn,
-    reportDate: report.reminderDate,
-    enabled: true,
-    reportDateCron: report.reminderDateCron
-      ? report.reminderDateCron
-      : undefined,
-  });
+        await scheduleEvent({
+          eventId: report.id,
+          event: report,
+          destinationQueueArn: destinationQueueArn,
+          scheduleRoleArn: scheduleRoleArn,
+          scheduleGroupName: scheduleGroupName,
+          destinationDeadLetterQueueArn: destinationDeadLetterQueueArn,
+          reportDate: report.reminderDate,
+          enabled: true,
+          reportDateCron: report.reminderDateCron
+            ? report.reminderDateCron
+            : undefined,
+        });
 
-  const scheduledAuditRecordId = uuid();
-  const scheduledDate = getISOString();
+        const scheduledAuditRecord = createAuditRecord(
+          report,
+          ReportAuditStatuses.Scheduled,
+        );
+        await handleUpsertAuditRecord(scheduledAuditRecord);
 
-  const scheduledAuditRecord: ReportAudit = {
-    id: scheduledAuditRecordId,
-    pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#REPORTAUDIT#${scheduledAuditRecordId}`,
-    reportId: report.id,
-    type: Entity.ReportAudit,
-    status: ReportAuditStatuses.Scheduled,
-    created: scheduledDate,
-    updated: scheduledDate,
-  };
+        logger.info(
+          `report scheduled for id ${report.id} for date ${report.reminderDate}`,
+        );
+        break;
+      case 'update':
+        // TODO - check if one exists before updating as it may be a one off
+        await deleteScheduledEvent(report.id, scheduleGroupName);
 
-  schemaValidator(reportAuditSchema, createdAuditRecord);
+        const amendedAuditRecord = createAuditRecord(
+          report,
+          ReportAuditStatuses.Amended,
+        );
 
-  await upsert<ReportAudit>(
-    scheduledAuditRecord,
-    serviceTableName,
-    scheduledAuditRecord.id,
-  );
+        await handleUpsertAuditRecord(amendedAuditRecord);
 
-  logger.info(
-    `report scheduled for id ${report.id} for date ${report.reminderDate}`,
-  );
+        // TODO - change this to an update event
+        await scheduleEvent({
+          eventId: report.id,
+          event: report,
+          destinationQueueArn,
+          scheduleRoleArn,
+          scheduleGroupName,
+          destinationDeadLetterQueueArn,
+          reportDate: report.reminderDate,
+          enabled: true,
+          reportDateCron: report.reminderDateCron ?? undefined,
+        });
 
-  return report;
+        logger.info(`Report updated and rescheduled for ID ${report.id}.`);
+        break;
+      case 'delete':
+        await deleteScheduledEvent(report.id, scheduleGroupName);
+
+        await deleteItem(serviceTableName, {
+          pk: `CLIENT#${report.clientId}`,
+          sk: `REPORT#${report.id}`,
+        });
+
+        const deletedAuditRecord = createAuditRecord(
+          report,
+          ReportAuditStatuses.Deleted,
+        );
+        await handleUpsertAuditRecord(deletedAuditRecord);
+
+        logger.info(
+          `Report and associated events deleted for ID ${report.id}.`,
+        );
+        break;
+      default:
+        throw new ValidationError(`action type not know: ${action}`);
+    }
+    return report;
+  } catch (error) {
+    logger.error(`error processing report: ${error}`);
+    throw error;
+  }
 }

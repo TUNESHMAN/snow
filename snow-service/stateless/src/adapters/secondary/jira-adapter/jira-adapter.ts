@@ -1,7 +1,6 @@
 import { config } from '@config';
 import { Client } from '@dto/client';
 import { BoardsResponse, Epic, EpicsResponse, Issue, Sprint } from '@dto/jira';
-import { Report } from '@dto/report';
 import { SprintDataResponse } from '@dto/sprint';
 import { logger } from '@shared';
 import { transformSprintData } from '@shared/mappers';
@@ -147,9 +146,9 @@ export const getAllBoards = async (
 export const getSprint = async (
   token: string,
   client: Client,
-  report: Report,
   boardId: number,
   sprintId: number,
+  jiraUserId: string,
 ): Promise<SprintDataResponse> => {
   try {
     const sprintResponse: Record<string, any> = await get(
@@ -157,7 +156,7 @@ export const getSprint = async (
       `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status`,
       client,
       0,
-      report.userId,
+      jiraUserId,
     );
 
     return transformSprintData(sprintResponse);
@@ -170,19 +169,25 @@ export const getSprint = async (
 export const getPreviousSprintIssues = async (
   token: string,
   client: Client,
-  report: Report,
   projectKey: string,
+  jiraUserId: string,
 ): Promise<SprintDataResponse> => {
   try {
-    const boardId = await getBoardId(token, client, report, projectKey);
+    const boardId = await getBoardId(token, client, projectKey, jiraUserId);
     const previousSprintId = await getPreviousSprintId(
       token,
       client,
-      report,
       boardId,
+      jiraUserId,
     );
 
-    return await getSprint(token, client, report, boardId, previousSprintId);
+    return await getSprint(
+      token,
+      client,
+      boardId,
+      previousSprintId,
+      jiraUserId,
+    );
   } catch (error) {
     logger.error(`error fetching sprints: ${error}`);
     throw error;
@@ -192,8 +197,8 @@ export const getPreviousSprintIssues = async (
 export const getBoardId = async (
   token: string,
   client: Client,
-  report: Report,
   projectKey: string,
+  jiraUserId: string,
 ): Promise<number> => {
   try {
     const boardsResponse: BoardsResponse = await get(
@@ -201,7 +206,7 @@ export const getBoardId = async (
       `rest/agile/1.0/board?projectKeyOrId=${projectKey}`,
       client,
       0,
-      report.userId,
+      jiraUserId,
     );
 
     const boardId = boardsResponse.values[0].id;
@@ -216,8 +221,8 @@ export const getBoardId = async (
 export const getPreviousSprintId = async (
   token: string,
   client: Client,
-  report: Report,
   boardId: number,
+  jiraUserId: string,
 ): Promise<number> => {
   try {
     const sprintsResponse: Record<string, any> = await get(
@@ -225,7 +230,7 @@ export const getPreviousSprintId = async (
       `rest/agile/1.0/board/${boardId}/sprint`,
       client,
       0,
-      report.userId,
+      jiraUserId,
     );
     const closedSprints = sprintsResponse.values.filter(
       (sprint: Sprint) => sprint.state === 'closed',
@@ -243,21 +248,21 @@ export const getPreviousSprintId = async (
 export const getEpics = async (
   token: string,
   client: Client,
-  report: Report,
   projectKey: string,
+  jiraUserId: string,
 ): Promise<Epic[]> => {
   try {
-    const boardId = await getBoardId(token, client, report, projectKey);
+    const boardId = await getBoardId(token, client, projectKey, jiraUserId);
     const epicsResponse: EpicsResponse = await get(
       token,
       `rest/agile/1.0/board/${boardId}/epic`,
       client,
       0,
-      report.userId,
+      jiraUserId,
     );
     const epics: Epic[] = [];
     for (const epic of epicsResponse.values) {
-      const issue = await getIssue(token, client, report, epic.id);
+      const issue = await getIssue(token, client, epic.id, jiraUserId);
       const updatedEpic = { ...epic, comment: issue.fields.comment };
       epics.push(updatedEpic);
     }
@@ -272,8 +277,8 @@ export const getEpics = async (
 export const getIssue = async (
   token: string,
   client: Client,
-  report: Report,
   issueId: number,
+  jiraUserId: string,
 ): Promise<Issue> => {
   try {
     const issueResponse: Issue = await get(
@@ -281,7 +286,7 @@ export const getIssue = async (
       `rest/agile/1.0/issue/${issueId}?fields=comment`,
       client,
       0,
-      report.userId,
+      jiraUserId,
     );
 
     return issueResponse;

@@ -10,11 +10,11 @@ import { v4 as uuid } from 'uuid';
 
 const serviceTableName = config.get('serviceTableName');
 
-export const createReport = async (report: Report, clientKey: string) => {
+export const createReport = async (report: Report, clientId: string) => {
   const reportId = uuid();
   const createdDate = getISOString();
   const currentDate = new Date();
-  const futureDate = new Date(currentDate.getTime() - 6 * 20000);
+  const futureDate = new Date(currentDate.getTime() - 6 * 20000); // TODO - this needs to be the actual report date on the request
   const isoString = futureDate.toISOString();
 
   if (!report.projectIds.length) {
@@ -23,7 +23,7 @@ export const createReport = async (report: Report, clientKey: string) => {
 
   const newReport: Report = {
     id: reportId,
-    pk: `CLIENT#${clientKey}`,
+    pk: `CLIENT#${clientId}`,
     sk: `REPORT#${reportId}`,
     reminderDate: isoString,
     type: Entity.Report,
@@ -32,7 +32,7 @@ export const createReport = async (report: Report, clientKey: string) => {
     sendEmail: true,
     roleTypeId: report.roleTypeId,
     userId: report.userId,
-    clientId: clientKey,
+    clientId: clientId,
     emailSubject: report.emailSubject,
     projectIds: report.projectIds,
   };

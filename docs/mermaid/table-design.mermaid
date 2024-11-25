@@ -1,0 +1,62 @@
+erDiagram
+    CLIENT ||--o{ USER : has
+    CLIENT ||--o{ REPORT : has
+    CLIENT ||--o{ ROLE : defines
+    REPORT }o--|| ROLE : "associated with"
+    REPORT ||--o{ RECIPIENT : "shared with"
+    REPORT ||--o{ REPORT_AUDIT : "has"
+    USER ||--o{ RECIPIENT : "receives"
+    USER ||--o{ FEEDBACK : "has"
+
+    CLIENT {
+        string clientId PK
+        string created
+        string updated
+    }
+
+    USER {
+        string userId PK
+        string clientId FK
+        string created
+        string updated
+        string[] personaTags
+    }
+
+    ROLE {
+        string roleId PK
+        string clientId FK
+        string created
+        string updated
+    }
+
+    REPORT {
+        string reportId PK
+        string clientId FK
+        string roleId FK
+        string[] projectIds
+        string created
+        string updated
+    }
+
+    RECIPIENT {
+        string recipientId PK
+        string reportId FK
+        string userId FK
+        string created
+        string updated
+    }
+
+    FEEDBACK {
+        string feedbackId PK
+        string userId FK
+        string created
+        string updated
+    }
+
+    REPORT_AUDIT {
+        string auditId PK
+        string reportId FK
+        string status
+        string created
+        string updated
+    }

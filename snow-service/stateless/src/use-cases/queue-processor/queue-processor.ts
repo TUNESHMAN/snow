@@ -8,6 +8,7 @@ import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
 import { ContentTag, RoleType } from '@dto/role-type';
+import { User } from '@dto/user';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
 import { getISOString, schemaValidator } from '@shared';
 import { filterEpicData } from '@shared/filters/filter-epics';
@@ -32,7 +33,6 @@ export async function queueProcessorUseCase(
     { pk: `CLIENT#${report.clientId}`, sk: '#CLIENT' },
     serviceTableName,
   );
-  const oauthToken = await getOAuthToken(client, report.userId);
 
   const role = await getById<RoleType>(
     {
@@ -44,56 +44,74 @@ export async function queueProcessorUseCase(
 
   const tags = role.content;
 
-  // const sprintData = await getPreviousSprintIssues(
-  //   oauthToken,
-  //   client,
-  //   report,
-  //   'HW',
-  // );
+  // TODO change this to be an array of userIds using Recipients
+  const reportUserIds = [report.userId];
 
-  // const commsPerf = 'Please write high level, formal and consice';
+  for (const userId of reportUserIds) {
+    const user = await getById<User>(
+      { pk: `CLIENT#${report.clientId}`, sk: `USER#${userId}` },
+      serviceTableName,
+    );
+    const { jiraUserId } = user;
 
-  const reportFragments: string[] = [];
+    const oauthToken = await getOAuthToken(client, jiraUserId);
 
-  for (const projectId of report.projectIds) {
-    reportFragments.push(projectId);
-    const epicData = await getEpics(oauthToken, client, report, projectId);
-    for (const reportContent of tags) {
-      let reportContentOutput: string;
-      switch (reportContent) {
-        case ContentTag.Status:
-          const filteredEpicData = filterEpicData(epicData);
-          reportContentOutput = await projectStatus(
-            filteredEpicData,
-            role.name,
-          ); // TODO - add comms preferences when user work completed
-          break;
+    // const sprintData = await getPreviousSprintIssues(
+    //   oauthToken,
+    //   client,
+    //   'HW',
+    //   jiraUserId
+    // );
 
-        default:
-          reportContentOutput = '';
-          break;
+    const reportFragments: string[] = [];
+
+    for (const projectId of report.projectIds) {
+      reportFragments.push(projectId);
+      const epicData = await getEpics(
+        oauthToken,
+        client,
+        projectId,
+        jiraUserId,
+      );
+      for (const reportContent of tags) {
+        let reportContentOutput: string;
+        switch (reportContent) {
+          case ContentTag.Status:
+            const filteredEpicData = filterEpicData(epicData);
+            reportContentOutput = await projectStatus(
+              filteredEpicData,
+              role.name,
+              user.communicationPreferences,
+            );
+            break;
+
+          default:
+            reportContentOutput = '';
+            break;
+        }
+        reportFragments.push(reportContentOutput);
       }
-      reportFragments.push(reportContentOutput);
+      reportFragments.push('\n');
     }
-    reportFragments.push('\n');
+
+    const fragmentsContent = reportFragments.join('\n');
+
+    const content = reportTemplate(
+      role.name,
+      fragmentsContent.replace(/(?:\r\n|\r|\n)/g, '<br>'),
+    );
+
+    await putObject(
+      reportBucketName,
+      `${client.id}/${userId}/${report.id}.txt`,
+      content,
+    );
+
+    logger.info(
+      'Report added to S3:',
+      `${client.id}/${userId}/${report.id}.txt`,
+    );
   }
-
-  const fragmentsContent = reportFragments.join('\n');
-
-  const content = reportTemplate(
-    role.name,
-    fragmentsContent.replace(/(?:\r\n|\r|\n)/g, '<br>'),
-  );
-
-  await putObject(
-    reportBucketName,
-    `${client.id}/${report.userId}/${report.id}.txt`,
-    content,
-  );
-  logger.info(
-    'Report added to S3:',
-    `${client.id}/${report.userId}/${report.id}.txt`,
-  );
 
   await publishMessage(emailQueueUrl, report);
 
@@ -102,8 +120,8 @@ export async function queueProcessorUseCase(
 
   const processedAuditRecord: ReportAudit = {
     id: processedAuditRecordId,
-    pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#REPORTAUDIT#${processedAuditRecordId}`,
+    pk: `REPORT#${report.id}`,
+    sk: `REPORTAUDIT#${processedAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Processed,

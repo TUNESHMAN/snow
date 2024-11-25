@@ -4,11 +4,11 @@ import { User } from '@dto/user';
 
 const serviceTableName = config.get('serviceTableName');
 
-export const listUsers = async (clientKey: string) => {
+export const listUsers = async (clientId: string) => {
   const { items } = await query<User>(
     serviceTableName,
     '#pk = :pk AND begins_with(#sk, :skPrefix)',
-    { ':pk': `CLIENT#${clientKey}`, ':skPrefix': 'USER#' },
+    { ':pk': `CLIENT#${clientId}`, ':skPrefix': 'USER#' },
     { '#pk': 'pk', '#sk': 'sk' },
     undefined,
     50,

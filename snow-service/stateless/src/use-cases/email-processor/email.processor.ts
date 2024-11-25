@@ -26,32 +26,40 @@ export async function emailProcessorUseCase(
   logger.info(`emailing scheduled report: ${report.id}`);
 
   if (report.sendEmail) {
-    const emailBody = await getObject(
-      reportBucketName,
-      `${report.clientId}/${report.id}.txt`,
-    );
-    await deleteObject(
-      reportBucketName,
-      `${report.clientId}/${report.userId}/${report.id}.txt`,
-    );
+    // TODO change this to be an array of userIds using Recipients
+    const reportUserIds = [report.userId];
 
-    const emailSubject = report.emailSubject;
-    if (!emailBody) {
-      throw new ValidationError('no email body');
+    for (const userId of reportUserIds) {
+      const emailBody = await getObject(
+        reportBucketName,
+        `${report.clientId}/${userId}/${report.id}.txt`,
+      );
+
+      await deleteObject(
+        reportBucketName,
+        `${report.clientId}/${userId}/${report.id}.txt`,
+      );
+
+      const emailSubject = report.emailSubject;
+      if (!emailBody) {
+        throw new ValidationError('no email body');
+      }
+
+      logger.debug(
+        `sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
+      );
+
+      if (!emailBody) {
+        throw new ValidationError('no email body');
+      }
+
+      const user = await getById<User>(
+        { pk: `CLIENT#${report.clientId}`, sk: `USER#${userId}` },
+        serviceTableName,
+      );
+
+      await sendEmail(fromEmailAddress, [user.email], emailSubject, emailBody);
     }
-
-    logger.debug(
-      `sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
-    );
-    if (!emailBody) {
-      throw new ValidationError('no email body');
-    }
-    const user = await getById<User>(
-      { pk: `CLIENT#${report.clientId}`, sk: `USER#${report.userId}` },
-      serviceTableName,
-    );
-
-    await sendEmail(fromEmailAddress, [user.email], emailSubject, emailBody);
   } else {
     logger.debug(
       `not sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
@@ -63,8 +71,8 @@ export async function emailProcessorUseCase(
 
   const emailedAuditRecord: ReportAudit = {
     id: emailedAuditRecordId,
-    pk: `USER#${report.userId}`,
-    sk: `REPORT#${report.id}#REPORTAUDIT#${emailedAuditRecordId}`,
+    pk: `REPORT#${report.id}`,
+    sk: `REPORTAUDIT#${emailedAuditRecordId}`,
     reportId: report.id,
     type: Entity.ReportAudit,
     status: ReportAuditStatuses.Emailed,

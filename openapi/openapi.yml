@@ -9,18 +9,13 @@ servers:
 
 paths:
   # reports
-  /clients/{clientId}/users/{userId}/reports/:
+  /v1/clients/{clientId}/reports/:
     get:
-      summary: List Users Reports
+      summary: List Reports
       tags: ['reports']
       parameters:
         - in: path
           name: clientId
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: userId
           required: true
           schema:
             type: string
@@ -35,16 +30,11 @@ paths:
                   $ref: '#/components/schemas/Report'
 
     post:
-      summary: Create Users Report
+      summary: Create Report
       tags: ['reports']
       parameters:
         - in: path
           name: clientId
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: userId
           required: true
           schema:
             type: string
@@ -62,18 +52,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Report'
 
-  /clients/{clientId}/users/{userId}/reports/{reportId}:
+  /v1/clients/{clientId}/reports/{reportId}:
     get:
-      summary: Get Users Report
+      summary: Get Report
       tags: ['reports']
       parameters:
         - in: path
           name: clientId
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: userId
           required: true
           schema:
             type: string
@@ -91,16 +76,11 @@ paths:
                 $ref: '#/components/schemas/Report'
 
     patch:
-      summary: Edit Users Report
+      summary: Edit Report
       tags: ['reports']
       parameters:
         - in: path
           name: clientId
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: userId
           required: true
           schema:
             type: string
@@ -124,16 +104,11 @@ paths:
                 $ref: '#/components/schemas/Report'
 
     delete:
-      summary: Delete Users Report
+      summary: Delete Report
       tags: ['reports']
       parameters:
         - in: path
           name: clientId
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: userId
           required: true
           schema:
             type: string
@@ -190,6 +165,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Role'
 
+  /v1/clients/{clientId}/roles/{roleId}:
     delete:
       summary: Delete Role
       tags: ['roles']
@@ -209,7 +185,7 @@ paths:
           description: Role deleted
 
   # users
-  /clients/{clientId}/users/:
+  /v1/clients/{clientId}/users/:
     get:
       summary: List Users
       tags: ['users']
@@ -252,7 +228,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
 
-  /clients/{clientId}/users/{userId}:
+  /v1/clients/{clientId}/users/{userId}:
     patch:
       summary: Edit User
       tags: ['users']
@@ -299,29 +275,8 @@ paths:
         '204':
           description: User deleted
 
-  # projects
-  /clients/{clientId}/projects/:
-    get:
-      summary: List Projects
-      tags: ['projects']
-      parameters:
-        - in: path
-          name: clientId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: List of projects
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Project'
-
   # communication-preferences
-  /clients/{clientId}/communication-preferences/:
+  /v1/clients/{clientId}/communication-preferences/:
     get:
       summary: Get Communication Preferences
       tags: ['communication-preferences']
@@ -340,7 +295,7 @@ paths:
                 $ref: '#/components/schemas/CommunicationPreferences'
 
   # clients
-  /clients/{clientId}/:
+  /v1/clients/{clientId}/:
     get:
       summary: Get Client Details
       tags: ['clients']
@@ -359,7 +314,7 @@ paths:
                 $ref: '#/components/schemas/Client'
 
   # feedback
-  /clients/{clientId}/users/{userId}/feedback/:
+  /v1/clients/{clientId}/users/{userId}/feedback/:
     post:
       summary: Create Feedback
       tags: ['feedback']
@@ -388,7 +343,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Feedback'
 
-  /clients/{clientId}/users/{userId}/feedback/{feedbackId}:
+  /v1/clients/{clientId}/users/{userId}/feedback/{feedbackId}:
     delete:
       summary: Delete Feedback
       tags: ['feedback']

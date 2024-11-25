@@ -17,12 +17,19 @@ export const createRole = async (
   const roleId = uuid();
   const createdDate = getISOString();
   const contentTags: ContentTag[] = [];
+
   for (const contentString of role.content) {
-    if (ContentTag[contentString as keyof typeof ContentTag]) {
-      contentTags.push(ContentTag[contentString as keyof typeof ContentTag]);
+    const contentTagKey = Object.keys(ContentTag).find(
+      (key) =>
+        ContentTag[key as keyof typeof ContentTag].toLowerCase() ===
+        contentString.toLowerCase(),
+    );
+
+    if (contentTagKey) {
+      contentTags.push(ContentTag[contentTagKey as keyof typeof ContentTag]);
     } else {
       throw new ValidationError(
-        `tag ${contentString} is not one of the allowed content tag values`,
+        `tag '${contentString}' is not one of the allowed content tag values`,
       );
     }
   }
