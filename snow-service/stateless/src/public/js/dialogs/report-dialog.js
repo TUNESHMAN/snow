@@ -328,31 +328,49 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function renderReports() {
-    const $table = $('#reports-table');
-    $table.empty();
-    reports.forEach((report) => {
-      let projectHtml = parseProjects(report.projects, 'ltn-project-label');
-      let recipientsHtml = parseRecipients(report.recipients);
+    if (reports.length === 0) {
+      const $container = $('#reports-container');
+      $container.empty();
+      $container.append(`
+        <div class='no-reports'>
+          <img
+            src='/images/no-reports-logo.svg'
+            alt='logo showing there are no reports to display'
+          />
+          <h3>No reports available!</h3>
+          <p>
+            Create a report to allow users to start receiving email reports
+            directly to their inbox
+          </p>
+        </div>
+        `);
+    } else {
+      const $table = $('#reports-table');
+      $table.empty();
+      reports.forEach((report) => {
+        let projectHtml = parseProjects(report.projects, 'ltn-project-label');
+        let recipientsHtml = parseRecipients(report.recipients);
 
-      $table.append(`<tr>
-        <td class="report-title">${report.emailTitleSubject}</td>
-        <td class="report-frequency">${report.frequency}</td>
-        <td class="report-role">
-          <label class='aui-label ltn-label ltn-role-label'>  
-            ${report.role}
-          </label>
-        </td>
-        <td class="report-projects">${projectHtml}</td>
-        <td class="report-recipients">
-          <aui-avatar-group size='medium'>
-            ${recipientsHtml}
-          </aui-avatar-group>
-        </td>
-        <td class="report-action">
-          <img src='/images/edit-icon.svg' alt='edit icon' />
-          <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
-        </td>`);
-    });
+        $table.append(`<tr>
+          <td class="report-title">${report.emailTitleSubject}</td>
+          <td class="report-frequency">${report.frequency}</td>
+          <td class="report-role">
+            <label class='aui-label ltn-label ltn-role-label'>  
+              ${report.role}
+            </label>
+          </td>
+          <td class="report-projects">${projectHtml}</td>
+          <td class="report-recipients">
+            <aui-avatar-group size='medium'>
+              ${recipientsHtml}
+            </aui-avatar-group>
+          </td>
+          <td class="report-action">
+            <img src='/images/edit-icon.svg' alt='edit icon' />
+            <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+          </td>`);
+      });
+    }
   }
 
   function jwtDecode(t) {
