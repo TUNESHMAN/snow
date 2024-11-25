@@ -133,10 +133,6 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
-  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
-    res.render('roles.hbs');
-  });
-
   app.post(
     '/v1/clients/:clientId/reports',
     addTokenCheck(addon, developmentMode),

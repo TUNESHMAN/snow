@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
    * @param {string} defaultText - (Optional) The default option text to show.
    */
 
-  async function populateSelectElement (
+  async function populateSelectElement(
     selectElementId,
     apiUrl,
     optionBuilder,
@@ -291,4 +291,113 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         });
     });
+
+  let reports = [];
+
+  function updateReports(newReports) {
+    reports = newReports;
+    renderReports();
+  }
+
+  function parseProjects(items, className) {
+    return items
+      .map(
+        (item) => `
+          <label class='aui-label ltn-label ${className}'>
+            ${item}
+          </label>
+        `,
+      )
+      .join('');
+  }
+
+  function parseRecipients(items) {
+    return items
+      .map(
+        (item) => `
+          <aui-avatar size="medium" type="user"
+            src="https://icon-library.com/images/avatar-icon-images/avatar-icon-images-4.jpg" title="my-customer-avatar"
+            alt="">
+            <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; color: #8c8d92; font-weight: bold;">
+              ${item.toUpperCase().slice(0, 2)}
+            </span>
+          </aui-avatar>
+        `,
+      )
+      .join('');
+  }
+
+  function renderReports() {
+    if (reports.length === 0) {
+      const $container = $('#reports-container');
+      $container.empty();
+      $container.append(`
+        <div class='no-reports'>
+          <img
+            src='/images/no-reports-logo.svg'
+            alt='logo showing there are no reports to display'
+          />
+          <h3>No reports available!</h3>
+          <p>
+            Create a report to allow users to start receiving email reports
+            directly to their inbox
+          </p>
+        </div>
+        `);
+    } else {
+      const $table = $('#reports-table');
+      $table.empty();
+      reports.forEach((report) => {
+        let projectHtml = parseProjects(report.projects, 'ltn-project-label');
+        let recipientsHtml = parseRecipients(report.recipients);
+
+        $table.append(`<tr>
+          <td class="report-title">${report.emailTitleSubject}</td>
+          <td class="report-frequency">${report.frequency}</td>
+          <td class="report-role">
+            <label class='aui-label ltn-label ltn-role-label'>  
+              ${report.role}
+            </label>
+          </td>
+          <td class="report-projects">${projectHtml}</td>
+          <td class="report-recipients">
+            <aui-avatar-group size='medium'>
+              ${recipientsHtml}
+            </aui-avatar-group>
+          </td>
+          <td class="report-action">
+            <img src='/images/edit-icon.svg' alt='edit icon' />
+            <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+          </td>`);
+      });
+    }
+  }
+
+  function jwtDecode(t) {
+    let token = {};
+    token.raw = t;
+    token.header = JSON.parse(window.atob(t.split('.')[0]));
+    token.payload = JSON.parse(window.atob(t.split('.')[1]));
+
+    return token;
+  }
+
+  const getReports = () => {
+    AP.context.getToken().then(function (token) {
+      const decodedToken = jwtDecode(token);
+      $.ajax({
+        url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+        contentType: 'application/json; charset=utf-8',
+        type: 'GET',
+        beforeSend: function (request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        dataType: 'json',
+      }).done(function (data) {
+        updateReports(data);
+      });
+    });
+  };
+
+  getReports();
 });
