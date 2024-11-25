@@ -292,43 +292,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-  let reports = [
-    {
-      emailTitleSubject: 'CTO: Technical status & key metrics',
-      frequency: 'Weekly',
-      role: 'CTO',
-      projects: ['1345', '1061'],
-      recipients: ['teamlead@example.com', 'manager@example.com'],
-    },
-    {
-      emailTitleSubject: 'CEO: Key status & insights',
-      frequency: 'Monthly',
-      role: 'CEO',
-      projects: ['1345', '1061'],
-      recipients: ['manager@example.com', 'hr@example.com'],
-    },
-    {
-      emailTitleSubject: 'CCO: Key status & insights',
-      frequency: 'Fortnightly',
-      role: 'CCO',
-      projects: ['1345', '1061'],
-      recipients: ['it.support@example.com', 'operations@example.com'],
-    },
-    {
-      emailTitleSubject: 'CFO: Budget & key milestones',
-      frequency: 'Weekly',
-      role: 'CFO',
-      projects: ['1345', '1061', '2033'],
-      recipients: ['marketing@example.com', 'strategy@example.com'],
-    },
-    {
-      emailTitleSubject: 'CBO: Key metrics & updates',
-      frequency: 'Fortnightly',
-      role: 'CBO',
-      projects: ['1345', '1856'],
-      recipients: ['sales@example.com', 'manager@example.com'],
-    },
-  ];
+  let reports = [];
 
   function updateReports(newReports) {
     reports = newReports;
@@ -391,5 +355,31 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  renderReports();
+  function jwtDecode(t) {
+    let token = {};
+    token.raw = t;
+    token.header = JSON.parse(window.atob(t.split('.')[0]));
+    token.payload = JSON.parse(window.atob(t.split('.')[1]));
+
+    return token;
+  }
+
+  const getReports = () => {
+    AP.context.getToken().then(function (token) {
+      const decodedToken = jwtDecode(token);
+      $.ajax({
+        url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+        contentType: 'application/json; charset=utf-8',
+        type: 'GET',
+        beforeSend: function (request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        dataType: 'json',
+      }).done(function (data) {
+        updateReports(data);
+      });
+    });
+  };
+
+  getReports();
 });

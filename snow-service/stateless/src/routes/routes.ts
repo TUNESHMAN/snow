@@ -1,10 +1,8 @@
 import { config } from '@config';
-import { Report } from '@dto/report';
 import { RoleType } from '@dto/role-type';
 import { User } from '@dto/user';
 import { ValidationError } from '@errors/validation-error';
 import { logger, serviceErrorHandler } from '@shared';
-import { createReport } from '@use-cases/create-report';
 import { createRole } from '@use-cases/create-role';
 import { createUser } from '@use-cases/create-user';
 import { deleteRole } from '@use-cases/delete-role';
@@ -84,27 +82,27 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
-  app.post(
-    '/v1/clients/:clientId/reports',
-    addon.checkValidToken(),
-    async (req: JiraRequest, res: Response) => {
-      try {
-        if (!req.body || !req.context || !req.context?.clientKey) {
-          throw new ValidationError('invalid payload or request');
-        }
-        const newReport = req.body;
-        const { clientKey } = req.context;
+  // app.post(
+  //   '/v1/clients/:clientId/reports',
+  //   addon.checkValidToken(),
+  //   async (req: JiraRequest, res: Response) => {
+  //     try {
+  //       if (!req.body || !req.context || !req.context?.clientKey) {
+  //         throw new ValidationError('invalid payload or request');
+  //       }
+  //       const newReport = req.body;
+  //       const { clientKey } = req.context;
 
-        logger.debug(`clientKey: ${clientKey}`);
+  //       logger.debug(`clientKey: ${clientKey}`);
 
-        const report: Report = await createReport(newReport, clientKey);
+  //       const report: Report = await createReport(newReport, clientKey);
 
-        res.send(report);
-      } catch (error) {
-        serviceErrorHandler(error, res);
-      }
-    },
-  );
+  //       res.send(report);
+  //     } catch (error) {
+  //       serviceErrorHandler(error, res);
+  //     }
+  //   },
+  // );
 
   app.post(
     '/v1/clients/:clientId/roles',
@@ -126,25 +124,25 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
-  app.get(
-    '/v1/clients/:clientId/reports',
-    addon.checkValidToken(),
-    async (req: JiraRequest, res: Response) => {
-      try {
-        if (!req.context || !req.context?.clientKey) {
-          throw new ValidationError('invalid payload or request');
-        }
-        const { clientKey } = req.context;
+  // app.get(
+  //   '/v1/clients/:clientId/reports',
+  //   addon.checkValidToken(),
+  //   async (req: JiraRequest, res: Response) => {
+  //     try {
+  //       if (!req.context || !req.context?.clientKey) {
+  //         throw new ValidationError('invalid payload or request');
+  //       }
+  //       const { clientKey } = req.context;
 
-        const reports: Report[] = await listReports(clientKey);
+  //       const reports: Report[] = await listReports(clientKey);
 
-        res.send(reports);
-      } catch (error) {
-        logger.error(`Error storing data: ${error}`);
-        res.sendStatus(500);
-      }
-    },
-  );
+  //       res.send(reports);
+  //     } catch (error) {
+  //       logger.error(`Error storing data: ${error}`);
+  //       res.sendStatus(500);
+  //     }
+  //   },
+  // );
 
   app.get(
     '/v1/clients/:clientId/roles',
