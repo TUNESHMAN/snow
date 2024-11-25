@@ -254,6 +254,7 @@ export default function routes(app: Express, addon: AddOn) {
 
         const reports = [
           {
+            id: '9d81d1ec-712c-4d5f-a45e-812f5a92a64a',
             emailTitleSubject: 'CTO: Technical status & key metrics',
             frequency: 'Weekly',
             role: 'CTO',
@@ -261,6 +262,7 @@ export default function routes(app: Express, addon: AddOn) {
             recipients: ['teamlead@example.com', 'manager@example.com'],
           },
           {
+            id: 'de6d5a56-28dc-4b1b-96b1-68c238273e62',
             emailTitleSubject: 'CEO: Key status & insights',
             frequency: 'Monthly',
             role: 'CEO',
@@ -268,13 +270,16 @@ export default function routes(app: Express, addon: AddOn) {
             recipients: ['manager@example.com', 'hr@example.com'],
           },
           {
+            id: '65b857cf-28ff-43e8-8e68-cb967cd003b3',
             emailTitleSubject: 'CCO: Key status & insights',
             frequency: 'Fortnightly',
             role: 'CCO',
             projects: ['1345', '1061'],
             recipients: ['it.support@example.com', 'operations@example.com'],
           },
+
           {
+            id: '78423df2-2e22-42d3-b64b-bdf55a63b5af',
             emailTitleSubject: 'CFO: Budget & key milestones',
             frequency: 'Weekly',
             role: 'CFO',
@@ -282,6 +287,7 @@ export default function routes(app: Express, addon: AddOn) {
             recipients: ['marketing@example.com', 'strategy@example.com'],
           },
           {
+            id: '4a03aa85-1a9d-4df1-b6e8-b83f37bc1259',
             emailTitleSubject: 'CBO: Key metrics & updates',
             frequency: 'Fortnightly',
             role: 'CBO',
