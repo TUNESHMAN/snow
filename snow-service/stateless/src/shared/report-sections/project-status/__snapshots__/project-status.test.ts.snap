@@ -17,6 +17,7 @@ exports[`project-status create-prompt should create the correct prompt with miss
             summary value
             comments summary
             </rule>
+            <rule>Only return the results without any explanations or preamble</rule>
         </rules>
 
         Data: { test: 123 }
@@ -43,6 +44,7 @@ exports[`project-status create-prompt should create the correct prompt with role
             summary value
             comments summary
             </rule>
+            <rule>Only return the results without any explanations or preamble</rule>
         </rules>
 
         Data: { test: 123 }

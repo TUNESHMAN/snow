@@ -10,7 +10,7 @@ import { v4 as uuid } from 'uuid';
 
 const serviceTableName = config.get('serviceTableName');
 
-export const createUser = async (user: User, clientKey: string) => {
+export const createUser = async (user: User, clientId: string) => {
   const userId = uuid();
   const createdDate = getISOString();
 
@@ -20,15 +20,17 @@ export const createUser = async (user: User, clientKey: string) => {
     );
   }
 
+  // TODO - we need to validate the communication preferences
+
   const newUser: User = {
     id: userId,
-    pk: `CLIENT#${clientKey}`,
+    pk: `CLIENT#${clientId}`,
     sk: `USER#${userId}`,
     type: Entity.User,
     created: createdDate,
     updated: createdDate,
     jiraUserId: user.jiraUserId,
-    clientId: clientKey,
+    clientId: clientId,
     communicationPreferences: user.communicationPreferences,
     email: user.email,
     firstName: user.firstName,

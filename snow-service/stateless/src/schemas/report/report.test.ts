@@ -5,9 +5,9 @@ import { schema } from './report';
 
 let report: Report = {
   id: 'b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
-  pk: 'CLIENT#5b4c106c2f37f143ba730651',
-  userId: '5b4c106c2f37f143ba730651',
-  clientId: 'd8b3269c-ce8e-56b2-8860-1a093aa4675a',
+  pk: 'CLIENT#150749c2-67d0-4f25-b612-d1a74a4446bb',
+  userId: 'e1b3269c-ce8e-56b2-8860-1a093aa4675a',
+  clientId: '150749c2-67d0-4f25-b612-d1a74a4446bb',
   sk: 'REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
   reminderDate: '2024-11-15T14:30:00Z',
   type: Entity.Report,
@@ -28,9 +28,9 @@ describe('report-schema', () => {
   it('should validate correctly with a correct object without optional params', () => {
     const reportWithoutOptional = {
       id: 'b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
-      pk: 'USER#5b4c106c2f37f143ba730651',
-      userId: '5b4c106c2f37f143ba730651',
-      clientId: 'd8b3269c-ce8e-56b2-8860-1a093aa4675a',
+      pk: 'CLIENT#150749c2-67d0-4f25-b612-d1a74a4446bb',
+      userId: 'e1b3269c-ce8e-56b2-8860-1a093aa4675a',
+      clientId: '150749c2-67d0-4f25-b612-d1a74a4446bb',
       sk: 'REPORT#b3b4d2e4-6c8f-4a71-b605-fd2ac5023bdb',
       reminderDate: '2024-11-15T14:30:00Z',
       type: Entity.Report,

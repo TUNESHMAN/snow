@@ -267,6 +267,7 @@ export class SnowStatelessStack extends CustomStack {
           SERVICE_TABLE_NAME: this.serviceTable.tableName,
           ACCOUNT_ID: account,
           REGION: region,
+          DEVELOPMENT_MODE: 'false',
         },
         stageName: stage,
         application: snowServiceLambdaApplication,
@@ -404,6 +405,7 @@ export class SnowStatelessStack extends CustomStack {
         new iam.PolicyStatement({
           actions: [
             'scheduler:CreateSchedule',
+            'scheduler:DeleteSchedule',
             'iam:PassRole',
             'scheduler:CreateScheduleGroup',
           ],

@@ -121,10 +121,9 @@ The following diagram shows at a high level the conceptual links between entitie
 | created | `string` | ISO 8601 Date/Time  |
 | updated | `string` | ISO 8601 Date/Time  |
 
-| Access Pattern   | Query Type | Key Condition Expression                    | Filter Expression |
-| ---------------- | ---------- | ------------------------------------------- | ----------------- |
-| Get client by ID | Query      | PK = `CLIENT#<clientId>` AND SK = '#CLIENT' | N/A               |
-| List all clients | Scan       | N/A                                         | SK = '#CLIENT'    |
+| Access Pattern   | Query Type | Key Condition Expression                  | Filter Expression | Resource URL             |
+| ---------------- | ---------- | ----------------------------------------- | ----------------- | ------------------------ |
+| Get client by ID | `GetItem`  | `PK = CLIENT#<clientId> AND SK = #CLIENT` | N/A               | `/v1/clients/{clientId}` |
 
 ---
 
@@ -140,31 +139,61 @@ The following diagram shows at a high level the conceptual links between entitie
 
 > **Note** We will also have persona related tags on the user record i.e. they like 'concise', 'bullet points' etc
 
-| Access Pattern             | Query Type | Key Condition Expression                              | Filter Expression |
-| -------------------------- | ---------- | ----------------------------------------------------- | ----------------- |
-| Get all users for a client | Query      | PK = `CLIENT#<clientId>` AND begins_with(SK, 'USER#') | N/A               |
+| Access Pattern            | Query Type | Key Condition Expression                              | Filter Expression | Resource URL                            |
+| ------------------------- | ---------- | ----------------------------------------------------- | ----------------- | --------------------------------------- |
+| Get user by ID            | `GetItem`  | `PK = CLIENT#<clientId> AND SK = USER#<userId>`       | N/A               | `/v1/clients/{clientId}/users/{userId}` |
+| List all users for client | `Query`    | `PK = CLIENT#<clientId> AND begins_with(SK, 'USER#')` | N/A               | `/v1/clients/{clientId}/users`          |
 
 ---
 
-#### 3. Reports for a User (we can have 1..n)
+#### 3. Reports for a Client (we can have 1..n)
 
 | Field      | Type       | Description                              |
 | ---------- | ---------- | ---------------------------------------- |
-| PK         | `string`   | `USER#<userId>`                          |
+| PK         | `string`   | `CLIENT#<clientId>`                      |
 | SK         | `string`   | `REPORT#<reportId>`                      |
 | created    | `string`   | ISO 8601 Date/Time                       |
 | updated    | `string`   | ISO 8601 Date/Time                       |
 | roleTypeId | `string`   | ID of the associated role (CTO, CBO etc) |
 | projectIds | `string[]` | IDs of the jira projects                 |
 
-| Access Pattern                 | Query Type | Key Condition Expression                            | Filter Expression |
-| ------------------------------ | ---------- | --------------------------------------------------- | ----------------- |
-| Get all reports for a user     | Query      | PK = `USER#<userId>` AND begins_with(SK, 'REPORT#') | N/A               |
-| Get specific report for a user | Query      | PK = `USER#<userId>` AND SK = `REPORT#<reportId>`   | N/A               |
+| Access Pattern              | Query Type | Key Condition Expression                                | Filter Expression | Resource URL                                |
+| --------------------------- | ---------- | ------------------------------------------------------- | ----------------- | ------------------------------------------- |
+| Get report by ID            | `GetItem`  | `PK = CLIENT#<clientId> AND SK = REPORT#<reportId>`     | N/A               | `/v1/clients/{clientId}/reports/{reportId}` |
+| List all reports for client | `Query`    | `PK = CLIENT#<clientId> AND begins_with(SK, 'REPORT#')` | N/A               | `/v1/clients/{clientId}/reports`            |
 
 ---
 
-#### 4. Roles for a Client (we can have 1..n)
+### 4. Recipient (Tracks who receives a report)
+
+#### Table Schema
+
+| Field     | Type     | Description                            |
+| --------- | -------- | -------------------------------------- |
+| `PK`      | `string` | `CLIENT#<clientId>`                    |
+| `SK`      | `string` | `REPORT#<reportId>#RECIPIENT#<userId>` |
+| `userId`  | `string` | Foreign key for the associated user    |
+| `created` | `string` | ISO 8601 Date/Time                     |
+| `updated` | `string` | ISO 8601 Date/Time                     |
+
+#### GSI for Querying Reports by Recipient
+
+| GSI Name | Partition Key | Sort Key | Description                                              |
+| -------- | ------------- | -------- | -------------------------------------------------------- |
+| `GSI1`   | `userId`      | `SK`     | Allows querying all reports for a recipient by `userId`. |
+
+#### Access Patterns
+
+| Access Pattern                   | Query Type | Key Condition Expression                                                     | Filter Expression            | Resource URL                                        |
+| -------------------------------- | ---------- | ---------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------- |
+| Get recipient by ID              | `Query`    | `PK = CLIENT#<clientId> AND SK = REPORT#<reportId>#RECIPIENT#<recipientId>`  | N/A                          | `/v1/reports/{reportId}/recipients/{recipientId}`   |
+| List all recipients for a report | `Query`    | `PK = CLIENT#<clientId> AND begins_with(SK, 'REPORT#<reportId>#RECIPIENT#')` | N/A                          | `/v1/reports/{reportId}/recipients`                 |
+| Get report with all recipients   | `Query`    | `PK = CLIENT#<clientId> AND begins_with(SK, 'REPORT#<reportId>')`            | N/A                          | `/v1/clients/{clientId}/reports/{reportId}/details` |
+| List all reports for a recipient | `Query`    | `userId = <userId>`                                                          | `begins_with(SK, 'REPORT#')` | `/v1/users/{userId}/reports`                        |
+
+---
+
+#### 5. Roles for a Client (we can have 1..n)
 
 | Field   | Type     | Description         |
 | ------- | -------- | ------------------- |
@@ -173,14 +202,14 @@ The following diagram shows at a high level the conceptual links between entitie
 | created | `string` | ISO 8601 Date/Time  |
 | updated | `string` | ISO 8601 Date/Time  |
 
-| Access Pattern                 | Query Type | Key Condition Expression                              | Filter Expression |
-| ------------------------------ | ---------- | ----------------------------------------------------- | ----------------- |
-| Get all roles for a client     | Query      | PK = `CLIENT#<clientId>` AND begins_with(SK, 'ROLE#') | N/A               |
-| Get specific role for a client | Query      | PK = `CLIENT#<clientId>` AND SK = `ROLE#<roleId>`     | N/A               |
+| Access Pattern            | Query Type | Key Condition Expression                              | Filter Expression | Resource URL                            |
+| ------------------------- | ---------- | ----------------------------------------------------- | ----------------- | --------------------------------------- |
+| Get role by ID            | `Query`    | `PK = CLIENT#<clientId> AND SK = ROLE#<roleId>`       | N/A               | `/v1/clients/{clientId}/roles/{roleId}` |
+| List all roles for client | `Query`    | `PK = CLIENT#<clientId> AND begins_with(SK, 'ROLE#')` | N/A               | `/v1/clients/{clientId}/roles`          |
 
 ---
 
-#### 5. Feedback for a User (we can have 1..n)
+#### 6. Feedback for a User (we can have 1..n)
 
 | Field   | Type     | Description             |
 | ------- | -------- | ----------------------- |
@@ -189,39 +218,27 @@ The following diagram shows at a high level the conceptual links between entitie
 | created | `string` | ISO 8601 Date/Time      |
 | updated | `string` | ISO 8601 Date/Time      |
 
-| Access Pattern              | Query Type | Key Condition Expression                              | Filter Expression |
-| --------------------------- | ---------- | ----------------------------------------------------- | ----------------- |
-| Get all feedback for a user | Query      | PK = `USER#<userId>` AND begins_with(SK, `FEEDBACK#`) | N/A               |
+| Access Pattern               | Query Type | Key Condition Expression                              | Filter Expression | Resource URL                               |
+| ---------------------------- | ---------- | ----------------------------------------------------- | ----------------- | ------------------------------------------ |
+| Get feedback by ID           | `Query`    | `PK = USER#<userId> AND SK = FEEDBACK#<feedbackId>`   | N/A               | `/v1/users/{userId}/feedback/{feedbackId}` |
+| List all feedback for a user | `Query`    | `PK = USER#<userId> AND begins_with(SK, 'FEEDBACK#')` | N/A               | `/v1/users/{userId}/feedback`              |
 
 ---
-
-#### 6. Feedback by ID
-
-| Field   | Type     | Description             |
-| ------- | -------- | ----------------------- |
-| PK      | `string` | `USER#<userId>`         |
-| SK      | `string` | `FEEDBACK#<feedbackId>` |
-| created | `string` | ISO 8601 Date/Time      |
-| updated | `string` | ISO 8601 Date/Time      |
-
-| Access Pattern     | Query Type | Key Condition Expression                              | Filter Expression |
-| ------------------ | ---------- | ----------------------------------------------------- | ----------------- |
-| Get feedback by ID | Query      | PK = `USER#<userId>` AND SK = `FEEDBACK#<feedbackId>` | N/A               |
 
 #### 7. Report Audit Records
 
 | Field   | Type     | Description                                                |
 | ------- | -------- | ---------------------------------------------------------- |
-| PK      | `string` | `USER#<userId>`                                            |
-| SK      | `string` | `Report#<reportId>#AUDITREPORT#<auditId>`                  |
+| `PK`    | `string` | `REPORT#<reportId>`                                        |
+| `SK`    | `string` | `REPORTAUDIT#<auditId>`                                    |
 | created | `string` | ISO 8601 Date/Time                                         |
 | updated | `string` | ISO 8601 Date/Time                                         |
 | status  | `string` | `CREATED, SCHEDULED, PROCESSED, EMAILED, AMENDED, DELETED` |
 
-| Access Pattern                        | Query Type | Key Condition Expression                                                   | Filter Expression |
-| ------------------------------------- | ---------- | -------------------------------------------------------------------------- | ----------------- |
-| Get all audit entries for a report    | Query      | PK = `USER#<userId>` AND `begins_with(SK, REPORT#<reportId>#AUDITREPORT#)` | N/A               |
-| Get specific audit entry for a report | Query      | PK = `USER#<userId>` AND SK = `REPORT#<reportId>#AUDITREPORT#<auditId>`    | N/A               |
+| Access Pattern               | Query Type | Key Condition Expression                                     | Filter Expression | Resource URL                              |
+| ---------------------------- | ---------- | ------------------------------------------------------------ | ----------------- | ----------------------------------------- |
+| Get audit by ID              | `Query`    | `PK = REPORT#<reportId> AND SK = REPORTAUDIT#<auditId>`      | N/A               | `/v1/reports/{reportId}/audits/{auditId}` |
+| List all audits for a report | `Query`    | `PK = REPORT#<reportId> AND begins_with(SK, 'REPORTAUDIT#')` | N/A               | `/v1/reports/{reportId}/audits`           |
 
 ### Example Data for Client and children records
 
@@ -229,24 +246,20 @@ The following shows the data for a given client with two users and multiple repo
 
 > **Note** I have simplified this example by exchanging UUIDs for numbers and letters
 
-| PK         | SK                       | created              | updated              | Description                        |
-| ---------- | ------------------------ | -------------------- | -------------------- | ---------------------------------- |
-| CLIENT#123 | #CLIENT                  | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | Client record                      |
-| CLIENT#123 | USER#444                 | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 444 under client 123          |
-| CLIENT#123 | USER#555                 | 2024-10-17T10:05:00Z | 2024-10-17T10:05:00Z | User 555 under client 123          |
-| USER#444   | REPORT#888               | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 888 for user 444            |
-| USER#444   | REPORT#999               | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 999 for user 444            |
-| USER#444   | REPORT#999#AUDITREPORT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED    |
-| USER#444   | REPORT#999#AUDITREPORT#2 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = PROCESSED    |
-| USER#444   | REPORT#999#AUDITREPORT#3 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = EMAILED      |
-| USER#555   | REPORT#777               | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 777 for user 555            |
-| USER#444   | REPORT#777#AUDITREPORT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED    |
-| USER#555   | REPORT#666               | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report 666 for user 555            |
-| USER#444   | REPORT#666#AUDITREPORT#1 | 2024-10-17T10:10:00Z | 2024-10-17T10:10:00Z | Report audit status = SCHEDULED    |
-| CLIENT#123 | ROLE#EEE                 | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CTO role (ID EEE) under client 123 |
-| CLIENT#123 | ROLE#FFF                 | 2024-10-17T10:00:00Z | 2024-10-17T10:00:00Z | CEO role (ID FFF) under client 123 |
-| USER#444   | FEEDBACK#AAA             | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback AAA for user 444          |
-| USER#555   | FEEDBACK#BBB             | 2024-10-17T10:15:00Z | 2024-10-17T10:15:00Z | Feedback BBB for user 555          |
+| PK             | SK                             | Type         | Description                                      |
+| -------------- | ------------------------------ | ------------ | ------------------------------------------------ |
+| CLIENT#123     | #CLIENT                        | Client       | Record representing the client.                  |
+| CLIENT#123     | USER#userA                     | User         | User "userA" associated with the client.         |
+| CLIENT#123     | USER#userB                     | User         | User "userB" associated with the client.         |
+| CLIENT#123     | REPORT#report1                 | Report       | Report "report1" belonging to the client.        |
+| CLIENT#123     | REPORT#report1#RECIPIENT#userA | Recipient    | Recipient "userA" for report "report1".          |
+| CLIENT#123     | REPORT#report1#RECIPIENT#userB | Recipient    | Recipient "userB" for report "report1".          |
+| CLIENT#123     | ROLE#role1                     | Role         | Role "role1" (e.g., CTO) defined for the client. |
+| CLIENT#123     | ROLE#role2                     | Role         | Role "role2" (e.g., CFO) defined for the client. |
+| USER#userA     | FEEDBACK#feedback1             | Feedback     | Feedback record from "userA".                    |
+| USER#userB     | FEEDBACK#feedback2             | Feedback     | Feedback record from "userB".                    |
+| REPORT#report1 | REPORTAUDIT#audit1             | Report Audit | Audit record for report "report1" (CREATED).     |
+| REPORT#report1 | REPORTAUDIT#audit2             | Report Audit | Audit record for report "report1" (EMAILED).     |
 
 ## Important points for Bedrock
 

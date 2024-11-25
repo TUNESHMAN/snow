@@ -11,7 +11,7 @@ export const schema = {
     pk: {
       type: 'string',
       pattern:
-        '^CLIENT#([0-9a-fA-F]{6}:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|([0-9a-fA-F]{24})$',
+        '^CLIENT#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
       description:
         'Primary key in the format `CLIENT#<clientId>` where clientId is a UUID v4',
     },

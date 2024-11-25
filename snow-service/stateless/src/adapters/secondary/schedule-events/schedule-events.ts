@@ -2,6 +2,8 @@ import {
   ActionAfterCompletion,
   CreateScheduleCommand,
   CreateScheduleCommandOutput,
+  DeleteScheduleCommand,
+  DeleteScheduleCommandOutput,
   FlexibleTimeWindowMode,
   SchedulerClient,
   ScheduleState,
@@ -57,10 +59,23 @@ export async function scheduleEvent({
       },
       Description: `${eventId} was created.`,
       ScheduleExpression: scheduleExpression,
-      StartDate: new Date(reportDate), // we ensure the first occurance is set as the start date
+      StartDate: new Date(reportDate),
       EndDate: endDate ? new Date(endDate) : undefined,
     }),
   );
 
+  return result;
+}
+
+export async function deleteScheduledEvent(
+  eventId: string,
+  scheduleGroupName: string,
+): Promise<DeleteScheduleCommandOutput> {
+  const result = await client.send(
+    new DeleteScheduleCommand({
+      Name: eventId,
+      GroupName: scheduleGroupName,
+    }),
+  );
   return result;
 }

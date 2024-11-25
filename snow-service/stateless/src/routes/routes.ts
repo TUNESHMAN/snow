@@ -1,16 +1,27 @@
 import { config } from '@config';
 import { RoleType } from '@dto/role-type';
 import { User } from '@dto/user';
+import { ForbiddenError } from '@errors/forbidden-error';
 import { ValidationError } from '@errors/validation-error';
 import { logger, serviceErrorHandler } from '@shared';
 import { createRole } from '@use-cases/create-role';
 import { createUser } from '@use-cases/create-user';
+import { deleteReport } from '@use-cases/delete-report';
 import { deleteRole } from '@use-cases/delete-role';
 import { deleteUser } from '@use-cases/delete-user';
+import { getReport } from '@use-cases/get-report';
+import { listReports } from '@use-cases/list-reports';
 import { listRoles } from '@use-cases/list-roles';
 import { listUsers } from '@use-cases/list-users';
+import { updateReport } from '@use-cases/update-report';
 import { AddOn } from 'atlassian-connect-express';
-import { Express, Request, Response } from 'express';
+import {
+  Express,
+  NextFunction,
+  Request,
+  RequestHandler,
+  Response,
+} from 'express';
 import * as fs from 'fs';
 import path from 'path';
 
@@ -22,6 +33,43 @@ interface JiraRequest extends Request {
 }
 
 const lambdaTaskRoot = config.get('lambdaTaskRoot');
+const developmentMode = config.get('developmentMode');
+
+function addTokenCheck(addon: AddOn, devMode: boolean = false): RequestHandler {
+  if (!devMode) {
+    return addon.checkValidToken();
+  }
+
+  logger.debug(`Development mode: no token check`);
+  return (req, res, next) => next();
+}
+
+function validateClientId(devMode: boolean): RequestHandler {
+  return (req: JiraRequest, res: Response, next: NextFunction) => {
+    const { clientId } = req.params;
+
+    if (devMode) {
+      logger.debug(`Development mode: no clientId check`);
+
+      req.context = {
+        ...(req.context || {}),
+        clientKey: clientId,
+      } as typeof req.context;
+    } else {
+      const { clientKey } = req.context || {};
+
+      if (!clientKey) {
+        return next(new ForbiddenError('Missing clientKey in request context'));
+      }
+
+      if (clientId !== clientKey) {
+        return next(new ForbiddenError('clientId does not match clientKey'));
+      }
+    }
+
+    next();
+  };
+}
 
 export default function routes(app: Express, addon: AddOn) {
   // Redirect root path to /atlassian-connect.json,
@@ -39,7 +87,7 @@ export default function routes(app: Express, addon: AddOn) {
     res.send(atlassianConnectSrc);
   });
 
-  // used for the alb healthcheck
+  // used for the healthcheck
   app.get('/health', async (req: JiraRequest, res: Response) => {
     console.log(`healthcheck`);
     res.send('healthy service');
@@ -82,42 +130,153 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
-  // app.post(
-  //   '/v1/clients/:clientId/reports',
-  //   addon.checkValidToken(),
-  //   async (req: JiraRequest, res: Response) => {
-  //     try {
-  //       if (!req.body || !req.context || !req.context?.clientKey) {
-  //         throw new ValidationError('invalid payload or request');
-  //       }
-  //       const newReport = req.body;
-  //       const { clientKey } = req.context;
+  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
+    res.render('roles.hbs');
+  });
 
-  //       logger.debug(`clientKey: ${clientKey}`);
+  app.post(
+    '/v1/clients/:clientId/reports',
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body) {
+          throw new ValidationError('invalid payload');
+        }
+        const newReport = req.body;
 
-  //       const report: Report = await createReport(newReport, clientKey);
+        const { clientId } = req.params;
 
-  //       res.send(report);
-  //     } catch (error) {
-  //       serviceErrorHandler(error, res);
-  //     }
-  //   },
-  // );
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const report: Report = await createReport(newReport, clientId);
+
+        res.send(report);
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.get(
+    '/v1/clients/:clientId/reports',
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        const { clientId } = req.params;
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const reports: Report[] = await listReports(clientId);
+
+        res.send(reports);
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.get(
+    '/v1/clients/:clientId/reports/:reportId',
+    addTokenCheck(addon, developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        const { clientId, reportId } = req.params;
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        if (!reportId) {
+          throw new ValidationError('Report ID is required');
+        }
+
+        const report: Report = await getReport(clientId, reportId);
+
+        res.status(200).send(report);
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.patch(
+    '/v1/clients/:clientId/reports/:reportId',
+    addTokenCheck(addon, developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body) {
+          throw new ValidationError('Invalid payload');
+        }
+
+        const { clientId, reportId } = req.params;
+
+        if (!reportId) {
+          throw new ValidationError('Report ID is required');
+        }
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const updatedReport = await updateReport(clientId, reportId, req.body);
+
+        res.status(200).send(updatedReport);
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.delete(
+    '/v1/clients/:clientId/reports/:reportId',
+    addTokenCheck(addon, developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        const { clientId, reportId } = req.params;
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        if (!reportId) {
+          throw new ValidationError('Report ID is required');
+        }
+
+        await deleteReport(clientId, reportId);
+
+        res.status(204).send('Report deleted');
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
 
   app.post(
     '/v1/clients/:clientId/roles',
-    addon.checkValidToken(),
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
-        if (!req.body || !req.context || !req.context?.clientKey) {
-          throw new ValidationError('invalid payload or request');
+        if (!req.body) {
+          throw new ValidationError('Invalid payload');
         }
+
         const newRole = req.body;
-        const { clientKey } = req.context;
+        const { clientId } = req.params;
 
-        const role: RoleType = await createRole(newRole, clientKey);
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
 
-        res.send(role);
+        const role: RoleType = await createRole(newRole, clientId);
+
+        res.status(201).send(role);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -146,17 +305,19 @@ export default function routes(app: Express, addon: AddOn) {
 
   app.get(
     '/v1/clients/:clientId/roles',
-    addon.checkValidToken(),
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
-        if (!req.body || !req.context || !req.context?.clientKey) {
-          throw new ValidationError('invalid payload or request');
+        const { clientId } = req.params;
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
         }
-        const { clientKey } = req.context;
 
-        const roles: RoleType[] = await listRoles(clientKey);
+        const roles: RoleType[] = await listRoles(clientId);
 
-        res.send(roles);
+        res.status(200).send(roles);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -165,18 +326,25 @@ export default function routes(app: Express, addon: AddOn) {
 
   app.delete(
     '/v1/clients/:clientId/roles/:roleId',
-    addon.checkValidToken(),
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { roleId } = req.params;
-        if (!req.body || !req.context || !req.context?.clientKey || !roleId) {
-          throw new ValidationError('invalid payload or request');
+
+        if (!roleId) {
+          throw new ValidationError('Missing roleId');
         }
-        const { clientKey } = req.context;
 
-        await deleteRole(clientKey, roleId);
+        const { clientId } = req.params;
 
-        res.status(204).send({ message: 'Role deleted' });
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        await deleteRole(clientId, roleId);
+
+        res.status(204).send('Role deleted');
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -185,17 +353,19 @@ export default function routes(app: Express, addon: AddOn) {
 
   app.get(
     '/v1/clients/:clientId/users',
-    addon.checkValidToken(),
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
-        if (!req.body || !req.context || !req.context?.clientKey) {
-          throw new ValidationError('invalid payload or request');
+        const { clientId } = req.params;
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
         }
-        const { clientKey } = req.context;
 
-        const users: User[] = await listUsers(clientKey);
+        const users: User[] = await listUsers(clientId);
 
-        res.send(users);
+        res.status(200).send(users);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -204,18 +374,25 @@ export default function routes(app: Express, addon: AddOn) {
 
   app.post(
     '/v1/clients/:clientId/users',
-    addon.checkValidToken(),
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
-        if (!req.body || !req.context || !req.context?.clientKey) {
-          throw new ValidationError('invalid payload or request');
+        if (!req.body) {
+          throw new ValidationError('invalid payload');
         }
+
         const newUser = req.body;
-        const { clientKey } = req.context;
 
-        const user: User = await createUser(newUser, clientKey);
+        const { clientId } = req.params;
 
-        res.send(user);
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const user: User = await createUser(newUser, clientId);
+
+        res.status(201).send(user);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -224,18 +401,24 @@ export default function routes(app: Express, addon: AddOn) {
 
   app.delete(
     '/v1/clients/:clientId/users/:userId',
-    addon.checkValidToken(),
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { userId } = req.params;
-        if (!req.context || !req.context?.clientKey || !userId) {
-          throw new ValidationError('Invalid payload or request');
+        if (!userId) {
+          throw new ValidationError('Missing userId');
         }
-        const { clientKey } = req.context;
 
-        await deleteUser(clientKey, userId);
+        const { clientId } = req.params;
 
-        res.status(204).send({ message: 'User deleted' });
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        await deleteUser(clientId, userId);
+
+        res.status(204).send('User deleted');
       } catch (error) {
         serviceErrorHandler(error, res);
       }
