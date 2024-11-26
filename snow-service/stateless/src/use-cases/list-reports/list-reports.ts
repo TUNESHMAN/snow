@@ -5,15 +5,16 @@ import { Report } from '@dto/report';
 const serviceTableName = config.get('serviceTableName');
 
 export const listReports = async (clientId: string) => {
+  const currentTimestamp = Math.floor(Date.now() / 1000);
   const { items } = await query<Report>(
     serviceTableName,
     '#pk = :pk AND begins_with(#sk, :skPrefix)',
     { ':pk': `CLIENT#${clientId}`, ':skPrefix': 'REPORT#' },
-    { '#pk': 'pk', '#sk': 'sk' },
+    { '#pk': 'pk', '#sk': 'sk', '#TTL': 'TTL' },
     undefined,
     50,
-    undefined,
-    undefined,
+    '#TTL > :currentTimestamp',
+    { ':currentTimestamp': currentTimestamp },
     true,
     undefined,
     true,

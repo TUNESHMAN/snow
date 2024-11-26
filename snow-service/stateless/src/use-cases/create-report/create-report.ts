@@ -25,11 +25,11 @@ export const createReport = async (report: Report, clientId: string) => {
 
   if (ttl) {
     logger.debug(
-      `TTL set as ${ttl} for one off scheduled report with id ${report.id}`,
+      `TTL set as ${ttl} for one off scheduled report with id ${reportId}`,
     );
   } else {
     logger.debug(
-      `Recurring report schedule of ${report.reminderDateCron} set for report ${report.id}`,
+      `Recurring report schedule of ${report.reminderDateCron} set for report ${reportId}`,
     );
   }
 

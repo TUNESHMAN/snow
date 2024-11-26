@@ -69,7 +69,9 @@ export async function upsert<T>(
 ): Promise<T> {
   const params = {
     TableName: tableName,
-    Item: marshall(newItem),
+    Item: marshall(newItem, {
+      removeUndefinedValues: true,
+    }),
   };
 
   try {
