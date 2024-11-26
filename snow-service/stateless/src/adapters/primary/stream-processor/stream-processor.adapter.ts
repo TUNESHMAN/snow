@@ -30,7 +30,12 @@ const processStreamRecord = async (record: DynamoDBRecord): Promise<void> => {
   const { NewImage, OldImage } = dynamodb;
   const sk = NewImage?.sk?.S || OldImage?.sk?.S;
 
-  if (!sk || !sk.includes(Entity.Report) || sk.includes(Entity.ReportAudit))
+  if (
+    !sk ||
+    !sk.includes(Entity.Report) ||
+    sk.includes(Entity.ReportAudit) ||
+    sk.includes(Entity.Recipient)
+  )
     return;
 
   const streamRecord = (NewImage || OldImage) as StreamRecord;

@@ -426,6 +426,40 @@ export class SnowStatelessStack extends CustomStack {
         batchSize: 10,
         retryAttempts: 1,
         reportBatchItemFailures: true,
+        filters: [
+          lambda.FilterCriteria.filter({
+            dynamodb: {
+              Keys: {
+                pk: {
+                  S: lambda.FilterRule.beginsWith('CLIENT#'),
+                },
+                sk: {
+                  S: lambda.FilterRule.beginsWith('REPORT#'),
+                },
+              },
+            },
+          }),
+          lambda.FilterCriteria.filter({
+            dynamodb: {
+              $or: [
+                {
+                  NewImage: {
+                    type: {
+                      S: lambda.FilterRule.isEqual('REPORT'),
+                    },
+                  },
+                },
+                {
+                  OldImage: {
+                    type: {
+                      S: lambda.FilterRule.isEqual('REPORT'),
+                    },
+                  },
+                },
+              ],
+            },
+          }),
+        ],
       }),
     );
 

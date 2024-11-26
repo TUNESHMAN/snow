@@ -5,4 +5,5 @@ export enum Entity {
   Role = 'ROLE',
   Feedback = 'FEEDBACK',
   ReportAudit = 'REPORTAUDIT',
+  Recipient = 'RECIPIENT',
 }
