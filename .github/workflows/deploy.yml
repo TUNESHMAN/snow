@@ -31,7 +31,7 @@ jobs:
           secret: ${{ github.TOKEN }}
           approvers: karll8, leegilmorecode
           minimum-approvals: 1
-          timeout-minutes: 30
+        timeout-minutes: 10
         if: inputs.github-env-name == 'prod'
 
       - uses: actions/checkout@v4
