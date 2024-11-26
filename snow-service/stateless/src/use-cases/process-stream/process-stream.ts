@@ -1,4 +1,8 @@
-import { deleteItem, upsert } from '@adapters/secondary/database-adapter';
+import {
+  deleteItem,
+  getById,
+  upsert,
+} from '@adapters/secondary/database-adapter';
 import {
   deleteScheduledEvent,
   getScheduledEvent,
@@ -149,20 +153,36 @@ export async function processStreamUseCase(
           );
         }
 
-        await deleteItem(serviceTableName, {
-          pk: `CLIENT#${report.clientId}`,
-          sk: `REPORT#${report.id}`,
-        });
+        let reportRecordExists;
 
-        const deletedAuditRecord = createAuditRecord(
-          report,
-          ReportAuditStatuses.Deleted,
-        );
-        await handleUpsertAuditRecord(deletedAuditRecord);
+        try {
+          reportRecordExists = await getById<Report>(
+            {
+              pk: `CLIENT#${report.clientId}`,
+              sk: `REPORT#${report.id}`,
+            },
+            serviceTableName,
+          );
+        } catch (error) {
+          logger.debug(`item not found as it has already been deleted`);
+        }
 
-        logger.info(
-          `Report and associated events deleted for ID ${report.id}.`,
-        );
+        if (reportRecordExists) {
+          await deleteItem(serviceTableName, {
+            pk: `CLIENT#${report.clientId}`,
+            sk: `REPORT#${report.id}`,
+          });
+
+          const deletedAuditRecord = createAuditRecord(
+            report,
+            ReportAuditStatuses.Deleted,
+          );
+          await handleUpsertAuditRecord(deletedAuditRecord);
+
+          logger.info(
+            `Report and associated events deleted for ID ${report.id}.`,
+          );
+        }
         break;
       default:
         throw new ValidationError(`action type not know: ${action}`);

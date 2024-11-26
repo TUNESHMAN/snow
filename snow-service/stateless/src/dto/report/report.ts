@@ -15,4 +15,5 @@ export type Report = {
   projectIds: string[];
   reminderDate: string;
   reminderDateCron?: string;
+  TTL?: number;
 };

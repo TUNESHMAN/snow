@@ -208,7 +208,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"reminderDate\": \"2024-11-15\",\n  \"emailSubject\": \"CTO Snow Report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"4d8f0e97-6365-452a-9ba0-ab4219029f3c\",\n  \"projectIds\": [\"HW\"]\n}",
+							"raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -237,7 +237,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"reminderDate\": \"2024-11-15\",\n  \"emailSubject\": \"CTO Snow Report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"4d8f0e97-6365-452a-9ba0-ab4219029f3c\",\n  \"projectIds\": [\"HW\"]\n}",
+							"raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 7 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -245,7 +245,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/ea5c7548-5b14-4ecb-ad92-53395344680d",
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
 							"host": [
 								"{{url}}"
 							],
@@ -254,7 +254,7 @@
 								"clients",
 								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"reports",
-								"ea5c7548-5b14-4ecb-ad92-53395344680d"
+								"7072df10-f116-4806-99e0-6d0006640a8e"
 							]
 						}
 					},
@@ -266,7 +266,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/8b41ce5e-b485-4d0d-9988-27653359c495",
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
 							"host": [
 								"{{url}}"
 							],
@@ -275,7 +275,7 @@
 								"clients",
 								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"reports",
-								"8b41ce5e-b485-4d0d-9988-27653359c495"
+								"7072df10-f116-4806-99e0-6d0006640a8e"
 							]
 						}
 					},
@@ -338,10 +338,32 @@
 			"item": []
 		}
 	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
 	"variable": [
 		{
 			"key": "url",
-			"value": "api-snow-131.develop.snow.leightonlabs.com"
+			"value": "api-snow-137.develop.snow.leightonlabs.com"
 		}
 	]
 }
