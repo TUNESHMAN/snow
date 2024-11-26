@@ -78,6 +78,11 @@ export const schema = {
         description: 'array projectIds',
       },
     },
+    TTL: {
+      type: 'number',
+      description:
+        'Epoch timestamp for the time to live of the record in milliseconds',
+    },
   },
   required: [
     'id',
@@ -95,5 +100,5 @@ export const schema = {
   ],
   additionalProperties: false,
   minProperties: 12,
-  maxProperties: 15,
+  maxProperties: 16,
 };

@@ -18,6 +18,7 @@ let report: Report = {
   emailSubject: 'email subject',
   projectIds: ['PROJ1', 'PROJ2', 'PROJ3'],
   reminderDateCron: '0 6 * * 1',
+  TTL: 1732627888,
 };
 
 describe('report-schema', () => {
@@ -230,6 +231,19 @@ describe('report-schema', () => {
     const badBody = {
       ...report,
       projectIds: [123],
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if ttl is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...report,
+      TTL: '123',
     };
 
     // act / assert

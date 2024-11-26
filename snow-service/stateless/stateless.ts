@@ -418,8 +418,6 @@ export class SnowStatelessStack extends CustomStack {
     this.addWidgets(snowStreamProcessorWidgets);
     this.serviceTable.grantReadWriteData(snowStreamProcessorLambda);
 
-    this.serviceTable.grantReadWriteData(snowStreamProcessorLambda);
-
     snowStreamProcessorLambda.addEventSource(
       new lambdaEventSources.DynamoEventSource(this.serviceTable, {
         startingPosition: lambda.StartingPosition.LATEST,

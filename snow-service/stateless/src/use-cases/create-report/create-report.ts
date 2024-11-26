@@ -5,6 +5,7 @@ import { Report } from '@dto/report';
 import { ValidationError } from '@errors/validation-error';
 import { schema as reportSchema } from '@schemas/report';
 import { getISOString } from '@shared/date-utils';
+import { logger } from '@shared/logger';
 import { schemaValidator } from '@shared/schema-validator';
 import { v4 as uuid } from 'uuid';
 
@@ -13,19 +14,31 @@ const serviceTableName = config.get('serviceTableName');
 export const createReport = async (report: Report, clientId: string) => {
   const reportId = uuid();
   const createdDate = getISOString();
-  const currentDate = new Date();
-  const futureDate = new Date(currentDate.getTime() - 6 * 20000); // TODO - this needs to be the actual report date on the request
-  const isoString = futureDate.toISOString();
 
   if (!report.projectIds.length) {
     throw new ValidationError(`there must be at least 1 project id provided`);
+  }
+
+  const ttl = !report.reminderDateCron
+    ? Math.floor((new Date().getTime() + 60 * 1000) / 1000)
+    : undefined;
+
+  if (ttl) {
+    logger.debug(
+      `TTL set as ${ttl} for one off scheduled report with id ${report.id}`,
+    );
+  } else {
+    logger.debug(
+      `Recurring report schedule of ${report.reminderDateCron} set for report ${report.id}`,
+    );
   }
 
   const newReport: Report = {
     id: reportId,
     pk: `CLIENT#${clientId}`,
     sk: `REPORT#${reportId}`,
-    reminderDate: isoString,
+    reminderDate: report.reminderDate,
+    reminderDateCron: report.reminderDateCron,
     type: Entity.Report,
     created: createdDate,
     updated: createdDate,
@@ -35,6 +48,7 @@ export const createReport = async (report: Report, clientId: string) => {
     clientId: clientId,
     emailSubject: report.emailSubject,
     projectIds: report.projectIds,
+    TTL: ttl,
   };
 
   schemaValidator(reportSchema, newReport);
