@@ -359,7 +359,11 @@ document.addEventListener('DOMContentLoaded', function () {
               ${report.role}
             </label>
           </td>
-          <td class="report-projects">${projectHtml}</td>
+          <td class="report-projects">
+            <label class="aui-label ltn-label ltn-project-label">
+              ${projectHtml}
+            </label>
+          </td>
           <td class="report-recipients">
             <aui-avatar-group size='medium'>
               ${recipientsHtml}
