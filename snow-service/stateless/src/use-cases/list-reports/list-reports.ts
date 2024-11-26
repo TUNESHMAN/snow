@@ -13,7 +13,7 @@ export const listReports = async (clientId: string) => {
     { '#pk': 'pk', '#sk': 'sk', '#TTL': 'TTL' },
     undefined,
     50,
-    '#TTL > :currentTimestamp',
+    '(#TTL > :currentTimestamp OR attribute_not_exists(#TTL))',
     { ':currentTimestamp': currentTimestamp },
     true,
     undefined,

@@ -17,7 +17,7 @@ let report: Report = {
   sendEmail: true,
   emailSubject: 'email subject',
   projectIds: ['PROJ1', 'PROJ2', 'PROJ3'],
-  reminderDateCron: '0 6 * * 1',
+  reminderDateCron: '0 6 ? * 1 *',
   TTL: 1732627888,
 };
 

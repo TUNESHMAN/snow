@@ -153,13 +153,19 @@ export async function processStreamUseCase(
           );
         }
 
-        const reportRecordExists = await getById<Report>(
-          {
-            pk: `CLIENT#${report.clientId}`,
-            sk: `REPORT#${report.id}`,
-          },
-          serviceTableName,
-        );
+        let reportRecordExists;
+
+        try {
+          reportRecordExists = await getById<Report>(
+            {
+              pk: `CLIENT#${report.clientId}`,
+              sk: `REPORT#${report.id}`,
+            },
+            serviceTableName,
+          );
+        } catch (error) {
+          logger.debug(`item not found as it has already been deleted`);
+        }
 
         if (reportRecordExists) {
           await deleteItem(serviceTableName, {

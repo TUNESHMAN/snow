@@ -11,6 +11,6 @@
   "sendEmail": true,
   "userId": "f65e7d8c-18d2-4a69-9214-1f093ba4675a",
   "clientId": "d8b3269c-ce8e-56b2-8860-1a093aa4675a",
-  "reminderDateCron": "0 6 * * 1",
+  "reminderDateCron": "0 6 ? * 1 *",
   "TTL": 1732627798
 }
