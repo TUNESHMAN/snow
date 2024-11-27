@@ -2,8 +2,10 @@ import { getById, upsert } from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { Report } from '@dto/report';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
+import { schema as reportSchema } from '@schemas/report';
 import { getISOString } from '@shared/date-utils';
 import { logger } from '@shared/logger';
+import { schemaValidator } from '@shared/schema-validator';
 
 const serviceTableName = config.get('serviceTableName');
 
@@ -42,6 +44,8 @@ export const updateReport = async (
 
   updatedReport.updated = getISOString();
   updatedReport.TTL = ttl;
+
+  schemaValidator(reportSchema, updatedReport);
 
   await upsert<Report>(updatedReport, serviceTableName, reportId);
 
