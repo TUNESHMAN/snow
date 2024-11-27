@@ -55,6 +55,10 @@
   min-height: 800px;
 }
 
+.ltn-icon-btn {
+  all: unset;
+}
+
 .roles-page-header {
   padding-bottom: 20px;
 }

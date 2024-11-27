@@ -1,3 +1,117 @@
+let reports = [];
+
+const reportFormHTML = `
+            <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+              <header class="aui-dialog2-header">
+                <h2 class="aui-dialog2-header-main">{{title}}</h2>
+              </header>
+              <div class="aui-dialog2-content">
+                <div
+                  style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
+                >
+                  <form id='reportform' class='aui top-label' novalidate>
+                    <fieldset>
+                      <div class='field-group'>
+                        <label for='recipients'>
+                          Recipients
+                          <span class='aui-icon icon-required'>
+                            required
+                          </span>
+                        </label>
+                        <select id='recipients' name='recipients' multiple></select>
+                      </div>
+                      <div class='field-group'>
+                        <label for='emailSubject'>
+                          Email Title/Subject
+                          <span class='aui-icon icon-required'>
+                            required
+                          </span>
+                        </label>
+                        <input
+                          class='text full-width-field'
+                          type='text'
+                          id='emailSubject'
+                          name='emailSubject'
+                          title='email subject/title'
+                          required
+                        />
+                      </div>
+                      <div class='aui-group aui-group-split'>
+                        <div class='aui-item'>
+                          <div class='field-group'>
+                            <label for='roleTypeId'>
+                              Role
+                              <span class='aui-icon icon-required'>
+                                required
+                              </span>
+                            </label>
+                            <select id='roleTypeId' name='roleTypeId' required></select>
+                          </div>
+                        </div>
+                        <div class='aui-item'>
+                          <div class='field-group'>
+                            <label for='reminderDateCron'>
+                              Frequency
+                            </label>
+                            <select id='reminderDateCron' name='reminderDateCron'>
+                              <option value=''>Choose an option...</option>
+                              <option value='bi-weekly'>Bi-weekly</option>
+                              <option value='weekly'>Weekly</option>
+                              <option value='fornightly'>Fornightly</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                      <div class='field-group'>
+                        <label for='projectIds'>
+                          Projects
+                          <span class='aui-icon icon-required'>
+                            required
+                          </span>
+                        </label>
+                        <select id='projectIds' name='projectIds' multiple required>
+                          <option value=''>Choose an option...</option>      
+                          <option value='HW'>HW</option>
+                        </select>
+                      </div>
+                      <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+                        <div>
+                          <div class='checkbox'>
+                            <input type='checkbox' name='createAnother' id='createAnother' />
+                            <label for='createAnother'>Create another</label>
+                          </div>
+                        </div>
+                        <div>
+                          <button id="dialog-cancel" class="aui-button">Cancel</button>
+                          <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
+                            {{buttonLabel}}
+                          </button>
+                        </div>
+                      </div>
+                    </fieldset>
+                  </form>
+                </div>
+              </div>
+            </section>
+            <script src='/js/forms/report-form.js'></script>
+            `;
+
+function populateForm(data) {
+  // Populate simple input fields
+  document.getElementById('emailSubject').value = data.emailSubject || '';
+
+  // Populate select field (single value)
+  document.getElementById('roleTypeId').value = data.roleTypeId || '';
+
+  // Populate multi-select fields
+  AJS.$('#projectIds').val(data.projectIds).trigger('change');
+
+  // Recipients (Users) Update when payload returns Ids for recipients
+  // AJS.$('#recipients').val(data.roleTypeId).trigger('change');
+
+  AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   /**
    * Populates a select element with options fetched from an API.
@@ -12,6 +126,7 @@ document.addEventListener('DOMContentLoaded', function () {
     apiUrl,
     optionBuilder,
     defaultText = 'Choose an option...',
+    token,
   ) {
     const selectElement = document.getElementById(selectElementId);
 
@@ -21,13 +136,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     try {
-      const response = await fetch(apiUrl);
+      const response = await new Promise((resolve, reject) => {
+        $.ajax({
+          url: apiUrl,
+          contentType: 'application/json; charset=utf-8',
+          type: 'GET',
+          beforeSend: function (request) {
+            request.setRequestHeader('Authorization', 'JWT ' + token);
+          },
+          dataType: 'json',
+        })
+          .done(resolve)
+          .fail(reject);
+      });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const data = await response.json();
+      const data = response;
 
       // Clear existing options
       selectElement.innerHTML = '';
@@ -54,245 +177,164 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  document
-    .getElementById('open-create-report-dialog')
-    .addEventListener('click', function () {
-      const htmlString = `
-            <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-              <header class="aui-dialog2-header">
-                <h2 class="aui-dialog2-header-main">{{title}}</h2>
-              </header>
-              <div class="aui-dialog2-content">
-                <div
-                  style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
-                >
-                  <form id='reportform' class='aui top-label' novalidate>
-                    <fieldset>
-                      <div class='field-group'>
-                        <label for='recipients'>
-                          Recipients
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <select id='recipients' name='recipients' multiple required></select>
-                      </div>
-                      <div class='field-group'>
-                        <label for='emailSubject'>
-                          Email Title/Subject
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <input
-                          class='text full-width-field'
-                          type='text'
-                          id='emailSubject'
-                          name='emailSubject'
-                          title='email subject/title'
-                          required
-                        />
-                      </div>
-                      <div class='aui-group aui-group-split'>
-                        <div class='aui-item'>
-                          <div class='field-group'>
-                            <label for='role'>
-                              Role
-                              <span class='aui-icon icon-required'>
-                                required
-                              </span>
-                            </label>
-                            <select id='role' name='role' required></select>
-                          </div>
-                        </div>
-                        <div class='aui-item'>
-                          <div class='field-group'>
-                            <label for='frequency'>
-                              Frequency
-                              <span class='aui-icon icon-required'>
-                                required
-                              </span>
-                            </label>
-                            <select id='frequency' name='frequency' required>
-                              <option value=''>Choose an option...</option>
-                              <option value='bi-weekly'>Bi-weekly</option>
-                              <option value='weekly'>Weekly</option>
-                              <option value='fornightly'>Fornightly</option>
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-                      <div class='field-group'>
-                        <label for='projects'>
-                          Projects
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <select id='projects' name='projects' multiple required></select>
-                      </div>
-                      <div style='display: flex; justify-content:space-between; margin-top:2rem'>
-                        <div>
-                          <div class='checkbox'>
-                            <input type='checkbox' name='createAnother' id='createAnother' />
-                            <label for='createAnother'>Create another</label>
-                          </div>
-                        </div>
-                        <div>
-                          <button id="dialog-cancel" class="aui-button">Cancel</button>
-                          <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
-                            {{buttonLabel}}
-                          </button>
-                        </div>
-                      </div>
-                    </fieldset>
-                  </form>
-                </div>
-              </div>
-            </section>
-            <script src='/js/forms/report-form.js'></script>
-            `;
+  async function openReportDialog(reportData = null) {
+    const dialogTemplate = Handlebars.compile(reportFormHTML);
 
-      const dialogTemplate = Handlebars.compile(htmlString);
+    // Set template props based on whether we are editing or creating
+    const dialogTemplateProps = reportData
+      ? {
+          title: 'Edit Report',
+          buttonLabel: 'Update Report',
+        }
+      : {
+          title: 'Create Report',
+          buttonLabel: 'Submit Report',
+        };
 
-      const dialogHtml = dialogTemplate({
-        title: 'Create Report',
-        buttonLabel: 'Create Report',
-      });
+    // Render dialog HTML and append to the body
+    const dialogHtml = dialogTemplate(dialogTemplateProps);
+    document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
-      document.body.insertAdjacentHTML('beforeend', dialogHtml);
+    const dialog = AJS.dialog2('#report-dialog');
+    dialog.show();
 
-      const dialog = AJS.dialog2('#report-dialog');
-      dialog.show();
+    // Initialize the AUI selects
+    AJS.$('#recipients').auiSelect2();
+    AJS.$('#roleTypeId').auiSelect2();
+    AJS.$('#projectIds').auiSelect2();
+    AJS.$('#reminderDateCron').auiSelect2();
 
-      // Initialize the AUI selects
-      AJS.$('#recipients').auiSelect2();
-      AJS.$('#role').auiSelect2();
-      AJS.$('#projects').auiSelect2();
-      AJS.$('#frequency').auiSelect2();
+    try {
+      const token = await AP.context.getToken();
+      const decodedToken = jwtDecode(token);
 
       populateSelectElement(
-        'recipients',
-        'https://jsonplaceholder.typicode.com/users',
-        (user) => {
+        'roleTypeId',
+        `/v1/clients/${decodedToken.payload.iss}/roles`,
+        (role) => {
           const option = document.createElement('option');
-          option.value = user.id; // Set the value to user ID
-          option.textContent = user.firstName; // Set the display text to user name
-          return option;
-        },
-        'Choose recipients...',
-      );
-
-      populateSelectElement(
-        'role',
-        'https://jsonplaceholder.typicode.com/posts/',
-        (post) => {
-          const option = document.createElement('option');
-          option.value = post.id; // Set the value to post ID
-          option.textContent = post.title; // Set the display text to post title
+          option.value = role.id; // Set the value to post ID
+          option.textContent = role.name; // Set the display text to post title
           return option;
         },
         'Choose a role...',
+        token,
       );
 
       populateSelectElement(
-        'projects',
-        'https://jsonplaceholder.typicode.com/albums',
-        (album) => {
+        'recipients',
+        `/v1/clients/${decodedToken.payload.iss}/users`,
+        (user) => {
           const option = document.createElement('option');
-          option.value = album.id; // Set the value to album ID
-          option.textContent = album.title; // Set the display text to album title
+          option.value = user.id; // Set the value to post ID
+          option.textContent = `${user.firstName} ${user.surname}`; // Set the display text to post title
           return option;
         },
-        'Choose projects...',
+        'Choose a role...',
+        token,
       );
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
 
-      // document
-      //   .getElementById('dialog-submit')
-      //   .addEventListener('click', function () {
-      //     alert('Button Clicked!');
-      //     dialog.hide();
-      //     document.getElementById('report-dialog').remove(); // Clean up
-      //   });
+    // Populate form if reportData is provided
+    if (reportData) {
+      populateForm(reportData);
+    }
 
-      document
-        .getElementById('dialog-cancel')
-        .addEventListener('click', function () {
-          dialog.hide();
-          document.getElementById('report-dialog').remove(); // Clean up
-        });
+    // Cancel button handler
+    document
+      .getElementById('dialog-cancel')
+      .addEventListener('click', function () {
+        dialog.hide();
+        document.getElementById('report-dialog').remove(); // Clean up
+      });
 
-      document
-        .getElementById('reportform')
-        .addEventListener('submit', function (event) {
-          event.preventDefault();
+    // Submit handler
+    document
+      .getElementById('reportform')
+      .addEventListener('submit', function (event) {
+        event.preventDefault();
 
-          const form = this;
-          const requiredFields = form.querySelectorAll('[required]');
+        const form = this;
+        const requiredFields = form.querySelectorAll('[required]');
+        const camelToCapitalized = (str) =>
+          str.replace(/^[a-z]|[A-Z]/g, (match, offset) =>
+            offset === 0 ? match.toUpperCase() : ' ' + match.toLowerCase(),
+          );
 
-          const camelToCapitalized = (str) =>
-            str.replace(/^[a-z]|[A-Z]/g, (match, offset) =>
-              offset === 0 ? match.toUpperCase() : ' ' + match.toLowerCase(),
-            );
+        let isValid = true;
 
-          let isValid = true;
-
-          // Reset validation messages
-          requiredFields.forEach((field) => {
-            const existingError = field.parentNode.querySelector('.error');
-            if (existingError) {
-              existingError.remove();
-            }
-          });
-
-          // Check required fields
-          requiredFields.forEach((field) => {
-            if (!field.value.trim()) {
-              isValid = false;
-
-              // Add error message below the field
-              const errorMessage = document.createElement('div');
-              errorMessage.classList.add('error');
-              errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
-              field.parentNode.appendChild(errorMessage);
-            }
-          });
-
-          if (isValid) {
-            const formData = new FormData(form);
-            const data = {};
-            formData.forEach((value, key) => {
-              data[key] = value;
-            });
-
-            const createAnother = data.createAnother === 'on';
-            delete data.createAnother;
-
-            form.reset();
-
-            AJS.$('#recipients').auiSelect2('val', '');
-            AJS.$('#role').auiSelect2('val', '');
-            AJS.$('#projects').auiSelect2('val', '');
-
-            console.log(formData);
-
-            if (!createAnother) {
-              alert('submitted - closing');
-              console.log('Form submission complete');
-              dialog.hide();
-              document.getElementById('report-dialog').remove();
-            } else {
-              alert('submitted - creating another');
-            }
-          } else {
-            console.warn(
-              'Validation failed. Please complete all required fields.',
-            );
+        // Reset validation messages
+        requiredFields.forEach((field) => {
+          const existingError = field.parentNode.querySelector('.error');
+          if (existingError) {
+            existingError.remove();
           }
         });
+
+        // Check required fields
+        requiredFields.forEach((field) => {
+          if (!field.value.trim()) {
+            isValid = false;
+
+            // Add error message below the field
+            const errorMessage = document.createElement('div');
+            errorMessage.classList.add('error');
+            errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+            field.parentNode.appendChild(errorMessage);
+          }
+        });
+
+        if (isValid) {
+          const formData = new FormData(form);
+          const data = {};
+          formData.forEach((value, key) => {
+            data[key] = value;
+          });
+
+          const createAnother = data.createAnother === 'on';
+          delete data.createAnother;
+
+          // Do data submission to EP
+
+          form.reset();
+
+          AJS.$('#recipients').auiSelect2('val', '');
+          AJS.$('#role').auiSelect2('val', '');
+          AJS.$('#projects').auiSelect2('val', '');
+
+          if (!createAnother) {
+            alert('submitted - closing');
+            console.log('Form submission complete');
+            dialog.hide();
+            document.getElementById('report-dialog').remove();
+          } else {
+            alert('submitted - creating another');
+          }
+        } else {
+          console.warn(
+            'Validation failed. Please complete all required fields.',
+          );
+        }
+      });
+  }
+
+  document
+    .getElementById('open-create-report-dialog')
+    .addEventListener('click', async function () {
+      await openReportDialog();
     });
 
-  let reports = [];
+  function attachReportIdClickHandler(selector = '[data-report-id]') {
+    document.querySelectorAll(selector).forEach((element) => {
+      element.addEventListener('click', async function () {
+        const reportId = this.getAttribute('data-report-id');
+        const reportData = reports.find((r) => r.id === reportId);
+        await openReportDialog(reportData);
+      });
+    });
+  }
 
   function updateReports(newReports) {
     reports = newReports;
@@ -300,6 +342,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function parseProjects(items, className) {
+    if (!items || items.length === 0) return '';
     return items
       .map(
         (item) => `
@@ -312,6 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function parseRecipients(items) {
+    if (!items || items.length === 0) return '';
     return items
       .map(
         (item) => `
@@ -348,15 +392,15 @@ document.addEventListener('DOMContentLoaded', function () {
       const $table = $('#reports-table');
       $table.empty();
       reports.forEach((report) => {
-        let projectHtml = parseProjects(report.projects, 'ltn-project-label');
+        let projectHtml = parseProjects(report.projectIds, 'ltn-project-label');
         let recipientsHtml = parseRecipients(report.recipients);
 
         $table.append(`<tr>
-          <td class="report-title">${report.emailTitleSubject}</td>
-          <td class="report-frequency">${report.frequency}</td>
+          <td class="report-title">${report.emailSubject}</td>
+          <td class="report-frequency">${report.reminderDateCron ?? ''}</td>
           <td class="report-role">
             <label class='aui-label ltn-label ltn-role-label'>  
-              ${report.role}
+              ${report.roleTypeId}
             </label>
           </td>
           <td class="report-projects">${projectHtml}</td>
@@ -366,10 +410,15 @@ document.addEventListener('DOMContentLoaded', function () {
             </aui-avatar-group>
           </td>
           <td class="report-action">
-            <img src='/images/edit-icon.svg' alt='edit icon' />
-            <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+            <button class="ltn-icon-btn" data-report-id='${report.id}'>
+              <img src='/images/edit-icon.svg' alt='edit icon' />
+            </button>
+            <button class="ltn-icon-btn" data-delete-report-id='${report.id}'>
+              <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+            </button>
           </td>`);
       });
+      attachReportIdClickHandler();
     }
   }
 
