@@ -412,6 +412,7 @@ export default function routes(app: Express, addon: AddOn) {
   app.patch(
     '/v1/clients/:clientId/users/:userId',
     addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {

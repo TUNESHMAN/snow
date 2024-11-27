@@ -2,7 +2,8 @@ import { getById, upsert } from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { User } from '@dto/user';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
-
+import { CommsPreferences } from '@dto/communication-preferences';
+import { ValidationError } from '@errors/validation-error';
 const serviceTableName = config.get('serviceTableName');
 
 export const updateUser = async (
@@ -20,6 +21,15 @@ export const updateUser = async (
 
   if (!user) {
     throw new ResourceNotFoundError(`User not found for id ${user}`);
+  }
+
+  if (
+    updatedUserData.communicationPreferences &&
+    !updatedUserData.communicationPreferences.every((pref) =>
+      Object.values(CommsPreferences).includes(pref as CommsPreferences),
+    )
+  ) {
+    throw new ValidationError('Invalid communication preference(s) provided');
   }
 
   const allowedUpdates = {
