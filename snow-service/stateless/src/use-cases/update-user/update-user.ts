@@ -4,6 +4,8 @@ import { User } from '@dto/user';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
 import { CommsPreferences } from '@dto/communication-preferences';
 import { ValidationError } from '@errors/validation-error';
+import { schemaValidator } from '@shared/schema-validator';
+import { schema as userSchema } from '@schemas/user';
 const serviceTableName = config.get('serviceTableName');
 
 export const updateUser = async (
@@ -41,6 +43,8 @@ export const updateUser = async (
   };
 
   const updatedUser = { ...user, ...allowedUpdates };
+
+  schemaValidator(userSchema, updatedUser);
 
   await upsert<User>(updatedUser, serviceTableName, userId);
 
