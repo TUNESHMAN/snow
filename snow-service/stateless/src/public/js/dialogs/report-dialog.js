@@ -12,13 +12,13 @@ const reportFormHTML = `
                   <form id='reportform' class='aui top-label' novalidate>
                     <fieldset>
                       <div class='field-group'>
-                        <label for='recipients'>
-                          Recipients
+                        <label for='userId'>
+                          Recipient
                           <span class='aui-icon icon-required'>
                             required
                           </span>
                         </label>
-                        <select id='recipients' name='recipients' multiple></select>
+                        <select id='userId' name='userId'></select>
                       </div>
                       <div class='field-group'>
                         <label for='emailSubject'>
@@ -36,6 +36,41 @@ const reportFormHTML = `
                           required
                         />
                       </div>
+
+                      <div class='aui-group aui-group-split'>
+                        <div class='aui-item'>
+                          <div class='field-group'>
+                            <label for='reminderDate'>
+                              Report Date
+                              <span class='aui-icon icon-required'>
+                                required
+                              </span>
+                            </label>
+                            <input
+                              class='text full-width-field'
+                              type='date'
+                              id='reminderDate'
+                              name='reminderDate'
+                              title='email subject/title'
+                              required
+                            />
+                          </div>
+                        </div>
+                        <div class='aui-item'>
+                          <div class='field-group'>
+                            <label for='reminderDateCron'>
+                              Report Frequency
+                            </label>
+                            <select id='reminderDateCron' name='reminderDateCron'>
+                              <option value=''>Choose an option...</option>
+                              <option value='bi-weekly'>Bi-weekly</option>
+                              <option value='weekly'>Weekly</option>
+                              <option value='fornightly'>Fornightly</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+
                       <div class='aui-group aui-group-split'>
                         <div class='aui-item'>
                           <div class='field-group'>
@@ -50,33 +85,24 @@ const reportFormHTML = `
                         </div>
                         <div class='aui-item'>
                           <div class='field-group'>
-                            <label for='reminderDateCron'>
-                              Frequency
+                            <label for='projectIds'>
+                              Projects
+                              <span class='aui-icon icon-required'>
+                                required
+                              </span>
                             </label>
-                            <select id='reminderDateCron' name='reminderDateCron'>
-                              <option value=''>Choose an option...</option>
-                              <option value='bi-weekly'>Bi-weekly</option>
-                              <option value='weekly'>Weekly</option>
-                              <option value='fornightly'>Fornightly</option>
+                            <select id='projectIds' name='projectIds' multiple required>
+                              <option value=''>Choose an option...</option>      
+                              <option value='HW'>HW</option>
+                              <option value='HW1'>HW1</option>
                             </select>
                           </div>
                         </div>
                       </div>
-                      <div class='field-group'>
-                        <label for='projectIds'>
-                          Projects
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <select id='projectIds' name='projectIds' multiple required>
-                          <option value=''>Choose an option...</option>      
-                          <option value='HW'>HW</option>
-                        </select>
-                      </div>
+  
                       <div style='display: flex; justify-content:space-between; margin-top:2rem'>
                         <div>
-                          <div class='checkbox'>
+                          <div id="create-another-container" class='checkbox'>
                             <input type='checkbox' name='createAnother' id='createAnother' />
                             <label for='createAnother'>Create another</label>
                           </div>
@@ -107,7 +133,7 @@ function populateForm(data) {
   AJS.$('#projectIds').val(data.projectIds).trigger('change');
 
   // Recipients (Users) Update when payload returns Ids for recipients
-  // AJS.$('#recipients').val(data.roleTypeId).trigger('change');
+  AJS.$('#userId').val(data.userId).trigger('change');
 
   AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
 }
@@ -199,7 +225,7 @@ document.addEventListener('DOMContentLoaded', function () {
     dialog.show();
 
     // Initialize the AUI selects
-    AJS.$('#recipients').auiSelect2();
+    AJS.$('#userId').auiSelect2();
     AJS.$('#roleTypeId').auiSelect2();
     AJS.$('#projectIds').auiSelect2();
     AJS.$('#reminderDateCron').auiSelect2();
@@ -222,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function () {
       );
 
       populateSelectElement(
-        'recipients',
+        'userId',
         `/v1/clients/${decodedToken.payload.iss}/users`,
         (user) => {
           const option = document.createElement('option');
@@ -290,17 +316,31 @@ document.addEventListener('DOMContentLoaded', function () {
           const formData = new FormData(form);
           const data = {};
           formData.forEach((value, key) => {
-            data[key] = value;
+            // Check if the key already exists in the data object
+            if (data[key]) {
+              // Convert the value to an array if it's not already
+              data[key] = Array.isArray(data[key]) ? data[key] : [data[key]];
+              // Push the new value into the array
+              data[key].push(value);
+            } else {
+              // Use getAll for fields with multiple values like <select multiple>
+              data[key] =
+                formData.getAll(key).length > 1 ? formData.getAll(key) : value;
+            }
           });
 
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
 
           // Do data submission to EP
+          console.log('Form submission form obj', form);
+          console.log('Form submission data', data);
+
+          submitForm(data);
 
           form.reset();
 
-          AJS.$('#recipients').auiSelect2('val', '');
+          AJS.$('#userId').auiSelect2('val', '');
           AJS.$('#role').auiSelect2('val', '');
           AJS.$('#projects').auiSelect2('val', '');
 
@@ -325,6 +365,24 @@ document.addEventListener('DOMContentLoaded', function () {
     .addEventListener('click', async function () {
       await openReportDialog();
     });
+
+  const submitForm = (data) => {
+    AP.context.getToken().then(function (token) {
+      const decodedToken = jwtDecode(token);
+      $.ajax({
+        url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+        contentType: 'application/json; charset=utf-8',
+        type: 'POST',
+        beforeSend: function (request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        data: JSON.stringify(data),
+        dataType: 'json',
+      }).done(() => {
+        getReports();
+      });
+    });
+  };
 
   function attachReportIdClickHandler(selector = '[data-report-id]') {
     document.querySelectorAll(selector).forEach((element) => {
@@ -393,7 +451,7 @@ document.addEventListener('DOMContentLoaded', function () {
       $table.empty();
       reports.forEach((report) => {
         let projectHtml = parseProjects(report.projectIds, 'ltn-project-label');
-        let recipientsHtml = parseRecipients(report.recipients);
+        // let recipientsHtml = parseRecipients(report.userId);
 
         $table.append(`<tr>
           <td class="report-title">${report.emailSubject}</td>
@@ -410,7 +468,7 @@ document.addEventListener('DOMContentLoaded', function () {
           </td>
           <td class="report-recipients">
             <aui-avatar-group size='medium'>
-              ${recipientsHtml}
+              ${report.userId}
             </aui-avatar-group>
           </td>
           <td class="report-action">
