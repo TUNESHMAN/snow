@@ -306,7 +306,28 @@
 		},
 		{
 			"name": "comms-preferences",
-			"item": []
+			"item": [
+				{
+					"name": "List Comms Preferences",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/communication-preferences",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"communication-preferences"
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		},
 		{
 			"name": "feedback",
