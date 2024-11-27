@@ -34,15 +34,17 @@ export const updateUser = async (
     throw new ValidationError('Invalid communication preference(s) provided');
   }
 
-  const allowedUpdates = {
-    firstName: updatedUserData.firstName ?? user.firstName,
-    surname: updatedUserData.surname ?? user.surname,
-    email: updatedUserData.email ?? user.email,
-    communicationPreferences:
-      updatedUserData.communicationPreferences ?? user.communicationPreferences,
+  const updatedUser = {
+    ...user,
+    ...{
+      firstName: updatedUserData.firstName || user.firstName,
+      surname: updatedUserData.surname || user.surname,
+      email: updatedUserData.email || user.email,
+      communicationPreferences:
+        updatedUserData.communicationPreferences ||
+        user.communicationPreferences,
+    },
   };
-
-  const updatedUser = { ...user, ...allowedUpdates };
 
   schemaValidator(userSchema, updatedUser);
 
