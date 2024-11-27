@@ -402,7 +402,7 @@ export default function routes(app: Express, addon: AddOn) {
 
         await deleteUser(clientId, userId);
 
-        res.status(204).send('User deleted');
+        res .status(204).send('User deleted');
       } catch (error) {
         serviceErrorHandler(error, res);
       }
