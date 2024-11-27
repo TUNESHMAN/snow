@@ -8,7 +8,7 @@ const serviceTableName = config.get('serviceTableName');
 export const updateUser = async (
   clientId: string,
   userId: string,
-  updatedUserData: User,
+  updatedUserData: Partial<User>,
 ): Promise<User> => {
   const user = await getById<User>(
     {
@@ -22,7 +22,14 @@ export const updateUser = async (
     throw new ResourceNotFoundError(`User not found for id ${user}`);
   }
 
-  const updatedUser = { ...user, ...updatedUserData };
+  const allowedUpdates = {
+    firstName: updatedUserData.firstName ?? user.firstName,
+    surname: updatedUserData.surname ?? user.surname,
+    communicationPreferences:
+      updatedUserData.communicationPreferences ?? user.communicationPreferences,
+  };
+
+  const updatedUser = { ...user, ...allowedUpdates };
 
   await upsert<User>(updatedUser, serviceTableName, userId);
 

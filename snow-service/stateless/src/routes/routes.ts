@@ -402,7 +402,7 @@ export default function routes(app: Express, addon: AddOn) {
 
         await deleteUser(clientId, userId);
 
-        res .status(204).send('User deleted');
+        res.status(204).send('User deleted');
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -420,15 +420,17 @@ export default function routes(app: Express, addon: AddOn) {
 
         const { clientId, userId } = req.params;
 
+        const userUpdate = req.body;
+
         if (!userId) {
-          throw new ValidationError('User ID is required');
+          throw new ValidationError('Missing userId');
         }
 
         if (!clientId) {
           throw new ValidationError('Missing clientId');
         }
 
-        const updatedUser = await updateUser(clientId, userId, req.body);
+        const updatedUser = await updateUser(clientId, userId, userUpdate);
 
         res.status(200).send(updatedUser);
       } catch (error) {
