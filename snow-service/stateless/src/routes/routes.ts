@@ -17,6 +17,7 @@ import { listReports } from '@use-cases/list-reports';
 import { listRoles } from '@use-cases/list-roles';
 import { listUsers } from '@use-cases/list-users';
 import { updateReport } from '@use-cases/update-report';
+import { updateUser } from '@use-cases/update-user';
 import { AddOn } from 'atlassian-connect-express';
 import {
   Express,
@@ -402,6 +403,37 @@ export default function routes(app: Express, addon: AddOn) {
         await deleteUser(clientId, userId);
 
         res.status(204).send('User deleted');
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
+  app.patch(
+    '/v1/clients/:clientId/users/:userId',
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body) {
+          throw new ValidationError('Invalid payload');
+        }
+
+        const { clientId, userId } = req.params;
+
+        const userUpdate = req.body;
+
+        if (!userId) {
+          throw new ValidationError('Missing userId');
+        }
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const updatedUser = await updateUser(clientId, userId, userUpdate);
+
+        res.status(200).send(updatedUser);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
