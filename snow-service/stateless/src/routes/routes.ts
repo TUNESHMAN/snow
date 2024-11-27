@@ -409,30 +409,33 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
+  app.patch(
+    '/v1/clients/:clientId/users/:userId',
+    addTokenCheck(addon, developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body) {
+          throw new ValidationError('Invalid payload');
+        }
 
-  app.patch('/v1/clients/:clientId/users/:userId', addTokenCheck(addon, developmentMode), async (req: JiraRequest, res: Response) => {
-    try {
-      if (!req.body) {
-        throw new ValidationError('Invalid payload');
+        const { clientId, userId } = req.params;
+
+        if (!userId) {
+          throw new ValidationError('User ID is required');
+        }
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const updatedUser = await updateUser(clientId, userId, req.body);
+
+        res.status(200).send(updatedUser);
+      } catch (error) {
+        serviceErrorHandler(error, res);
       }
-
-      const { clientId, userId } = req.params;
-
-      if (!userId) {
-        throw new ValidationError('User ID is required');
-      }
-
-      if (!clientId) {
-        throw new ValidationError('Missing clientId');
-      }
-
-      const updatedUser = await updateUser(clientId, userId, req.body);
-
-      res.status(200).send(updatedUser);
-    } catch (error) {
-      serviceErrorHandler(error, res);
-    }
-  });
+    },
+  );
 
   app.get(
     '/v1/clients/:clientId/communication-preferences',
