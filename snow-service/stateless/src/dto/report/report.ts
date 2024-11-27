@@ -17,3 +17,16 @@ export type Report = {
   reminderDateCron?: string;
   TTL?: number;
 };
+
+export type ReportResult = {
+  id: string;
+  userId: string;
+  clientId: string;
+  created: string;
+  updated: string;
+  roleTypeId: string;
+  emailSubject: string;
+  projectIds: string[];
+  reminderDate: string;
+  reminderDateCron?: string;
+};

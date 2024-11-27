@@ -59,3 +59,12 @@ export type RoleType = {
   type: Entity;
   content: ContentTag[];
 };
+
+export type RoleTypeResult = {
+  id: string;
+  name: string;
+  clientId: string;
+  created: string;
+  updated: string;
+  content: ContentTag[];
+};

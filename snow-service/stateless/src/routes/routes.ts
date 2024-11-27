@@ -1,7 +1,7 @@
 import { config } from '@config';
-import { Report } from '@dto/report';
-import { RoleType } from '@dto/role-type';
-import { User } from '@dto/user';
+import { Report, ReportResult } from '@dto/report';
+import { RoleType, RoleTypeResult } from '@dto/role-type';
+import { User, UserResult } from '@dto/user';
 import { ForbiddenError } from '@errors/forbidden-error';
 import { ValidationError } from '@errors/validation-error';
 import { logger, serviceErrorHandler } from '@shared';
@@ -157,7 +157,20 @@ export default function routes(app: Express, addon: AddOn) {
 
         const report: Report = await createReport(newReport, clientId);
 
-        res.send(report);
+        const result: ReportResult = {
+          id: report.id,
+          clientId: report.clientId,
+          created: report.created,
+          updated: report.updated,
+          emailSubject: report.emailSubject,
+          projectIds: report.projectIds,
+          reminderDate: report.reminderDate,
+          reminderDateCron: report.reminderDateCron,
+          roleTypeId: report.roleTypeId,
+          userId: report.userId,
+        };
+
+        res.send(result);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -178,7 +191,22 @@ export default function routes(app: Express, addon: AddOn) {
 
         const reports: Report[] = await listReports(clientId);
 
-        res.send(reports);
+        const results: ReportResult[] = reports.map((report: Report) => {
+          return {
+            id: report.id,
+            clientId: report.clientId,
+            created: report.created,
+            updated: report.updated,
+            emailSubject: report.emailSubject,
+            projectIds: report.projectIds,
+            reminderDate: report.reminderDate,
+            reminderDateCron: report.reminderDateCron,
+            roleTypeId: report.roleTypeId,
+            userId: report.userId,
+          };
+        });
+
+        res.send(results);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -188,6 +216,7 @@ export default function routes(app: Express, addon: AddOn) {
   app.get(
     '/v1/clients/:clientId/reports/:reportId',
     addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId, reportId } = req.params;
@@ -197,12 +226,25 @@ export default function routes(app: Express, addon: AddOn) {
         }
 
         if (!reportId) {
-          throw new ValidationError('Report ID is required');
+          throw new ValidationError('Missing reportId');
         }
 
         const report: Report = await getReport(clientId, reportId);
 
-        res.status(200).send(report);
+        const result: ReportResult = {
+          id: report.id,
+          clientId: report.clientId,
+          created: report.created,
+          updated: report.updated,
+          emailSubject: report.emailSubject,
+          projectIds: report.projectIds,
+          reminderDate: report.reminderDate,
+          reminderDateCron: report.reminderDateCron,
+          roleTypeId: report.roleTypeId,
+          userId: report.userId,
+        };
+
+        res.status(200).send(result);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -212,6 +254,7 @@ export default function routes(app: Express, addon: AddOn) {
   app.patch(
     '/v1/clients/:clientId/reports/:reportId',
     addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -221,7 +264,7 @@ export default function routes(app: Express, addon: AddOn) {
         const { clientId, reportId } = req.params;
 
         if (!reportId) {
-          throw new ValidationError('Report ID is required');
+          throw new ValidationError('Missing reportId');
         }
 
         if (!clientId) {
@@ -230,7 +273,20 @@ export default function routes(app: Express, addon: AddOn) {
 
         const updatedReport = await updateReport(clientId, reportId, req.body);
 
-        res.status(200).send(updatedReport);
+        const result: ReportResult = {
+          id: updatedReport.id,
+          clientId: updatedReport.clientId,
+          created: updatedReport.created,
+          updated: updatedReport.updated,
+          emailSubject: updatedReport.emailSubject,
+          projectIds: updatedReport.projectIds,
+          reminderDate: updatedReport.reminderDate,
+          reminderDateCron: updatedReport.reminderDateCron,
+          roleTypeId: updatedReport.roleTypeId,
+          userId: updatedReport.userId,
+        };
+
+        res.status(200).send(result);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -240,6 +296,7 @@ export default function routes(app: Express, addon: AddOn) {
   app.delete(
     '/v1/clients/:clientId/reports/:reportId',
     addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId, reportId } = req.params;
@@ -249,7 +306,7 @@ export default function routes(app: Express, addon: AddOn) {
         }
 
         if (!reportId) {
-          throw new ValidationError('Report ID is required');
+          throw new ValidationError('Missing reportId');
         }
 
         await deleteReport(clientId, reportId);
@@ -280,7 +337,16 @@ export default function routes(app: Express, addon: AddOn) {
 
         const role: RoleType = await createRole(newRole, clientId);
 
-        res.status(201).send(role);
+        const result: RoleTypeResult = {
+          id: role.id,
+          clientId: role.clientId,
+          content: role.content,
+          created: role.created,
+          updated: role.updated,
+          name: role.name,
+        };
+
+        res.status(201).send(result);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -301,7 +367,18 @@ export default function routes(app: Express, addon: AddOn) {
 
         const roles: RoleType[] = await listRoles(clientId);
 
-        res.status(200).send(roles);
+        const results: RoleTypeResult[] = roles.map((role) => {
+          return {
+            id: role.id,
+            clientId: role.clientId,
+            content: role.content,
+            created: role.created,
+            updated: role.updated,
+            name: role.name,
+          };
+        });
+
+        res.status(200).send(results);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -349,7 +426,21 @@ export default function routes(app: Express, addon: AddOn) {
 
         const users: User[] = await listUsers(clientId);
 
-        res.status(200).send(users);
+        const results: UserResult[] = users.map((user: User) => {
+          return {
+            id: user.id,
+            clientId: user.clientId,
+            communicationPreferences: user.communicationPreferences,
+            created: user.created,
+            updated: user.updated,
+            email: user.email,
+            firstName: user.firstName,
+            jiraUserId: user.jiraUserId,
+            surname: user.surname,
+          };
+        });
+
+        res.status(200).send(results);
       } catch (error) {
         serviceErrorHandler(error, res);
       }
@@ -376,7 +467,19 @@ export default function routes(app: Express, addon: AddOn) {
 
         const user: User = await createUser(newUser, clientId);
 
-        res.status(201).send(user);
+        const result: UserResult = {
+          id: user.id,
+          clientId: user.clientId,
+          communicationPreferences: user.communicationPreferences,
+          created: user.created,
+          updated: user.updated,
+          email: user.email,
+          firstName: user.firstName,
+          jiraUserId: user.jiraUserId,
+          surname: user.surname,
+        };
+
+        res.status(201).send(result);
       } catch (error) {
         serviceErrorHandler(error, res);
       }

@@ -398,12 +398,8 @@ components:
           type: array
           items:
             type: string
-        frequency:
+        reminderDateCron:
           type: string
-          enum:
-            - monthly
-            - weekly
-            - fortnightly
 
     PatchReport:
       type: object
@@ -419,12 +415,8 @@ components:
           type: array
           items:
             type: string
-        frequency:
+        reminderDateCron:
           type: string
-          enum:
-            - monthly
-            - weekly
-            - fortnightly
 
     Report:
       type: object
@@ -450,12 +442,8 @@ components:
           type: array
           items:
             type: string
-        frequency:
+        reminderDateCron:
           type: string
-          enum:
-            - monthly
-            - weekly
-            - fortnightly
 
     ReportAudit:
       type: object
