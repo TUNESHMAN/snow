@@ -25,6 +25,7 @@ export const updateUser = async (
   const allowedUpdates = {
     firstName: updatedUserData.firstName ?? user.firstName,
     surname: updatedUserData.surname ?? user.surname,
+    email: updatedUserData.email ?? user.email,
     communicationPreferences:
       updatedUserData.communicationPreferences ?? user.communicationPreferences,
   };

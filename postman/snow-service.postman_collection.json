@@ -167,7 +167,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"test\",\n  \"surname\": \"test\",\n  \"email\": \"test@test.com\",\n  \"jiraUserId\": \"123abc:4f5e6d7c-8a9b-4c12-b14d-6e7f8a9b0c1d\",\n  \"communicationPreferences\": [\n    \"concise\"\n  ]\n}",
+              "raw": "{\n  \"firstName\": \"test\",\n  \"surname\": \"test\",\n  \"email\": \"test@test.com\",\n  \"communicationPreferences\": [\n    \"concise\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
