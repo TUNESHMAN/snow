@@ -183,6 +183,34 @@ paths:
       responses:
         '204':
           description: Role deleted
+          
+    patch:
+      summary: Edit Role
+      tags: ['roles']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: roleId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchRole'
+      responses:
+        '200':
+          description: Role updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'      
 
   # users
   /v1/clients/{clientId}/users/:
@@ -537,6 +565,17 @@ components:
           type: string
         updated:
           type: string
+
+    PatchRole:
+      type: object
+      properties:
+        name:
+          type: string
+        content:
+          type: array
+          items:
+            type: string
+
     Feedback:
       type: object
       properties:

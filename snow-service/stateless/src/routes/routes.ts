@@ -17,6 +17,7 @@ import { listReports } from '@use-cases/list-reports';
 import { listRoles } from '@use-cases/list-roles';
 import { listUsers } from '@use-cases/list-users';
 import { updateReport } from '@use-cases/update-report';
+import { updateRole } from '@use-cases/update-role';
 import { updateUser } from '@use-cases/update-user';
 import { AddOn } from 'atlassian-connect-express';
 import {
@@ -353,6 +354,44 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
+  app.patch(
+    '/v1/clients/:clientId/roles/:roleId',
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body) {
+          throw new ValidationError('Invalid payload');
+        }
+
+        const { clientId, roleId } = req.params;
+
+        if (!roleId) {
+          throw new ValidationError('Missing roleId');
+        }
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const updatedRole = await updateRole(clientId, roleId, req.body);
+
+        const result: RoleTypeResult = {
+          id: updatedRole.id,
+          name: updatedRole.name,
+          content: updatedRole.content,
+          clientId: updatedRole.clientId,
+          created: updatedRole.created,
+          updated: updatedRole.updated,
+        };
+
+        res.status(200).send(result);
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
+    },
+  );
+
   app.get(
     '/v1/clients/:clientId/roles',
     addTokenCheck(addon, developmentMode),
@@ -536,7 +575,19 @@ export default function routes(app: Express, addon: AddOn) {
 
         const updatedUser = await updateUser(clientId, userId, userUpdate);
 
-        res.status(200).send(updatedUser);
+        const result: UserResult = {
+          id: updatedUser.id,
+          clientId: updatedUser.clientId,
+          communicationPreferences: updatedUser.communicationPreferences,
+          created: updatedUser.created,
+          updated: updatedUser.updated,
+          email: updatedUser.email,
+          firstName: updatedUser.firstName,
+          jiraUserId: updatedUser.jiraUserId,
+          surname: updatedUser.surname,
+        };
+
+        res.status(200).send(result);
       } catch (error) {
         serviceErrorHandler(error, res);
       }

@@ -1,11 +1,12 @@
 import { getById, upsert } from '@adapters/secondary/database-adapter';
 import { config } from '@config';
+import { CommsPreferences } from '@dto/communication-preferences';
 import { User } from '@dto/user';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
-import { CommsPreferences } from '@dto/communication-preferences';
 import { ValidationError } from '@errors/validation-error';
-import { schemaValidator } from '@shared/schema-validator';
 import { schema as userSchema } from '@schemas/user';
+import { getISOString } from '@shared/date-utils';
+import { schemaValidator } from '@shared/schema-validator';
 const serviceTableName = config.get('serviceTableName');
 
 export const updateUser = async (
@@ -22,7 +23,7 @@ export const updateUser = async (
   );
 
   if (!user) {
-    throw new ResourceNotFoundError(`User not found for id ${user}`);
+    throw new ResourceNotFoundError(`User not found for id ${userId}`);
   }
 
   if (
@@ -43,6 +44,7 @@ export const updateUser = async (
       communicationPreferences:
         updatedUserData.communicationPreferences ||
         user.communicationPreferences,
+      updated: getISOString()
     },
   };
 
