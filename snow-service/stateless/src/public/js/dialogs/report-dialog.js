@@ -260,16 +260,10 @@ document.addEventListener('DOMContentLoaded', async function () {
           const formData = new FormData(form);
           const data = {};
           formData.forEach((value, key) => {
-            // Check if the key already exists in the data object
             if (data[key]) {
-              // Convert the value to an array if it's not already
-              data[key] = Array.isArray(data[key]) ? data[key] : [data[key]];
-              // Push the new value into the array
-              data[key].push(value);
+              data[key] += ',' + value;
             } else {
-              // Use getAll for fields with multiple values like <select multiple>
-              data[key] =
-                formData.getAll(key).length > 1 ? formData.getAll(key) : value;
+              data[key] = value;
             }
           });
 
@@ -312,7 +306,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         beforeSend: function (request) {
           request.setRequestHeader('Authorization', 'JWT ' + token);
         },
-        data: JSON.stringify(data),
+        data: JSON.stringify({
+          ...data,
+          projectIds: data.projectIds.split(','),
+        }),
         dataType: 'json',
       }).done(() => {
         getReports();
