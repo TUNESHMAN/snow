@@ -38,6 +38,11 @@ document
       const createAnother = data.createAnother === 'on';
       delete data.createAnother;
 
+      // Until recipients work is done remove it from payload
+      delete data.recipients;
+
+      submitForm(data);
+
       if (createAnother) {
         form.reset();
 
@@ -55,40 +60,20 @@ document
     }
   });
 
-document.addEventListener('DOMContentLoaded', function () {
-  populateSelectElement(
-    'recipients',
-    'https://jsonplaceholder.typicode.com/users',
-    (user) => {
-      const option = document.createElement('option');
-      option.value = user.id; // Set the value to user ID
-      option.textContent = user.firstName; // Set the display text to user name
-      return option;
-    },
-    'Choose recipients...',
-  );
-
-  populateSelectElement(
-    'role',
-    'https://jsonplaceholder.typicode.com/posts/',
-    (post) => {
-      const option = document.createElement('option');
-      option.value = post.id; // Set the value to post ID
-      option.textContent = post.title; // Set the display text to post title
-      return option;
-    },
-    'Choose a role...',
-  );
-
-  populateSelectElement(
-    'projects',
-    'https://jsonplaceholder.typicode.com/albums',
-    (album) => {
-      const option = document.createElement('option');
-      option.value = album.id; // Set the value to album ID
-      option.textContent = album.title; // Set the display text to album title
-      return option;
-    },
-    'Choose projects...',
-  );
-});
+const submitForm = (data) => {
+  AP.context.getToken().then(function (token) {
+    const decodedToken = jwtDecode(token);
+    $.ajax({
+      url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+      contentType: 'application/json; charset=utf-8',
+      type: 'POST',
+      beforeSend: function (request) {
+        request.setRequestHeader('Authorization', 'JWT ' + token);
+      },
+      data: JSON.stringify(data),
+      dataType: 'json',
+    }).done(() => {
+      getRoles();
+    });
+  });
+};
