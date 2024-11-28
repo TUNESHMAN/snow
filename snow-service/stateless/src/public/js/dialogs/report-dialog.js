@@ -1,126 +1,130 @@
 let reports = [];
+let roles = [];
+let recipients = [];
+let roleOptions = [];
+let recipientOptions = [];
 
 const reportFormHTML = `
-            <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-              <header class="aui-dialog2-header">
-                <h2 class="aui-dialog2-header-main">{{title}}</h2>
-              </header>
-              <div class="aui-dialog2-content">
-                <div
-                  style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
-                >
-                  <form id='reportform' class='aui top-label' novalidate>
-                    <fieldset>
-                      <div class='field-group'>
-                        <label for='userId'>
-                          Recipient
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <select id='userId' name='userId'></select>
-                      </div>
-                      <div class='field-group'>
-                        <label for='emailSubject'>
-                          Email Title/Subject
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <input
-                          class='text full-width-field'
-                          type='text'
-                          id='emailSubject'
-                          name='emailSubject'
-                          title='email subject/title'
-                          required
-                        />
-                      </div>
+  <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+    <header class="aui-dialog2-header">
+      <h2 class="aui-dialog2-header-main">{{title}}</h2>
+    </header>
+    <div class="aui-dialog2-content">
+      <div
+        style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
+      >
+        <form id='reportform' class='aui top-label' novalidate>
+          <fieldset>
+            <div class='field-group'>
+              <label for='userId'>
+                Recipient
+                <span class='aui-icon icon-required'>
+                  required
+                </span>
+              </label>
+              <select id='userId' name='userId'></select>
+            </div>
+            <div class='field-group'>
+              <label for='emailSubject'>
+                Email Title/Subject
+                <span class='aui-icon icon-required'>
+                  required
+                </span>
+              </label>
+              <input
+                class='text full-width-field'
+                type='text'
+                id='emailSubject'
+                name='emailSubject'
+                title='email subject/title'
+                required
+              />
+            </div>
 
-                      <div class='aui-group aui-group-split'>
-                        <div class='aui-item'>
-                          <div class='field-group'>
-                            <label for='reminderDate'>
-                              Report Date
-                              <span class='aui-icon icon-required'>
-                                required
-                              </span>
-                            </label>
-                            <input
-                              class='text full-width-field'
-                              type='date'
-                              id='reminderDate'
-                              name='reminderDate'
-                              title='email subject/title'
-                              required
-                            />
-                          </div>
-                        </div>
-                        <div class='aui-item'>
-                          <div class='field-group'>
-                            <label for='reminderDateCron'>
-                              Report Frequency
-                            </label>
-                            <select id='reminderDateCron' name='reminderDateCron'>
-                              <option value=''>Choose an option...</option>
-                              <option value='bi-weekly'>Bi-weekly</option>
-                              <option value='weekly'>Weekly</option>
-                              <option value='fornightly'>Fornightly</option>
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class='aui-group aui-group-split'>
-                        <div class='aui-item'>
-                          <div class='field-group'>
-                            <label for='roleTypeId'>
-                              Role
-                              <span class='aui-icon icon-required'>
-                                required
-                              </span>
-                            </label>
-                            <select id='roleTypeId' name='roleTypeId' required></select>
-                          </div>
-                        </div>
-                        <div class='aui-item'>
-                          <div class='field-group'>
-                            <label for='projectIds'>
-                              Projects
-                              <span class='aui-icon icon-required'>
-                                required
-                              </span>
-                            </label>
-                            <select id='projectIds' name='projectIds' multiple required>
-                              <option value=''>Choose an option...</option>      
-                              <option value='HW'>HW</option>
-                              <option value='HW1'>HW1</option>
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-  
-                      <div style='display: flex; justify-content:space-between; margin-top:2rem'>
-                        <div>
-                          <div id="create-another-container" class='checkbox'>
-                            <input type='checkbox' name='createAnother' id='createAnother' />
-                            <label for='createAnother'>Create another</label>
-                          </div>
-                        </div>
-                        <div>
-                          <button id="dialog-cancel" class="aui-button">Cancel</button>
-                          <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
-                            {{buttonLabel}}
-                          </button>
-                        </div>
-                      </div>
-                    </fieldset>
-                  </form>
+            <div class='aui-group aui-group-split'>
+              <div class='aui-item'>
+                <div class='field-group'>
+                  <label for='reminderDate'>
+                    Report Date
+                    <span class='aui-icon icon-required'>
+                      required
+                    </span>
+                  </label>
+                  <input
+                    class='aui-date-picker full-width-field'
+                    type='date'
+                    id='reminderDate'
+                    name='reminderDate'
+                    title='email subject/title'
+                    required
+                  />
                 </div>
               </div>
-            </section>
-            <script src='/js/forms/report-form.js'></script>
-            `;
+              <div class='aui-item'>
+                <div class='field-group'>
+                  <label for='reminderDateCron'>
+                    Report Frequency
+                  </label>
+                  <select id='reminderDateCron' name='reminderDateCron'>
+                    <option value=''>Choose an option...</option>
+                    <option value='bi-weekly'>Bi-weekly</option>
+                    <option value='weekly'>Weekly</option>
+                    <option value='fornightly'>Fornightly</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class='aui-group aui-group-split'>
+              <div class='aui-item'>
+                <div class='field-group'>
+                  <label for='roleTypeId'>
+                    Role
+                    <span class='aui-icon icon-required'>
+                      required
+                    </span>
+                  </label>
+                  <select id='roleTypeId' name='roleTypeId' required></select>
+                </div>
+              </div>
+              <div class='aui-item'>
+                <div class='field-group'>
+                  <label for='projectIds'>
+                    Projects
+                    <span class='aui-icon icon-required'>
+                      required
+                    </span>
+                  </label>
+                  <select id='projectIds' name='projectIds' multiple required>
+                    <option value=''>Choose an option...</option>      
+                    <option value='HW'>HW</option>
+                    <option value='HW1'>HW1</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+              <div>
+                <div id="create-another-container" class='checkbox'>
+                  <input type='checkbox' name='createAnother' id='createAnother' />
+                  <label for='createAnother'>Create another</label>
+                </div>
+              </div>
+              <div>
+                <button id="dialog-cancel" class="aui-button">Cancel</button>
+                <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
+                  {{buttonLabel}}
+                </button>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </section>
+  <script src='/js/forms/report-form.js'></script>
+`;
 
 function populateForm(data) {
   // Populate simple input fields
@@ -138,7 +142,7 @@ function populateForm(data) {
   AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
   /**
    * Populates a select element with options fetched from an API.
    * @param {string} selectElementId - The ID of the select element to populate.
@@ -147,20 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
    * @param {string} defaultText - (Optional) The default option text to show.
    */
 
-  async function populateSelectElement(
-    selectElementId,
-    apiUrl,
-    optionBuilder,
-    defaultText = 'Choose an option...',
-    token,
-  ) {
-    const selectElement = document.getElementById(selectElementId);
-
-    if (!selectElement) {
-      console.error(`No select element found with ID: ${selectElementId}`);
-      return;
-    }
-
+  async function fetchData(apiUrl, token) {
     try {
       const response = await new Promise((resolve, reject) => {
         $.ajax({
@@ -175,31 +166,10 @@ document.addEventListener('DOMContentLoaded', function () {
           .done(resolve)
           .fail(reject);
       });
-
-      const data = response;
-
-      // Clear existing options
-      selectElement.innerHTML = '';
-
-      // Add default option
-      const defaultOption = document.createElement('option');
-      defaultOption.textContent = defaultText;
-      defaultOption.value = '';
-      selectElement.appendChild(defaultOption);
-
-      // Populate select element with options built by optionBuilder
-      data.forEach((item) => {
-        const option = optionBuilder(item);
-        if (option instanceof HTMLElement) {
-          selectElement.appendChild(option);
-        } else {
-          console.warn('Option builder did not return an HTMLElement:', option);
-        }
-      });
+      return response;
     } catch (error) {
       console.error('Error fetching data:', error);
-      selectElement.innerHTML =
-        '<option value="">Error loading options</option>';
+      return [];
     }
   }
 
@@ -226,42 +196,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Initialize the AUI selects
     AJS.$('#userId').auiSelect2();
+    recipientOptions.forEach((option) => AJS.$('#userId').append(option));
     AJS.$('#roleTypeId').auiSelect2();
     AJS.$('#projectIds').auiSelect2();
     AJS.$('#reminderDateCron').auiSelect2();
+    roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
 
-    try {
-      const token = await AP.context.getToken();
-      const decodedToken = jwtDecode(token);
-
-      populateSelectElement(
-        'roleTypeId',
-        `/v1/clients/${decodedToken.payload.iss}/roles`,
-        (role) => {
-          const option = document.createElement('option');
-          option.value = role.id; // Set the value to post ID
-          option.textContent = role.name; // Set the display text to post title
-          return option;
-        },
-        'Choose a role...',
-        token,
-      );
-
-      populateSelectElement(
-        'userId',
-        `/v1/clients/${decodedToken.payload.iss}/users`,
-        (user) => {
-          const option = document.createElement('option');
-          option.value = user.id; // Set the value to post ID
-          option.textContent = `${user.firstName} ${user.surname}`; // Set the display text to post title
-          return option;
-        },
-        'Choose a role...',
-        token,
-      );
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    }
+    new AJS.DatePicker($('#reminderDate'), {
+      overrideBrowserDefault: true,
+      dateFormat: 'yy-mm-ddT00:00:000Z',
+    });
 
     // Populate form if reportData is provided
     if (reportData) {
@@ -332,10 +276,6 @@ document.addEventListener('DOMContentLoaded', function () {
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
 
-          // Do data submission to EP
-          console.log('Form submission form obj', form);
-          console.log('Form submission data', data);
-
           submitForm(data);
 
           form.reset();
@@ -345,12 +285,8 @@ document.addEventListener('DOMContentLoaded', function () {
           AJS.$('#projects').auiSelect2('val', '');
 
           if (!createAnother) {
-            alert('submitted - closing');
-            console.log('Form submission complete');
             dialog.hide();
             document.getElementById('report-dialog').remove();
-          } else {
-            alert('submitted - creating another');
           }
         } else {
           console.warn(
@@ -395,7 +331,16 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function updateReports(newReports) {
-    reports = newReports;
+    const processedReports = newReports.map((r) => {
+      const userObj = recipients.find((u) => u.id === r.userId);
+      const userLabel = `${userObj.firstName} ${userObj.surname}`;
+
+      const roleObj = roles.find((rl) => rl.id === r.roleTypeId);
+      const rolesLabel = roleObj.name;
+
+      return { ...r, userLabel, rolesLabel };
+    });
+    reports = processedReports;
     renderReports();
   }
 
@@ -455,20 +400,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         $table.append(`<tr>
           <td class="report-title">${report.emailSubject}</td>
-          <td class="report-frequency">${report.reminderDateCron ?? ''}</td>
+          <td class="report-frequency">${new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
           <td class="report-role">
             <label class='aui-label ltn-label ltn-role-label'>  
-              ${report.roleTypeId}
+              ${report.rolesLabel}
             </label>
           </td>
           <td class="report-projects">
-            <label class="aui-label ltn-label ltn-project-label">
-              ${projectHtml}
-            </label>
+            ${projectHtml}
           </td>
           <td class="report-recipients">
             <aui-avatar-group size='medium'>
-              ${report.userId}
+              ${report.userLabel}
             </aui-avatar-group>
           </td>
           <td class="report-action">
@@ -510,5 +453,54 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  getReports();
+  async function initialiseArrays() {
+    try {
+      const token = await AP.context.getToken();
+      const decodedToken = jwtDecode(token);
+
+      roles = await fetchData(
+        `/v1/clients/${decodedToken.payload.iss}/roles`,
+        token,
+      );
+      const rolesOptionBuilder = (role) => {
+        const option = document.createElement('option');
+        option.value = role.id; // Set the value to post ID
+        option.textContent = role.name; // Set the display text to post title
+        return option;
+      };
+      roles.forEach((item) => {
+        const option = rolesOptionBuilder(item);
+        if (option instanceof HTMLElement) {
+          roleOptions.push(option);
+        } else {
+          console.warn('Option builder did not return an HTMLElement:', option);
+        }
+      });
+
+      recipients = await fetchData(
+        `/v1/clients/${decodedToken.payload.iss}/users`,
+        token,
+      );
+      const recipientsOptionBuilder = (recipient) => {
+        const option = document.createElement('option');
+        option.value = recipient.id;
+        option.textContent = `${recipient.firstName} ${recipient.surname}`;
+        return option;
+      };
+      recipients.forEach((item) => {
+        const option = recipientsOptionBuilder(item);
+        if (option instanceof HTMLElement) {
+          recipientOptions.push(option);
+        } else {
+          console.warn('Option builder did not return an HTMLElement:', option);
+        }
+      });
+
+      getReports();
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
+  }
+
+  await initialiseArrays();
 });
