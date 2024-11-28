@@ -1,0 +1,51 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`project-status create-prompt should create the correct prompt with missing optional values 1`] = `
+"
+        Human:
+        As a Jira user who likes their communication preferences to be concise paragraphs, 
+        from the data given below, process it to produce the desired output. Each item in the array is an issue, and has fields for comments, which is an array containing an object with a body field and an updated field.
+        Using the body field from each comment look for content to use in the specified rules. Order comments so the most recent comment with is used, and do the ordering based of the updated field. 
+        Newer comments should override earlier comments and only use the most recent when creating the output.
+        Rules for creating the output. 
+        <rules>
+            <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
+            <rule>Return the results using HTML elements</rule>
+            <rule>If using headings, use h4 tags and style the headings with style="font-size: 16px; padding-top: 9px; font-family: Inter, sans-serif;"</rule>
+            <rule>If using paragraphs, style the paragraphs with style="font-size: 16px; font-family: Inter, sans-serif;"</rule>
+            <rule>For all bullet points use <ul> and <li> tags and style the ul stags with style="font-size: 16px; font-family: Inter, sans-serif;"</rule>
+            <rule>If there is nay text that you think should be highlighted then wrap it in a <span> tag styled with style="color: #218833;" for positive highlights or style ="color: #AC6501;" for other highlights</rule>
+            
+        </rules>
+
+        Data: { test: 123 }
+        Assistant:
+
+
+        "
+`;
+
+exports[`project-status create-prompt should create the correct prompt with role and comms preferences set 1`] = `
+"
+        Human:
+        As a bullet points, concise who likes their communication preferences to be CTO, 
+        from the data given below, process it to produce the desired output. Each item in the array is an issue, and has fields for comments, which is an array containing an object with a body field and an updated field.
+        Using the body field from each comment look for content to use in the specified rules. Order comments so the most recent comment with is used, and do the ordering based of the updated field. 
+        Newer comments should override earlier comments and only use the most recent when creating the output.
+        Rules for creating the output. 
+        <rules>
+            <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
+            <rule>Return the results using HTML elements</rule>
+            <rule>If using headings, use h4 tags and style the headings with style="font-size: 16px; padding-top: 9px; font-family: Inter, sans-serif;"</rule>
+            <rule>If using paragraphs, style the paragraphs with style="font-size: 16px; font-family: Inter, sans-serif;"</rule>
+            <rule>For all bullet points use <ul> and <li> tags and style the ul stags with style="font-size: 16px; font-family: Inter, sans-serif;"</rule>
+            <rule>If there is nay text that you think should be highlighted then wrap it in a <span> tag styled with style="color: #218833;" for positive highlights or style ="color: #AC6501;" for other highlights</rule>
+            
+        </rules>
+
+        Data: { test: 123 }
+        Assistant:
+
+
+        "
+`;

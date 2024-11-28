@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     new AJS.DatePicker($('#reminderDate'), {
       overrideBrowserDefault: true,
-      dateFormat: 'yy-mm-ddT00:00:000Z',
+      dateFormat: 'yy-mm-ddT00:00:00Z',
     });
 
     // Populate form if reportData is provided

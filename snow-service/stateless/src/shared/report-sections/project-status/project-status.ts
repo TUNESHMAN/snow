@@ -9,8 +9,8 @@ import {
 
 export function createProjectStatusPrompt(
   sanitizedData: string,
-  builtPreferences?: string,
   roleName?: string,
+  builtPreferences?: string,
 ): string {
   return `
         ${ModelActors.HUMAN}
@@ -21,14 +21,15 @@ export function createProjectStatusPrompt(
         Don't use project status from earlier comments only use the most recent when creating the output.
         Rules for creating the output. 
         <rules>
+            <rule>Add a heading of 'Project Status' on a new line</rule>
+            <rule>Return the results using HTML elements</rule>
+            <rule>If using headings, use h4 tags and style the headings with style="font-size: 16px; padding-top: 9px; font-family: Inter, sans-serif;"</rule>
+            <rule>If using paragraphs, style the paragraphs with style="font-size: 16px; font-family: Inter, sans-serif;"</rule>
             <rule>Count the total number of epics, and also the number of epics where the status is 'on schedule' 'behind schedule' 'ahead of schedule' or words to that effect.</rule>
-            <rule>Display the values for 'on schedule' 'behind schedule' 'ahead of schedule' summarized to match the users communication preferences.</rule>
-            <rule>For each epic in the array, display the value of the summary field, and then a summary of the combinaton of each of the body fields from the comments, summarized to match the users communication preferences. 
-            Place all of these below the requested results asked for below, and for each epic display contents like this:
-            summary value
-            comments summary
-            </rule>
+            <rule>Display the values for 'on schedule' 'behind schedule' 'ahead of schedule' summarized to match the users communication preferences and specifying the counts for each.</rule>
+            <rule>For each epic in the array, display the name of the epic and then a summary of the combinaton of each of the body fields from the comments, summarized to match the users communication preferences.</rule>
             <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
+            <rule>Always use the communication preferences of the user and apply them to each Epic, and don't use json in the response. If short paragraphs are asked for then write as little as possible but still do at least a sentence.</rule>
         </rules>
 
         Data: ${sanitizedData}

@@ -7,10 +7,9 @@ describe('project-status', () => {
       const data = '{ test: 123 }';
 
       // act
-      const result = createProjectStatusPrompt(data);
 
       // assert
-      expect(result).toMatchSnapshot();
+      expect(createProjectStatusPrompt(data)).toMatchSnapshot();
     });
 
     it('should create the correct prompt with role and comms preferences set', () => {

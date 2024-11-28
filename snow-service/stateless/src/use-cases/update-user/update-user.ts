@@ -44,7 +44,7 @@ export const updateUser = async (
       communicationPreferences:
         updatedUserData.communicationPreferences ||
         user.communicationPreferences,
-      updated: getISOString()
+      updated: getISOString(),
     },
   };
 
