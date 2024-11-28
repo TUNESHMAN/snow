@@ -126,6 +126,36 @@ const reportFormHTML = `
   <script src='/js/forms/report-form.js'></script>
 `;
 
+const deleteReportDialogHTML = ` <section id="delete-report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+    <header class="aui-dialog2-header">
+      <h2 class="aui-dialog2-header-main">Delete Report</h2>
+    </header>
+    <div class="aui-dialog2-content">
+      <div
+        style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
+      >
+        <form id='delete-report-form' class='aui top-label' novalidate>
+          <input type='hidden' name='reportId' value='{{reportId}}' />
+          <p>You are deleting <strong>a report</strong></p>
+          <p>Report</p>
+          <p>{{reportTitle}}</p>
+          <p>Date</p>
+          <p>{{reportDate}}</p>
+          <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+              <div>
+              </div>
+              <div>
+                <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
+                <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
+                  Delete
+                </button>
+              </div>
+            </div>
+        </form>
+      </div>
+    </div>
+  </section>`;
+
 function populateForm(data) {
   // Populate simple input fields
   document.getElementById('emailSubject').value = data.emailSubject || '';
@@ -204,7 +234,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     new AJS.DatePicker($('#reminderDate'), {
       overrideBrowserDefault: true,
-      dateFormat: 'yy-mm-ddT00:00:000Z',
+      dateFormat: 'yy-mm-ddT12:00:00Z',
     });
 
     // Populate form if reportData is provided
@@ -296,6 +326,23 @@ document.addEventListener('DOMContentLoaded', async function () {
       await openReportDialog();
     });
 
+  const deleteReport = (reportId) => {
+    AP.context.getToken().then(function (token) {
+      const decodedToken = jwtDecode(token);
+      $.ajax({
+        url: `/v1/clients/${decodedToken.payload.iss}/reports/${reportId}`,
+        contentType: 'application/json; charset=utf-8',
+        type: 'DELETE',
+        beforeSend: function (request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        dataType: 'json',
+      }).done(() => {
+        getReports();
+      });
+    });
+  };
+
   const submitForm = (data) => {
     AP.context.getToken().then(function (token) {
       const decodedToken = jwtDecode(token);
@@ -317,8 +364,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   };
 
-  function attachReportIdClickHandler(selector = '[data-report-id]') {
-    document.querySelectorAll(selector).forEach((element) => {
+  function attachReportIdClickHandler() {
+    document.querySelectorAll('[data-report-id]').forEach((element) => {
       element.addEventListener('click', async function () {
         const reportId = this.getAttribute('data-report-id');
         const reportData = reports.find((r) => r.id === reportId);
@@ -327,13 +374,88 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   }
 
+  function openDeleteReportDialog(reportData) {
+    const dialogTemplate = Handlebars.compile(deleteReportDialogHTML);
+
+    // Set template props based on whether we are editing or creating
+    // const dialogTemplateProps = reportData
+    //   ? {
+    //       title: 'Edit Report',
+    //       buttonLabel: 'Update Report',
+    //     }
+    //   : {
+    //       title: 'Create Report',
+    //       buttonLabel: 'Submit Report',
+    //     };
+
+    // Render dialog HTML and append to the body
+    const dialogHtml = dialogTemplate({
+      reportTitle: reportData.emailSubject,
+      reportDate: reportData.reminderDate,
+      reportId: reportData.id,
+    });
+    document.body.insertAdjacentHTML('beforeend', dialogHtml);
+
+    const dialog = AJS.dialog2('#delete-report-dialog');
+    dialog.show();
+
+    document
+      .getElementById('delete-dialog-cancel')
+      .addEventListener('click', function () {
+        dialog.hide();
+        document.getElementById('delete-report-dialog').remove(); // Clean up
+      });
+
+    document
+      .getElementById('delete-report-form')
+      .addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const form = this;
+        const formData = new FormData(form);
+        const data = {};
+
+        formData.forEach((value, key) => {
+          if (data[key]) {
+            data[key] += ',' + value;
+          } else {
+            data[key] = value;
+          }
+        });
+
+        if (data.reportId) {
+          deleteReport(data.reportId);
+        }
+
+        dialog.hide();
+        document.getElementById('delete-report-dialog').remove();
+      });
+  }
+
+  function attachDeleteReportIdClickHandler() {
+    document.querySelectorAll('[data-delete-report-id]').forEach((element) => {
+      element.addEventListener('click', async function () {
+        const reportId = this.getAttribute('data-delete-report-id');
+        const reportData = reports.find((r) => r.id === reportId);
+        await openDeleteReportDialog(reportData);
+      });
+    });
+  }
+
   function updateReports(newReports) {
     const processedReports = newReports.map((r) => {
+      let userLabel = '';
+      let rolesLabel = '';
+
       const userObj = recipients.find((u) => u.id === r.userId);
-      const userLabel = `${userObj.firstName} ${userObj.surname}`;
+      if (userObj) {
+        userLabel = `${userObj.firstName} ${userObj.surname}`;
+      }
 
       const roleObj = roles.find((rl) => rl.id === r.roleTypeId);
-      const rolesLabel = roleObj.name;
+      if (roleObj) {
+        rolesLabel = roleObj.name;
+      }
 
       return { ...r, userLabel, rolesLabel };
     });
@@ -421,6 +543,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           </td>`);
       });
       attachReportIdClickHandler();
+      attachDeleteReportIdClickHandler();
     }
   }
 
