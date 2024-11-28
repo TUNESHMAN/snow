@@ -106,13 +106,19 @@ const reportFormHTML = `
 
             <div style='display: flex; justify-content:space-between; margin-top:2rem'>
               <div>
+                {{#if editMode}}
+                <div id="delete-report-container">
+                  <button id="dialog-delete" data-delete-report-id="{{reportId}}" class="aui-button aui-button-danger" type="button">{{deleteLabel}}</button>
+                </div>
+                {{else}}
                 <div id="create-another-container" class='checkbox'>
                   <input type='checkbox' name='createAnother' id='createAnother' />
                   <label for='createAnother'>Create another</label>
                 </div>
+                {{/if}}
               </div>
               <div>
-                <button id="dialog-cancel" class="aui-button">Cancel</button>
+                <button id="dialog-cancel" class="aui-button" >Cancel</button>
                 <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
                   {{buttonLabel}}
                 </button>
@@ -159,16 +165,12 @@ const deleteReportDialogHTML = ` <section id="delete-report-dialog" role="dialog
 function populateForm(data) {
   // Populate simple input fields
   document.getElementById('emailSubject').value = data.emailSubject || '';
-
-  // Populate select field (single value)
-  document.getElementById('roleTypeId').value = data.roleTypeId || '';
+  document.getElementById('reminderDate').value = data.reminderDate || '';
 
   // Populate multi-select fields
   AJS.$('#projectIds').val(data.projectIds).trigger('change');
-
-  // Recipients (Users) Update when payload returns Ids for recipients
+  AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
   AJS.$('#userId').val(data.userId).trigger('change');
-
   AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
 }
 
@@ -211,18 +213,22 @@ document.addEventListener('DOMContentLoaded', async function () {
       ? {
           title: 'Edit Report',
           buttonLabel: 'Update Report',
+          editMode: true,
+          reportId: reportData.id,
+          deleteLabel: 'Delete Report',
         }
       : {
           title: 'Create Report',
           buttonLabel: 'Submit Report',
+          editMode: false,
         };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
     document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
-    const dialog = AJS.dialog2('#report-dialog');
-    dialog.show();
+    const reportDialog = AJS.dialog2('#report-dialog');
+    reportDialog.show();
 
     // Initialize the AUI selects
     AJS.$('#userId').auiSelect2();
@@ -240,13 +246,26 @@ document.addEventListener('DOMContentLoaded', async function () {
     // Populate form if reportData is provided
     if (reportData) {
       populateForm(reportData);
+
+      document
+        .getElementById('dialog-delete')
+        .addEventListener('click', function (event) {
+          event.preventDefault();
+          const reportId = this.getAttribute('data-delete-report-id');
+          if (reportId) {
+            const reportData = reports.find((r) => r.id === reportId);
+            reportDialog.hide();
+            document.getElementById('report-dialog').remove(); // Clean up
+            openDeleteReportDialog(reportData);
+          }
+        });
     }
 
     // Cancel button handler
     document
       .getElementById('dialog-cancel')
       .addEventListener('click', function () {
-        dialog.hide();
+        reportDialog.hide();
         document.getElementById('report-dialog').remove(); // Clean up
       });
 
@@ -309,7 +328,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           AJS.$('#projects').auiSelect2('val', '');
 
           if (!createAnother) {
-            dialog.hide();
+            reportDialog.hide();
             document.getElementById('report-dialog').remove();
           }
         } else {
@@ -573,6 +592,13 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   };
 
+  function makeEmptyOption() {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = 'Choose and option...';
+    return option;
+  }
+
   async function initialiseArrays() {
     try {
       const token = await AP.context.getToken();
@@ -588,6 +614,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         option.textContent = role.name; // Set the display text to post title
         return option;
       };
+
+      roles.push(makeEmptyOption());
+
       roles.forEach((item) => {
         const option = rolesOptionBuilder(item);
         if (option instanceof HTMLElement) {
@@ -607,6 +636,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         option.textContent = `${recipient.firstName} ${recipient.surname}`;
         return option;
       };
+
+      recipientOptions.push(makeEmptyOption());
+
       recipients.forEach((item) => {
         const option = recipientsOptionBuilder(item);
         if (option instanceof HTMLElement) {
