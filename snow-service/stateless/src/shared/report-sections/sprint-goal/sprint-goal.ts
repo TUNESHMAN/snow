@@ -1,0 +1,6 @@
+export const createSprintGoalRules = (sprintGoal: string): string => {
+  return `
+  <rule>Add a heading of 'Sprint Goal' on a new line</rule>
+  <rule>Add ${sprintGoal} below using the user's communication preferences and inside of a paragraph element</rule>
+  `;
+};
