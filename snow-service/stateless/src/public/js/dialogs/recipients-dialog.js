@@ -7,12 +7,12 @@ document.addEventListener('DOMContentLoaded', function () {
    * @param {string} defaultText - (Optional) The default option text to show.
    */
 
-  async function populateSelectElement (
+  async function populateSelectElement(
     selectElementId,
     apiUrl,
     optionBuilder,
     defaultText = 'Choose an option...',
-    optionData = []
+    optionData = [],
   ) {
     const selectElement = document.getElementById(selectElementId);
 
@@ -35,7 +35,6 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         data = optionData;
       }
-
 
       // Clear existing options
       selectElement.innerHTML = '';
@@ -209,13 +208,13 @@ document.addEventListener('DOMContentLoaded', function () {
           'Concise',
           'Bullet Points',
           'Paragraphs',
-        ]
+        ],
       );
 
       $('#dialog-cancel').click(() => {
         dialog.hide();
         document.getElementById('recipient-dialog').remove();
-      })
+      });
       document
         .getElementById('recipientform')
         .addEventListener('submit', function (event) {
@@ -257,7 +256,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const data = {};
             formData.forEach((value, key) => {
               if (data[key]) {
-                data[key] += ',' + value
+                data[key] += ',' + value;
               } else {
                 data[key] = value;
               }
@@ -286,16 +285,158 @@ document.addEventListener('DOMContentLoaded', function () {
 
   let recipients = [];
 
-  function updateRecipients (newRecipients) {
+  function updateRecipients(newRecipients) {
     recipients = newRecipients;
     renderRecipients();
   }
 
-  function renderRecipients () {
+  // Update recipients
+  $('#recipients-table').on(
+    'click',
+    '.recipient-action img[src="/images/edit-icon.svg"]',
+    function (event) {
+      const recipientRow = $(event.target).closest('tr');
+      const recipient = {
+        id: recipientRow.find('.delete-icon').attr('id'),
+        firstName: recipientRow.find('.recipient-name').text().split(' ')[0],
+        surname: recipientRow.find('.recipient-name').text().split(' ')[1],
+        email: recipientRow.find('.recipient-email').text(),
+        communicationPreferences: recipientRow
+          .find('.recipient-content span')
+          .map(function () {
+            return $(this).text().toLowerCase(); // Get text and convert to lowercase for matching
+          })
+          .toArray(),
+      };
+
+      const htmlString = `
+          <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+            <header class="aui-dialog2-header">
+              <h2 class="aui-dialog2-header-main">Edit Recipient</h2>
+            </header>
+            <div class="aui-dialog2-content">
+              <div style="display:flex; justify-content: center; margin-left:10px; margin-right:10px">
+                <form id="recipientform" class="aui top-label" novalidate>
+                  <fieldset>
+                    <div class="field-group">
+                      <label for="jiraUserId">JIRA User ID</label>
+                      <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.id}" required />
+                    </div>
+                    <div class="field-group">
+                      <label for="firstName">First Name</label>
+                      <input class="text full-width-field" type="text" id="firstName" name="firstName" value="${recipient.firstName}" required />
+                    </div>
+                    <div class="field-group">
+                      <label for="surname">Surname</label>
+                      <input class="text full-width-field" type="text" id="surname" name="surname" value="${recipient.surname}" required />
+                    </div>
+                    <div class="field-group">
+                      <label for="email">Email Address</label>
+                      <input class="text full-width-field" type="email" id="email" name="email" value="${recipient.email}" required />
+                    </div>
+                    <div class="field-group">
+                      <label for="communicationPreferences">Content</label>
+                      <select id="communicationPreferences" name="communicationPreferences" multiple required></select>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top:2rem">
+                      <button id="dialog-cancel" class="aui-button">Cancel</button>
+                      <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">Save Changes</button>
+                    </div>
+                  </fieldset>
+                </form>
+              </div>
+            </div>
+          </section>
+    `;
+
+      // Insert the dialog HTML into the DOM
+      document.body.insertAdjacentHTML('beforeend', htmlString);
+
+      const dialog = AJS.dialog2('#recipient-dialog');
+      dialog.show();
+
+      // Populate the communicationPreferences select element
+      const contentOptions = [
+        'High-level',
+        'Detailed',
+        'Formal',
+        'Concise',
+        'Bullet Points',
+        'Paragraphs',
+      ];
+
+      // Populate the select element
+      const selectElement = document.getElementById('communicationPreferences');
+      contentOptions.forEach((optionText) => {
+        const option = document.createElement('option');
+        option.value = optionText.toLowerCase();
+        option.textContent = optionText;
+        selectElement.appendChild(option);
+      });
+
+      // Initialize AUI Select2
+      AJS.$('#communicationPreferences').auiSelect2();
+
+      // Pre-fill selected values
+      AJS.$('#communicationPreferences')
+        .val(recipient.communicationPreferences)
+        .trigger('change');
+
+      // Cancel button handler
+      $('#dialog-cancel').click(() => {
+        dialog.hide();
+        document.getElementById('recipient-dialog').remove();
+      });
+
+      // Form submission handler for editing
+      $('#recipientform').on('submit', function (event) {
+        event.preventDefault();
+
+        const formData = new FormData(this);
+        const updatedRecipient = {};
+        formData.forEach((value, key) => {
+          if (key === 'communicationPreferences') {
+            updatedRecipient[key] = updatedRecipient[key]
+              ? [...updatedRecipient[key], value]
+              : [value];
+          } else {
+            updatedRecipient[key] = value;
+          }
+        });
+
+        // Submit the updated recipient to the server
+        AP.context.getToken().then(function (token) {
+          const decodedToken = jwtDecode(token);
+          $.ajax({
+            url: `/v1/clients/${decodedToken.payload.iss}/users/${recipient.id}`,
+            contentType: 'application/json; charset=utf-8',
+            type: 'PUT',
+            beforeSend: function (request) {
+              request.setRequestHeader('Authorization', 'JWT ' + token);
+            },
+            data: JSON.stringify(updatedRecipient),
+            dataType: 'json',
+          })
+            .done(() => {
+              getRecipients();
+              dialog.hide();
+              document.getElementById('recipient-dialog').remove();
+            })
+            .fail(() => {
+              alert('Error: Could not update the recipient. Please try again.');
+            });
+        });
+      });
+    },
+  );
+
+  function renderRecipients() {
     const $table = $('#recipients-table');
     $table.empty();
     recipients.forEach((recipient) => {
-      const communicationPreferences = recipient.communicationPreferences.map(c => `<span>${c.charAt(0).toUpperCase() + c.slice(1)}</span>`).join('');
+      const communicationPreferences = recipient.communicationPreferences
+        .map((c) => `<span>${c.charAt(0).toUpperCase() + c.slice(1)}</span>`)
+        .join('');
       $table.append(`<tr>
         <td class="recipient-name">${recipient.firstName} ${recipient.surname}</td>
         <td class="recipient-email">${recipient.email}</td>
@@ -307,28 +448,125 @@ document.addEventListener('DOMContentLoaded', function () {
 
   $('#recipients-table').on('click', '.delete-icon', (event) => {
     const recipientId = event.target.id;
-    AP.context.getToken().then((function (recipientId) {
-      return function (token) {
-        const decodedToken = jwtDecode(token); $.ajax({
-          url: `/v1/clients/${decodedToken.payload.iss}/users/${recipientId}`,
-          contentType: "application/json; charset=utf-8",
-          type: 'DELETE',
-          beforeSend: function (request) {
-            request.setRequestHeader('Authorization', 'JWT ' + token);
-          },
-          dataType: "json"
-        }).done(() => getRecipients());
-      };
-    })(recipientId));
+    const recipientRow = $(event.target).closest('tr');
+    const recipientName = recipientRow.find('.recipient-name').text();
+    const deleteRecipientDialogHTML = ` 
+    <section id="delete-recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+      <header class="aui-dialog2-header">
+        <h2 class="aui-dialog2-header-main">Delete Recipient</h2>
+      </header>
+      <div class="aui-dialog2-content">
+        <div
+          style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
+        >
+          <form id='delete-recipient-form' class='aui top-label' novalidate>
+            <input type='hidden' name='recipientId' value='{{recipientId}}' />
+            <p>You are deleting <strong>a recipient</strong></p>
+            <p>User</p>
+            <p>{{recipient.firstName}} {{recipient.surname}}</p>
+            <p>Date</p>
+            <p>{{recipient.updated}}</p>
+            <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+                <div>
+                </div>
+                <div>
+                  <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
+                  <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
+                    Delete
+                  </button>
+                </div>
+              </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  `;
+
+    // Render the delete confirmation dialog
+    const deleteDialogTemplate = Handlebars.compile(deleteRecipientDialogHTML);
+    const dialogHtml = deleteDialogTemplate({
+      recipientId: recipientId,
+      recipient: {
+        firstName: recipientName.split(' ')[0],
+        surname: recipientName.split(' ')[1],
+      },
+    });
+
+    // Append the dialog to the body and display it
+    $('body').append(dialogHtml);
+    const dialog = AJS.dialog2('#delete-recipient-dialog');
+    dialog.show();
+
+    // Cancel button handler
+    $('#delete-dialog-cancel').click(() => {
+      dialog.hide();
+      $('#delete-recipient-dialog').remove();
+    });
+
+    // Submit (delete) button handler
+    // $('#delete-recipient-form').on('submit', (event) => {
+    //   event.preventDefault();
+    //   AP.context.getToken().then(
+    //     (function (recipientId) {
+    //       return function (token) {
+    //         const decodedToken = jwtDecode(token);
+    //         $.ajax({
+    //           url: `/v1/clients/${decodedToken.payload.iss}/users/${recipientId}`,
+    //           contentType: 'application/json; charset=utf-8',
+    //           type: 'DELETE',
+    //           beforeSend: function (request) {
+    //             request.setRequestHeader('Authorization', 'JWT ' + token);
+    //           },
+    //           dataType: 'json',
+    //         }).done(() => getRecipients()
+
+    //         );
+    //       };
+    //     })(recipientId),
+    //   );
+    // });
+
+    $('#delete-recipient-form').on('submit', (event) => {
+      event.preventDefault();
+      AP.context.getToken().then(
+        (function (recipientId) {
+          return function (token) {
+            const decodedToken = jwtDecode(token);
+            $.ajax({
+              url: `/v1/clients/${decodedToken.payload.iss}/users/${recipientId}`,
+              contentType: 'application/json; charset=utf-8',
+              type: 'DELETE',
+              beforeSend: function (request) {
+                request.setRequestHeader('Authorization', 'JWT ' + token);
+              },
+              dataType: 'json',
+            })
+              .done(() => {
+                getRecipients(); // Refresh the recipients list
+                dialog.hide(); // Hide the dialog
+                $('#delete-recipient-dialog').remove(); // Remove the dialog from the DOM
+              })
+              .fail(() => {
+                const bodyMessage = recipientId;
+                ('Could not delete the recipient. Please try again.');
+                const flag = AJS.flag({
+                  type: 'error',
+                  body: bodyMessage,
+                });
+              });
+          };
+        })(recipientId),
+      );
+    });
   });
 
-  function jwtDecode (t) {
+  function jwtDecode(t) {
     let token = {};
     token.raw = t;
     token.header = JSON.parse(window.atob(t.split('.')[0]));
     token.payload = JSON.parse(window.atob(t.split('.')[1]));
 
-    return (token)
+    return token;
   }
 
   const getRecipients = () => {
@@ -336,24 +574,24 @@ document.addEventListener('DOMContentLoaded', function () {
       const decodedToken = jwtDecode(token);
       $.ajax({
         url: `/v1/clients/${decodedToken.payload.iss}/users`,
-        contentType: "application/json; charset=utf-8",
+        contentType: 'application/json; charset=utf-8',
         type: 'GET',
         beforeSend: function (request) {
           request.setRequestHeader('Authorization', 'JWT ' + token);
         },
-        dataType: "json"
+        dataType: 'json',
       }).done(function (data) {
         updateRecipients(data);
       });
     });
-  }
+  };
 
   const submitForm = (data) => {
     AP.context.getToken().then(function (token) {
       const decodedToken = jwtDecode(token);
       $.ajax({
         url: `/v1/clients/${decodedToken.payload.iss}/users`,
-        contentType: "application/json; charset=utf-8",
+        contentType: 'application/json; charset=utf-8',
         type: 'POST',
         beforeSend: function (request) {
           request.setRequestHeader('Authorization', 'JWT ' + token);
@@ -363,15 +601,14 @@ document.addEventListener('DOMContentLoaded', function () {
           surname: data.surname,
           email: data.email,
           jiraUserId: data.jiraUserId,
-          communicationPreferences: data.communicationPreferences.split(',')
+          communicationPreferences: data.communicationPreferences.split(','),
         }),
-        dataType: "json"
+        dataType: 'json',
       }).done(() => {
         getRecipients();
       });
     });
-  }
+  };
 
   getRecipients();
-
 });
