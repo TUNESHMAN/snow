@@ -253,8 +253,6 @@ document.addEventListener('DOMContentLoaded', async function () {
           const reportId = this.getAttribute('data-delete-report-id');
           if (reportId) {
             const reportData = reports.find((r) => r.id === reportId);
-            reportDialog.hide();
-            document.getElementById('report-dialog').remove();
             openDeleteReportDialog(reportData);
           }
         });
