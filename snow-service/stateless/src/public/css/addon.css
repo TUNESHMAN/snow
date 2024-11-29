@@ -40,6 +40,12 @@
   margin-right: 10px;
 }
 
+.ltn-dialog-2-btn-grp {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+
 .ltn-dialog-btn-grp {
   display: flex;
   justify-content: end;

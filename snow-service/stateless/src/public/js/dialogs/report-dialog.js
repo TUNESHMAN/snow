@@ -103,7 +103,7 @@ const reportFormHTML = `
               </div>
             </div>
 
-            <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+            <div class="ltn-dialog-2-btn-grp">
               <div>
                 {{#if editMode}}
                 <div id="delete-report-container">
