@@ -24,6 +24,28 @@
   margin: 0 0 2em 0 !important;
 }
 
+.ltn-delete-p {
+  margin: 0px;
+  padding-bottom: 0.75rem;
+}
+
+.ltn-small {
+  margin-top: 1rem;
+}
+
+.ltn-dialog-container {
+  display: flex;
+  justify-content: start;
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.ltn-dialog-btn-grp {
+  display: flex;
+  justify-content: end;
+  margin-top: 2rem;
+}
+
 .aui-sidebar-wrapper {
   height: 100vh !important;
 }
