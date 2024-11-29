@@ -98,7 +98,6 @@ const reportFormHTML = `
                   <select id='projectIds' name='projectIds' multiple required>
                     <option value=''>Choose an option...</option>      
                     <option value='HW'>HW</option>
-                    <option value='HW1'>HW1</option>
                   </select>
                 </div>
               </div>
