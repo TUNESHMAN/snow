@@ -61,127 +61,177 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  const getRecipientDialogHtml = ({ title, buttonLabel, recipient = {} }) => `
+  <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+    <header class="aui-dialog2-header">
+      <h2 class="aui-dialog2-header-main">${title}</h2>
+    </header>
+    <div class="aui-dialog2-content">
+      <div style="display:flex; justify-content: center; margin-left:10px; margin-right:10px">
+        <form id="recipientform" class="aui top-label" novalidate>
+          <fieldset>
+            <div class="field-group">
+              <label for="jiraUserId">JIRA User ID</label>
+              <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.jiraUserId || ''}" required />
+            </div>
+            <div class="field-group">
+              <label for="firstName">First Name</label>
+              <input class="text full-width-field" type="text" id="firstName" name="firstName" value="${recipient.firstName || ''}" required />
+            </div>
+            <div class="field-group">
+              <label for="surname">Surname</label>
+              <input class="text full-width-field" type="text" id="surname" name="surname" value="${recipient.surname || ''}" required />
+            </div>
+            <div class="field-group">
+              <label for="email">Email Address</label>
+              <input class="text full-width-field" type="email" id="email" name="email" value="${recipient.email || ''}" required />
+            </div>
+            <div class="field-group">
+              <label for="communicationPreferences">Content</label>
+              <select id="communicationPreferences" name="communicationPreferences" multiple required></select>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top:2rem">
+              <button id="dialog-cancel" class="aui-button">Cancel</button>
+              <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">${buttonLabel}</button>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </section>
+`;
+
+
   document
     .getElementById('open-create-recipient-dialog')
     .addEventListener('click', function () {
-      const htmlString = `
-            <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-              <header class="aui-dialog2-header">
-                <h2 class="aui-dialog2-header-main">{{title}}</h2>
-              </header>
-              <div class="aui-dialog2-content">
-                <div
-                  style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
-                >
-                  <form id='recipientform' class='aui top-label' novalidate>
-                    <fieldset>
-
-                      <div class='field-group'>
-                        <label for='jiraUserId'>
-                          JIRA User ID
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <input
-                          class='text full-width-field'
-                          type='text'
-                          id='jiraUserId'
-                          name='jiraUserId'
-                          title='jiraUserId'
-                          required
-                        />
-                      </div>
-
-                      <div class='field-group'>
-                        <label for='firstName'>
-                          First Name
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <input
-                          class='text full-width-field'
-                          type='text'
-                          id='firstName'
-                          name='firstName'
-                          title='firstName'
-                          required
-                        />
-                      </div>
-
-                      <div class='field-group'>
-                        <label for='surname'>
-                          Surname
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <input
-                          class='text full-width-field'
-                          type='text'
-                          id='surname'
-                          name='surname'
-                          title='surname'
-                          required
-                        />
-                      </div>
-
-                      <div class='field-group'>
-                        <label for='email'>
-                          Email Address
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <input
-                          class='text full-width-field'
-                          type='email'
-                          id='email'
-                          name='email'
-                          title='email'
-                          required
-                        />
-                      </div>
-
-                      <div class='field-group'>
-                        <label for='communicationPreferences'>
-                          Content
-                          <span class='aui-icon icon-required'>
-                            required
-                          </span>
-                        </label>
-                        <select id='communicationPreferences' name='communicationPreferences' multiple required></select>
-                      </div>
-                      
-                      
-                      <div style='display: flex; justify-content:space-between; margin-top:2rem'>
-                        <div>
-                          <div class='checkbox'>
-                            <input type='checkbox' name='createAnother' id='createAnother' />
-                            <label for='createAnother'>Create another</label>
-                          </div>
-                        </div>
-                        <div>
-                          <button id="dialog-cancel" class="aui-button">Cancel</button>
-                          <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
-                            {{buttonLabel}}
-                          </button>
-                        </div>
-                      </div>
-                    </fieldset>
-                  </form>
-                </div>
-              </div>
-            </section>
-            `;
-
-      const dialogTemplate = Handlebars.compile(htmlString);
-
-      const dialogHtml = dialogTemplate({
+      const dialogHtml = getRecipientDialogHtml({
         title: 'Create Recipient',
         buttonLabel: 'Create Recipient',
       });
+
+    // document.body.insertAdjacentHTML('beforeend', dialogHtml);
+    // const dialog = AJS.dialog2('#recipient-dialog');
+    // dialog.show();
+  
+      // const htmlString = `
+      //       <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+      //         <header class="aui-dialog2-header">
+      //           <h2 class="aui-dialog2-header-main">{{title}}</h2>
+      //         </header>
+      //         <div class="aui-dialog2-content">
+      //           <div
+      //             style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
+      //           >
+      //             <form id='recipientform' class='aui top-label' novalidate>
+      //               <fieldset>
+
+      //                 <div class='field-group'>
+      //                   <label for='jiraUserId'>
+      //                     JIRA User ID
+      //                     <span class='aui-icon icon-required'>
+      //                       required
+      //                     </span>
+      //                   </label>
+      //                   <input
+      //                     class='text full-width-field'
+      //                     type='text'
+      //                     id='jiraUserId'
+      //                     name='jiraUserId'
+      //                     title='jiraUserId'
+      //                     required
+      //                   />
+      //                 </div>
+
+      //                 <div class='field-group'>
+      //                   <label for='firstName'>
+      //                     First Name
+      //                     <span class='aui-icon icon-required'>
+      //                       required
+      //                     </span>
+      //                   </label>
+      //                   <input
+      //                     class='text full-width-field'
+      //                     type='text'
+      //                     id='firstName'
+      //                     name='firstName'
+      //                     title='firstName'
+      //                     required
+      //                   />
+      //                 </div>
+
+      //                 <div class='field-group'>
+      //                   <label for='surname'>
+      //                     Surname
+      //                     <span class='aui-icon icon-required'>
+      //                       required
+      //                     </span>
+      //                   </label>
+      //                   <input
+      //                     class='text full-width-field'
+      //                     type='text'
+      //                     id='surname'
+      //                     name='surname'
+      //                     title='surname'
+      //                     required
+      //                   />
+      //                 </div>
+
+      //                 <div class='field-group'>
+      //                   <label for='email'>
+      //                     Email Address
+      //                     <span class='aui-icon icon-required'>
+      //                       required
+      //                     </span>
+      //                   </label>
+      //                   <input
+      //                     class='text full-width-field'
+      //                     type='email'
+      //                     id='email'
+      //                     name='email'
+      //                     title='email'
+      //                     required
+      //                   />
+      //                 </div>
+
+      //                 <div class='field-group'>
+      //                   <label for='communicationPreferences'>
+      //                     Content
+      //                     <span class='aui-icon icon-required'>
+      //                       required
+      //                     </span>
+      //                   </label>
+      //                   <select id='communicationPreferences' name='communicationPreferences' multiple required></select>
+      //                 </div>
+                      
+                      
+      //                 <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+      //                   <div>
+      //                     <div class='checkbox'>
+      //                       <input type='checkbox' name='createAnother' id='createAnother' />
+      //                       <label for='createAnother'>Create another</label>
+      //                     </div>
+      //                   </div>
+      //                   <div>
+      //                     <button id="dialog-cancel" class="aui-button">Cancel</button>
+      //                     <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
+      //                       {{buttonLabel}}
+      //                     </button>
+      //                   </div>
+      //                 </div>
+      //               </fieldset>
+      //             </form>
+      //           </div>
+      //         </div>
+      //       </section>
+      //       `;
+
+      const dialogTemplate = Handlebars.compile(htmlString);
+
+      // const dialogHtml = dialogTemplate({
+      //   title: 'Create Recipient',
+      //   buttonLabel: 'Create Recipient',
+      // });
 
       document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
@@ -308,46 +358,51 @@ document.addEventListener('DOMContentLoaded', function () {
           })
           .toArray(),
       };
+      const dialogHtml = getRecipientDialogHtml({
+        title: 'Edit Recipient',
+        buttonLabel: 'Save Changes',
+        recipient,
+      });
 
-      const htmlString = `
-          <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-            <header class="aui-dialog2-header">
-              <h2 class="aui-dialog2-header-main">Edit Recipient</h2>
-            </header>
-            <div class="aui-dialog2-content">
-              <div style="display:flex; justify-content: center; margin-left:10px; margin-right:10px">
-                <form id="recipientform" class="aui top-label" novalidate>
-                  <fieldset>
-                    <div class="field-group">
-                      <label for="jiraUserId">JIRA User ID</label>
-                      <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.id}" required />
-                    </div>
-                    <div class="field-group">
-                      <label for="firstName">First Name</label>
-                      <input class="text full-width-field" type="text" id="firstName" name="firstName" value="${recipient.firstName}" required />
-                    </div>
-                    <div class="field-group">
-                      <label for="surname">Surname</label>
-                      <input class="text full-width-field" type="text" id="surname" name="surname" value="${recipient.surname}" required />
-                    </div>
-                    <div class="field-group">
-                      <label for="email">Email Address</label>
-                      <input class="text full-width-field" type="email" id="email" name="email" value="${recipient.email}" required />
-                    </div>
-                    <div class="field-group">
-                      <label for="communicationPreferences">Content</label>
-                      <select id="communicationPreferences" name="communicationPreferences" multiple required></select>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; margin-top:2rem">
-                      <button id="dialog-cancel" class="aui-button">Cancel</button>
-                      <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">Save Changes</button>
-                    </div>
-                  </fieldset>
-                </form>
-              </div>
-            </div>
-          </section>
-    `;
+    //   const htmlString = `
+    //       <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+    //         <header class="aui-dialog2-header">
+    //           <h2 class="aui-dialog2-header-main">Edit Recipient</h2>
+    //         </header>
+    //         <div class="aui-dialog2-content">
+    //           <div style="display:flex; justify-content: center; margin-left:10px; margin-right:10px">
+    //             <form id="recipientform" class="aui top-label" novalidate>
+    //               <fieldset>
+    //                 <div class="field-group">
+    //                   <label for="jiraUserId">JIRA User ID</label>
+    //                   <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.id}" required />
+    //                 </div>
+    //                 <div class="field-group">
+    //                   <label for="firstName">First Name</label>
+    //                   <input class="text full-width-field" type="text" id="firstName" name="firstName" value="${recipient.firstName}" required />
+    //                 </div>
+    //                 <div class="field-group">
+    //                   <label for="surname">Surname</label>
+    //                   <input class="text full-width-field" type="text" id="surname" name="surname" value="${recipient.surname}" required />
+    //                 </div>
+    //                 <div class="field-group">
+    //                   <label for="email">Email Address</label>
+    //                   <input class="text full-width-field" type="email" id="email" name="email" value="${recipient.email}" required />
+    //                 </div>
+    //                 <div class="field-group">
+    //                   <label for="communicationPreferences">Content</label>
+    //                   <select id="communicationPreferences" name="communicationPreferences" multiple required></select>
+    //                 </div>
+    //                 <div style="display: flex; justify-content: space-between; margin-top:2rem">
+    //                   <button id="dialog-cancel" class="aui-button">Cancel</button>
+    //                   <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">Save Changes</button>
+    //                 </div>
+    //               </fieldset>
+    //             </form>
+    //           </div>
+    //         </div>
+    //       </section>
+    // `;
 
       // Insert the dialog HTML into the DOM
       document.body.insertAdjacentHTML('beforeend', htmlString);
