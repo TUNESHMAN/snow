@@ -51,7 +51,7 @@ const reportFormHTML = `
                     </span>
                   </label>
                   <input
-                    class='aui-date-picker full-width-field'
+                    class='aui-date-picker text full-width-field'
                     type='date'
                     id='reminderDate'
                     name='reminderDate'
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   }
 
-  async function openReportDialog(reportData = null) {
+  function openReportDialog(reportData = null) {
     const dialogTemplate = Handlebars.compile(reportFormHTML);
 
     // Set template props based on whether we are editing or creating
