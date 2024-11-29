@@ -132,7 +132,8 @@ const reportFormHTML = `
   <script src='/js/forms/report-form.js'></script>
 `;
 
-const deleteReportDialogHTML = ` <section id="delete-report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+const deleteReportDialogHTML = ` 
+  <section id="delete-report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
     <header class="aui-dialog2-header">
       <h2 class="aui-dialog2-header-main">Delete Report</h2>
     </header>
@@ -160,7 +161,8 @@ const deleteReportDialogHTML = ` <section id="delete-report-dialog" role="dialog
         </form>
       </div>
     </div>
-  </section>`;
+  </section>
+`;
 
 function populateForm(data) {
   // Populate simple input fields
@@ -319,7 +321,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
 
-          submitForm(data);
+          submitForm(data, reportData.id);
 
           form.reset();
 
@@ -362,13 +364,17 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   };
 
-  const submitForm = (data) => {
+  const submitForm = (data, reportId) => {
+    const method = reportId ? 'PATCH' : 'POST';
     AP.context.getToken().then(function (token) {
       const decodedToken = jwtDecode(token);
+      const url = reportId
+        ? `/v1/clients/${decodedToken.payload.iss}/reports/${reportId}`
+        : `/v1/clients/${decodedToken.payload.iss}/reports`;
       $.ajax({
-        url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+        url: url,
         contentType: 'application/json; charset=utf-8',
-        type: 'POST',
+        type: method,
         beforeSend: function (request) {
           request.setRequestHeader('Authorization', 'JWT ' + token);
         },
@@ -378,6 +384,13 @@ document.addEventListener('DOMContentLoaded', async function () {
         }),
         dataType: 'json',
       }).done(() => {
+        const bodyMessage = reportId
+          ? 'Report updated successfully'
+          : 'Report submitted successfully';
+        const flag = AJS.flag({
+          type: 'success',
+          body: bodyMessage,
+        });
         getReports();
       });
     });
@@ -595,7 +608,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   function makeEmptyOption() {
     const option = document.createElement('option');
     option.value = '';
-    option.textContent = 'Choose and option...';
+    option.textContent = 'Choose an option...';
     return option;
   }
 
@@ -615,7 +628,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         return option;
       };
 
-      roles.push(makeEmptyOption());
+      roleOptions.push(makeEmptyOption());
 
       roles.forEach((item) => {
         const option = rolesOptionBuilder(item);
