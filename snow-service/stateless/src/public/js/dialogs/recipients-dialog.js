@@ -61,7 +61,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  const getRecipientDialogHtml = ({ title, buttonLabel, recipient = {} }) => `
+  const getRecipientDialogHtml = ({
+    title,
+    buttonLabel,
+    recipient = {},
+    isEditMode = false,
+  }) => `
   <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
     <header class="aui-dialog2-header">
       <h2 class="aui-dialog2-header-main">${title}</h2>
@@ -72,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <fieldset>
             <div class="field-group">
               <label for="jiraUserId">JIRA User ID</label>
-              <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.jiraUserId || ''}" required />
+              <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.id || ''}" required    ${isEditMode ? 'disabled' : ''}  />
             </div>
             <div class="field-group">
               <label for="firstName">First Name</label>
@@ -101,7 +106,6 @@ document.addEventListener('DOMContentLoaded', function () {
   </section>
 `;
 
-
   document
     .getElementById('open-create-recipient-dialog')
     .addEventListener('click', function () {
@@ -109,134 +113,16 @@ document.addEventListener('DOMContentLoaded', function () {
         title: 'Create Recipient',
         buttonLabel: 'Create Recipient',
       });
-
-    // document.body.insertAdjacentHTML('beforeend', dialogHtml);
-    // const dialog = AJS.dialog2('#recipient-dialog');
-    // dialog.show();
-  
-      // const htmlString = `
-      //       <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-      //         <header class="aui-dialog2-header">
-      //           <h2 class="aui-dialog2-header-main">{{title}}</h2>
-      //         </header>
-      //         <div class="aui-dialog2-content">
-      //           <div
-      //             style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
-      //           >
-      //             <form id='recipientform' class='aui top-label' novalidate>
-      //               <fieldset>
-
-      //                 <div class='field-group'>
-      //                   <label for='jiraUserId'>
-      //                     JIRA User ID
-      //                     <span class='aui-icon icon-required'>
-      //                       required
-      //                     </span>
-      //                   </label>
-      //                   <input
-      //                     class='text full-width-field'
-      //                     type='text'
-      //                     id='jiraUserId'
-      //                     name='jiraUserId'
-      //                     title='jiraUserId'
-      //                     required
-      //                   />
-      //                 </div>
-
-      //                 <div class='field-group'>
-      //                   <label for='firstName'>
-      //                     First Name
-      //                     <span class='aui-icon icon-required'>
-      //                       required
-      //                     </span>
-      //                   </label>
-      //                   <input
-      //                     class='text full-width-field'
-      //                     type='text'
-      //                     id='firstName'
-      //                     name='firstName'
-      //                     title='firstName'
-      //                     required
-      //                   />
-      //                 </div>
-
-      //                 <div class='field-group'>
-      //                   <label for='surname'>
-      //                     Surname
-      //                     <span class='aui-icon icon-required'>
-      //                       required
-      //                     </span>
-      //                   </label>
-      //                   <input
-      //                     class='text full-width-field'
-      //                     type='text'
-      //                     id='surname'
-      //                     name='surname'
-      //                     title='surname'
-      //                     required
-      //                   />
-      //                 </div>
-
-      //                 <div class='field-group'>
-      //                   <label for='email'>
-      //                     Email Address
-      //                     <span class='aui-icon icon-required'>
-      //                       required
-      //                     </span>
-      //                   </label>
-      //                   <input
-      //                     class='text full-width-field'
-      //                     type='email'
-      //                     id='email'
-      //                     name='email'
-      //                     title='email'
-      //                     required
-      //                   />
-      //                 </div>
-
-      //                 <div class='field-group'>
-      //                   <label for='communicationPreferences'>
-      //                     Content
-      //                     <span class='aui-icon icon-required'>
-      //                       required
-      //                     </span>
-      //                   </label>
-      //                   <select id='communicationPreferences' name='communicationPreferences' multiple required></select>
-      //                 </div>
-                      
-                      
-      //                 <div style='display: flex; justify-content:space-between; margin-top:2rem'>
-      //                   <div>
-      //                     <div class='checkbox'>
-      //                       <input type='checkbox' name='createAnother' id='createAnother' />
-      //                       <label for='createAnother'>Create another</label>
-      //                     </div>
-      //                   </div>
-      //                   <div>
-      //                     <button id="dialog-cancel" class="aui-button">Cancel</button>
-      //                     <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
-      //                       {{buttonLabel}}
-      //                     </button>
-      //                   </div>
-      //                 </div>
-      //               </fieldset>
-      //             </form>
-      //           </div>
-      //         </div>
-      //       </section>
-      //       `;
-
-      const dialogTemplate = Handlebars.compile(htmlString);
-
       // const dialogHtml = dialogTemplate({
       //   title: 'Create Recipient',
       //   buttonLabel: 'Create Recipient',
       // });
 
       document.body.insertAdjacentHTML('beforeend', dialogHtml);
-
       const dialog = AJS.dialog2('#recipient-dialog');
       dialog.show();
+
+      // const dialogTemplate = Handlebars.compile(htmlString);
 
       // Initialize the AUI selects
       AJS.$('#communicationPreferences').auiSelect2();
@@ -354,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
         communicationPreferences: recipientRow
           .find('.recipient-content span')
           .map(function () {
-            return $(this).text().toLowerCase(); // Get text and convert to lowercase for matching
+            return $(this).text().toLowerCase();
           })
           .toArray(),
       };
@@ -362,50 +248,13 @@ document.addEventListener('DOMContentLoaded', function () {
         title: 'Edit Recipient',
         buttonLabel: 'Save Changes',
         recipient,
+        isEditMode: true,
       });
 
-    //   const htmlString = `
-    //       <section id="recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-    //         <header class="aui-dialog2-header">
-    //           <h2 class="aui-dialog2-header-main">Edit Recipient</h2>
-    //         </header>
-    //         <div class="aui-dialog2-content">
-    //           <div style="display:flex; justify-content: center; margin-left:10px; margin-right:10px">
-    //             <form id="recipientform" class="aui top-label" novalidate>
-    //               <fieldset>
-    //                 <div class="field-group">
-    //                   <label for="jiraUserId">JIRA User ID</label>
-    //                   <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.id}" required />
-    //                 </div>
-    //                 <div class="field-group">
-    //                   <label for="firstName">First Name</label>
-    //                   <input class="text full-width-field" type="text" id="firstName" name="firstName" value="${recipient.firstName}" required />
-    //                 </div>
-    //                 <div class="field-group">
-    //                   <label for="surname">Surname</label>
-    //                   <input class="text full-width-field" type="text" id="surname" name="surname" value="${recipient.surname}" required />
-    //                 </div>
-    //                 <div class="field-group">
-    //                   <label for="email">Email Address</label>
-    //                   <input class="text full-width-field" type="email" id="email" name="email" value="${recipient.email}" required />
-    //                 </div>
-    //                 <div class="field-group">
-    //                   <label for="communicationPreferences">Content</label>
-    //                   <select id="communicationPreferences" name="communicationPreferences" multiple required></select>
-    //                 </div>
-    //                 <div style="display: flex; justify-content: space-between; margin-top:2rem">
-    //                   <button id="dialog-cancel" class="aui-button">Cancel</button>
-    //                   <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">Save Changes</button>
-    //                 </div>
-    //               </fieldset>
-    //             </form>
-    //           </div>
-    //         </div>
-    //       </section>
-    // `;
+      console.log('recipient', recipient);
 
       // Insert the dialog HTML into the DOM
-      document.body.insertAdjacentHTML('beforeend', htmlString);
+      document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
       const dialog = AJS.dialog2('#recipient-dialog');
       dialog.show();
@@ -420,7 +269,6 @@ document.addEventListener('DOMContentLoaded', function () {
         'Paragraphs',
       ];
 
-      // Populate the select element
       const selectElement = document.getElementById('communicationPreferences');
       contentOptions.forEach((optionText) => {
         const option = document.createElement('option');
@@ -429,21 +277,17 @@ document.addEventListener('DOMContentLoaded', function () {
         selectElement.appendChild(option);
       });
 
-      // Initialize AUI Select2
       AJS.$('#communicationPreferences').auiSelect2();
 
-      // Pre-fill selected values
       AJS.$('#communicationPreferences')
         .val(recipient.communicationPreferences)
         .trigger('change');
 
-      // Cancel button handler
       $('#dialog-cancel').click(() => {
         dialog.hide();
         document.getElementById('recipient-dialog').remove();
       });
 
-      // Form submission handler for editing
       $('#recipientform').on('submit', function (event) {
         event.preventDefault();
 
@@ -459,13 +303,12 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         });
 
-        // Submit the updated recipient to the server
         AP.context.getToken().then(function (token) {
           const decodedToken = jwtDecode(token);
           $.ajax({
             url: `/v1/clients/${decodedToken.payload.iss}/users/${recipient.id}`,
             contentType: 'application/json; charset=utf-8',
-            type: 'PUT',
+            type: 'PATCH',
             beforeSend: function (request) {
               request.setRequestHeader('Authorization', 'JWT ' + token);
             },
@@ -478,7 +321,12 @@ document.addEventListener('DOMContentLoaded', function () {
               document.getElementById('recipient-dialog').remove();
             })
             .fail(() => {
-              alert('Error: Could not update the recipient. Please try again.');
+              const bodyMessage = recipient.id;
+              ('Could not update the recipient. Please try again.');
+              const flag = AJS.flag({
+                type: 'error',
+                body: bodyMessage,
+              });
             });
         });
       });
@@ -558,29 +406,6 @@ document.addEventListener('DOMContentLoaded', function () {
       $('#delete-recipient-dialog').remove();
     });
 
-    // Submit (delete) button handler
-    // $('#delete-recipient-form').on('submit', (event) => {
-    //   event.preventDefault();
-    //   AP.context.getToken().then(
-    //     (function (recipientId) {
-    //       return function (token) {
-    //         const decodedToken = jwtDecode(token);
-    //         $.ajax({
-    //           url: `/v1/clients/${decodedToken.payload.iss}/users/${recipientId}`,
-    //           contentType: 'application/json; charset=utf-8',
-    //           type: 'DELETE',
-    //           beforeSend: function (request) {
-    //             request.setRequestHeader('Authorization', 'JWT ' + token);
-    //           },
-    //           dataType: 'json',
-    //         }).done(() => getRecipients()
-
-    //         );
-    //       };
-    //     })(recipientId),
-    //   );
-    // });
-
     $('#delete-recipient-form').on('submit', (event) => {
       event.preventDefault();
       AP.context.getToken().then(
@@ -597,9 +422,9 @@ document.addEventListener('DOMContentLoaded', function () {
               dataType: 'json',
             })
               .done(() => {
-                getRecipients(); // Refresh the recipients list
-                dialog.hide(); // Hide the dialog
-                $('#delete-recipient-dialog').remove(); // Remove the dialog from the DOM
+                getRecipients();
+                dialog.hide();
+                $('#delete-recipient-dialog').remove();
               })
               .fail(() => {
                 const bodyMessage = recipientId;
