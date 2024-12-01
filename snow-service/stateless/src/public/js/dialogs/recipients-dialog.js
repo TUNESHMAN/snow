@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <fieldset>
             <div class="field-group">
               <label for="jiraUserId">JIRA User ID</label>
-              <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.id || ''}" required    ${isEditMode ? 'disabled' : ''}  />
+              <input class="text full-width-field" type="text" id="jiraUserId" name="jiraUserId" value="${recipient.id || ''}" required ${isEditMode ? 'disabled' : ''} />
             </div>
             <div class="field-group">
               <label for="firstName">First Name</label>
@@ -95,9 +95,16 @@ document.addEventListener('DOMContentLoaded', function () {
               <label for="communicationPreferences">Content</label>
               <select id="communicationPreferences" name="communicationPreferences" multiple required></select>
             </div>
-            <div style="display: flex; justify-content: space-between; margin-top:2rem">
-              <button id="dialog-cancel" class="aui-button">Cancel</button>
-              <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">${buttonLabel}</button>
+            <div style="display: flex; justify-content: ${isEditMode ? 'space-between' : 'flex-end'}; margin-top:2rem">
+              ${
+                isEditMode
+                  ? `<button id="${recipient.id}" class="delete-btn aui-button aui-button-danger">Delete Recipient</button>`
+                  : ''
+              }
+              <div style="display: flex; gap: 10px;">
+                <button id="dialog-cancel" class="aui-button">Cancel</button>
+                <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">${buttonLabel}</button>
+              </div>
             </div>
           </fieldset>
         </form>
@@ -106,6 +113,53 @@ document.addEventListener('DOMContentLoaded', function () {
   </section>
 `;
 
+  function showDeleteRecipientDialog(
+    { recipientId, firstName, surname, updated },
+    onConfirm,
+  ) {
+    // Compile the dialog HTML using Handlebars
+    const deleteRecipientDialogHTML = `
+  <section id="delete-recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+    <header class="aui-dialog2-header">
+      <h2 class="aui-dialog2-header-main">Delete Recipient</h2>
+    </header>
+    <div class="aui-dialog2-content">
+      <div style='display:flex; justify-content: center; margin:10px'>
+        <form id='delete-recipient-form' class='aui top-label' novalidate>
+          <input type='hidden' name='recipientId' value='${recipientId}' />
+          <p>You are deleting <strong>a recipient</strong></p>
+          <p>User:</p>
+          <p>${firstName} ${surname}</p>
+          <p>Date:</p>
+          <p>${updated}</p>
+          <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+            <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
+            <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="button">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>`;
+
+    // Append the dialog to the body
+    $('body').append(deleteRecipientDialogHTML);
+    const dialog = AJS.dialog2('#delete-recipient-dialog');
+    dialog.show();
+
+    // Cancel button handler
+    $('body').on('click', '#delete-dialog-cancel', function () {
+      dialog.hide();
+      $('#delete-recipient-dialog').remove();
+    });
+
+    // Submit (delete) button handler
+    $('body').on('click', '#delete-dialog-submit', function () {
+      dialog.hide();
+      $('#delete-recipient-dialog').remove();
+      if (onConfirm) onConfirm(); // Execute the callback for deletion
+    });
+  }
+
   document
     .getElementById('open-create-recipient-dialog')
     .addEventListener('click', function () {
@@ -113,17 +167,10 @@ document.addEventListener('DOMContentLoaded', function () {
         title: 'Create Recipient',
         buttonLabel: 'Create Recipient',
       });
-      // const dialogHtml = dialogTemplate({
-      //   title: 'Create Recipient',
-      //   buttonLabel: 'Create Recipient',
-      // });
 
       document.body.insertAdjacentHTML('beforeend', dialogHtml);
       const dialog = AJS.dialog2('#recipient-dialog');
       dialog.show();
-
-      // const dialogTemplate = Handlebars.compile(htmlString);
-
       // Initialize the AUI selects
       AJS.$('#communicationPreferences').auiSelect2();
 
@@ -226,6 +273,49 @@ document.addEventListener('DOMContentLoaded', function () {
     renderRecipients();
   }
 
+  $('body').on('click', '.delete-btn', function (event) {
+    event.preventDefault();
+
+    const recipientId = this.id;
+    const firstName = $('#firstName').val();
+    const surname = $('#surname').val();
+    const updated = new Date().toLocaleString();
+    AJS.dialog2('#recipient-dialog').hide();
+
+    showDeleteRecipientDialog(
+      {
+        recipientId,
+        firstName,
+        surname,
+        updated,
+      },
+      () => {
+        AP.context.getToken().then((token) => {
+          const decodedToken = jwtDecode(token);
+          $.ajax({
+            url: `/v1/clients/${decodedToken.payload.iss}/users/${recipientId}`,
+            contentType: 'application/json; charset=utf-8',
+            type: 'DELETE',
+            beforeSend: (request) =>
+              request.setRequestHeader('Authorization', 'JWT ' + token),
+            dataType: 'json',
+          })
+            .done(() => {
+              AJS.flag({
+                type: 'success',
+                body: 'Recipient deleted successfully',
+              });
+              getRecipients();
+              AJS.dialog2('#recipient-dialog').remove();
+            })
+            .fail(() => {
+              getRecipients();
+            });
+        });
+      },
+    );
+  });
+
   // Update recipients
   $('#recipients-table').on(
     'click',
@@ -246,12 +336,10 @@ document.addEventListener('DOMContentLoaded', function () {
       };
       const dialogHtml = getRecipientDialogHtml({
         title: 'Edit Recipient',
-        buttonLabel: 'Save Changes',
+        buttonLabel: 'Save Recipient',
         recipient,
         isEditMode: true,
       });
-
-      console.log('recipient', recipient);
 
       // Insert the dialog HTML into the DOM
       document.body.insertAdjacentHTML('beforeend', dialogHtml);
@@ -321,12 +409,8 @@ document.addEventListener('DOMContentLoaded', function () {
               document.getElementById('recipient-dialog').remove();
             })
             .fail(() => {
-              const bodyMessage = recipient.id;
-              ('Could not update the recipient. Please try again.');
-              const flag = AJS.flag({
-                type: 'error',
-                body: bodyMessage,
-              });
+              getRecipients();
+              dialog.hide();
             });
         });
       });
@@ -344,100 +428,55 @@ document.addEventListener('DOMContentLoaded', function () {
         <td class="recipient-name">${recipient.firstName} ${recipient.surname}</td>
         <td class="recipient-email">${recipient.email}</td>
         <td class="recipient-content">${communicationPreferences}</td>
-        <td class="recipient-action"><img src='/images/edit-icon.svg' alt='edit icon' /><img class="delete-icon" id="${recipient.id}" src='/images/delete-icon.svg' alt='delete icon' /></td>
+        <td class="recipient-action"><img src='/images/edit-icon.svg' alt='edit icon' /><img class="delete-trigger delete-icon" id="${recipient.id}" src='/images/delete-icon.svg' alt='delete icon' /></td>
         </tr>`);
     });
   }
 
-  $('#recipients-table').on('click', '.delete-icon', (event) => {
+  $('#recipients-table').on('click', '.delete-trigger', (event) => {
+    event.preventDefault();
     const recipientId = event.target.id;
     const recipientRow = $(event.target).closest('tr');
     const recipientName = recipientRow.find('.recipient-name').text();
-    const deleteRecipientDialogHTML = ` 
-    <section id="delete-recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-      <header class="aui-dialog2-header">
-        <h2 class="aui-dialog2-header-main">Delete Recipient</h2>
-      </header>
-      <div class="aui-dialog2-content">
-        <div
-          style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
-        >
-          <form id='delete-recipient-form' class='aui top-label' novalidate>
-            <input type='hidden' name='recipientId' value='{{recipientId}}' />
-            <p>You are deleting <strong>a recipient</strong></p>
-            <p>User</p>
-            <p>{{recipient.firstName}} {{recipient.surname}}</p>
-            <p>Date</p>
-            <p>{{recipient.updated}}</p>
-            <div style='display: flex; justify-content:space-between; margin-top:2rem'>
-                <div>
-                </div>
-                <div>
-                  <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
-                  <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
-                    Delete
-                  </button>
-                </div>
-              </div>
-          </form>
-        </div>
-      </div>
-    </section>
-  `;
+    const [firstName, surname] = recipientName.split(' ');
+    const updated = new Date().toLocaleString();
 
-    // Render the delete confirmation dialog
-    const deleteDialogTemplate = Handlebars.compile(deleteRecipientDialogHTML);
-    const dialogHtml = deleteDialogTemplate({
-      recipientId: recipientId,
-      recipient: {
-        firstName: recipientName.split(' ')[0],
-        surname: recipientName.split(' ')[1],
+    showDeleteRecipientDialog(
+      {
+        recipientId,
+        firstName,
+        surname,
+        updated,
       },
-    });
-
-    // Append the dialog to the body and display it
-    $('body').append(dialogHtml);
-    const dialog = AJS.dialog2('#delete-recipient-dialog');
-    dialog.show();
-
-    // Cancel button handler
-    $('#delete-dialog-cancel').click(() => {
-      dialog.hide();
-      $('#delete-recipient-dialog').remove();
-    });
-
-    $('#delete-recipient-form').on('submit', (event) => {
-      event.preventDefault();
-      AP.context.getToken().then(
-        (function (recipientId) {
-          return function (token) {
-            const decodedToken = jwtDecode(token);
-            $.ajax({
-              url: `/v1/clients/${decodedToken.payload.iss}/users/${recipientId}`,
-              contentType: 'application/json; charset=utf-8',
-              type: 'DELETE',
-              beforeSend: function (request) {
-                request.setRequestHeader('Authorization', 'JWT ' + token);
-              },
-              dataType: 'json',
-            })
-              .done(() => {
-                getRecipients();
-                dialog.hide();
-                $('#delete-recipient-dialog').remove();
-              })
-              .fail(() => {
-                const bodyMessage = recipientId;
-                ('Could not delete the recipient. Please try again.');
-                const flag = AJS.flag({
-                  type: 'error',
-                  body: bodyMessage,
-                });
+      () => {
+        AP.context.getToken().then((token) => {
+          const decodedToken = jwtDecode(token);
+          $.ajax({
+            url: `/v1/clients/${decodedToken.payload.iss}/users/${recipientId}`,
+            contentType: 'application/json; charset=utf-8',
+            type: 'DELETE',
+            beforeSend: function (request) {
+              request.setRequestHeader('Authorization', 'JWT ' + token);
+            },
+            dataType: 'json',
+          })
+            .done(() => {
+              AJS.flag({
+                type: 'success',
+                body: 'Recipient deleted successfully',
               });
-          };
-        })(recipientId),
-      );
-    });
+              getRecipients();
+
+              $('#delete-recipient-dialog').remove();
+              dialog.hide();
+            })
+            .fail(() => {
+              getRecipients();
+              dialog.hide();
+            });
+        });
+      },
+    )(recipientId);
   });
 
   function jwtDecode(t) {
