@@ -1,7 +1,7 @@
 import { config } from '@config';
 import { Client } from '@dto/client';
 import { BoardsResponse, Epic, EpicsResponse, Issue, Sprint } from '@dto/jira';
-import { SprintDataResponse } from '@dto/sprint';
+import { SprintDataResponse, SprintInformation } from '@dto/sprint';
 import { logger } from '@shared';
 import { transformSprintData } from '@shared/mappers';
 import { AddOn } from 'atlassian-connect-express';
@@ -173,8 +173,13 @@ export const getPreviousSprintIssues = async (
   jiraUserId: string,
 ): Promise<SprintDataResponse> => {
   try {
-    const boardId = await getBoardId(token, client, projectKey, jiraUserId);
-    const previousSprintId = await getPreviousSprintId(
+    const boardId: number = await getBoardId(
+      token,
+      client,
+      projectKey,
+      jiraUserId,
+    );
+    const previousSprint: SprintInformation = await getPreviousSprint(
       token,
       client,
       boardId,
@@ -185,7 +190,7 @@ export const getPreviousSprintIssues = async (
       token,
       client,
       boardId,
-      previousSprintId,
+      previousSprint?.id,
       jiraUserId,
     );
   } catch (error) {
@@ -209,7 +214,7 @@ export const getBoardId = async (
       jiraUserId,
     );
 
-    const boardId = boardsResponse.values[0].id;
+    const boardId = boardsResponse.values[0]?.id;
 
     return boardId;
   } catch (error) {
@@ -218,12 +223,12 @@ export const getBoardId = async (
   }
 };
 
-export const getPreviousSprintId = async (
+export const getPreviousSprint = async (
   token: string,
   client: Client,
   boardId: number,
   jiraUserId: string,
-): Promise<number> => {
+): Promise<SprintInformation> => {
   try {
     const sprintsResponse: Record<string, any> = await get(
       token,
@@ -236,9 +241,10 @@ export const getPreviousSprintId = async (
       (sprint: Sprint) => sprint.state === 'closed',
     );
 
-    const previousSprint = closedSprints[closedSprints.length - 1];
+    const previousSprint: SprintInformation =
+      closedSprints[closedSprints.length - 1];
 
-    return previousSprint?.id ?? 0;
+    return previousSprint;
   } catch (error) {
     logger.error(`error fetching previous sprint id: ${error}`);
     throw error;
@@ -252,7 +258,12 @@ export const getEpics = async (
   jiraUserId: string,
 ): Promise<Epic[]> => {
   try {
-    const boardId = await getBoardId(token, client, projectKey, jiraUserId);
+    const boardId: number = await getBoardId(
+      token,
+      client,
+      projectKey,
+      jiraUserId,
+    );
     const epicsResponse: EpicsResponse = await get(
       token,
       `rest/agile/1.0/board/${boardId}/epic`,
@@ -292,6 +303,33 @@ export const getIssue = async (
     return issueResponse;
   } catch (error) {
     logger.error(`error fetching issue: ${error}`);
+    throw error;
+  }
+};
+
+export const getPreviousSprintGoal = async (
+  token: string,
+  client: Client,
+  projectKey: string,
+  jiraUserId: string,
+): Promise<string> => {
+  try {
+    const boardId: number = await getBoardId(
+      token,
+      client,
+      projectKey,
+      jiraUserId,
+    );
+    const previousSprint: SprintInformation = await getPreviousSprint(
+      token,
+      client,
+      boardId,
+      jiraUserId,
+    );
+
+    return previousSprint.goal ?? '';
+  } catch (error) {
+    logger.error(`error fetching sprints: ${error}`);
     throw error;
   }
 };

@@ -14,7 +14,7 @@ const client = new BedrockRuntimeClient({});
 // Supported models: - https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html
 export const invokeBedrockApi = async ({
   messages,
-  maxTokens = 500,
+  maxTokens = 4096,
   topP = 0.7,
   topK = 200,
   stopSequences = [],

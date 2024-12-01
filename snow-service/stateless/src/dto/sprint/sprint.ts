@@ -4,7 +4,7 @@ export type SprintDataResponse = {
   epicData: SprintIssue[];
 };
 
-type SprintInformation = {
+export type SprintInformation = {
   id: number;
   self: string;
   state: string;
@@ -13,7 +13,7 @@ type SprintInformation = {
   endDate: string;
   createdDate: string;
   originBoardId: number;
-  sprintGoal: string;
+  goal: string;
 };
 
 export type SprintIssue = {

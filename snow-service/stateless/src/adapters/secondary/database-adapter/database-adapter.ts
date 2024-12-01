@@ -126,7 +126,7 @@ export async function list<T>(
     const newLastEvaluatedKey = data.LastEvaluatedKey
       ? (unmarshall(data.LastEvaluatedKey) as KeySchema)
       : undefined;
-    console.log(`retrieved ${items.length} items from ${tableName}`);
+
     return { items, lastEvaluatedKey: newLastEvaluatedKey };
   } catch (error) {
     console.error('error listing items:', error);
