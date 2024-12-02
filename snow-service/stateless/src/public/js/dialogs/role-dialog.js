@@ -4,74 +4,70 @@ const roleFormHtml = `
       <h2 class="aui-dialog2-header-main">{{title}}</h2>
    </header>
    <div class="aui-dialog2-content">
-      <div
-         style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
-         >
-         <form id='roleform' class='aui top-label' novalidate>
-            <fieldset>
-               <div class='aui-item'>
-                  <div class='field-group'>
-                     <label for='name'>
-                     Role name
-                     <span class='aui-icon icon-required'>
+      <form id='roleform' class='aui top-label' novalidate>
+         <fieldset>
+            <div class='aui-item'>
+               <div class='field-group'>
+                  <label for='name'>
+                  Role name
+                  <span class='aui-icon icon-required'>
+                  required
+                  </span>
+                  </label>
+                  <input
+                     class='text full-width-field'
+                     type='text'
+                     id='name'
+                     name='name'
+                     title='name'
                      required
-                     </span>
-                     </label>
-                     <input
-                        class='text full-width-field'
-                        type='text'
-                        id='name'
-                        name='name'
-                        title='name'
-                        required
-                        />
-                  </div>
+                     />
                </div>
-               <div class='aui-item'>
-                  <div class='field-group'>
-                     <label for='roleContent'>
-                     Content
-                     <span class='aui-icon icon-required'>
-                     required
-                     </span>
-                     </label>
-                     <select id='roleContent' name='roleContent' multiple required>
-                        <option value=''>Choose an option...</option>
-                        <option value='status'>Status</option>
-                        <option value='risks'>Risks</option>
-                        <option value='blockers'>Blockers</option>
-                        <option value='dependencies'>Dependencies</option>
-                        <option value='sentiment'>Sentiment</option>
-                        <option value='milestones'>Milestones</option>
-                        <option value='budget'>Budget</option>
-                        <option value='sprintStatus'>Sprint Status</option>
-                        <option value='sprintGoal'>Sprint Goal</option>
-                     </select>
-                  </div>
+            </div>
+            <div class='aui-item'>
+               <div class='field-group'>
+                  <label for='roleContent'>
+                  Content
+                  <span class='aui-icon icon-required'>
+                  required
+                  </span>
+                  </label>
+                  <select id='roleContent' name='roleContent' multiple required>
+                     <option value=''>Choose an option...</option>
+                     <option value='status'>Status</option>
+                     <option value='risks'>Risks</option>
+                     <option value='blockers'>Blockers</option>
+                     <option value='dependencies'>Dependencies</option>
+                     <option value='sentiment'>Sentiment</option>
+                     <option value='milestones'>Milestones</option>
+                     <option value='budget'>Budget</option>
+                     <option value='sprintStatus'>Sprint Status</option>
+                     <option value='sprintGoal'>Sprint Goal</option>
+                  </select>
                </div>
-               <div class="ltn-dialog-2-btn-grp">
-                  <div>
-                     {{#if editMode}}
-                     <div id="delete-role-container">
-                        <button id="dialog-delete" data-delete-role-id="{{roleId}}" class="aui-button aui-button-danger" type="button">{{deleteLabel}}</button>
-                     </div>
-                     {{else}}
-                     <div id="create-another-container" class='checkbox'>
-                        <input type='checkbox' name='createAnother' id='createAnother' />
-                        <label for='createAnother'>Create another</label>
-                     </div>
-                     {{/if}}
+            </div>
+            <div class="ltn-dialog-2-btn-grp">
+               <div>
+                  {{#if editMode}}
+                  <div id="delete-role-container">
+                     <button id="dialog-delete" data-delete-role-id="{{roleId}}" class="aui-button aui-button-danger" type="button">{{deleteLabel}}</button>
                   </div>
-                  <div>
-                     <button id="dialog-cancel" class="aui-button" >Cancel</button>
-                     <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
-                     {{buttonLabel}}
-                     </button>
+                  {{else}}
+                  <div id="create-another-container" class='checkbox'>
+                     <input type='checkbox' name='createAnother' id='createAnother' />
+                     <label for='createAnother'>Create another</label>
                   </div>
+                  {{/if}}
                </div>
-            </fieldset>
-         </form>
-      </div>
+               <div>
+                  <button id="dialog-cancel" class="aui-button" >Cancel</button>
+                  <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
+                  {{buttonLabel}}
+                  </button>
+               </div>
+            </div>
+         </fieldset>
+      </form>
    </div>
 </section>
 `;
