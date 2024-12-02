@@ -60,7 +60,7 @@ const reportFormHTML = `
                   />
                 </div>
               </div>
-              <div class='aui-item'>
+              <div class='aui-item ltn-frequency-select'>
                 <div class='field-group'>
                   <label for='reminderDateCron'>
                     Report Frequency
@@ -173,7 +173,7 @@ function populateForm(data) {
   AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
 }
 
-document.addEventListener('DOMContentLoaded', async function () {
+document.addEventListener('DOMContentLoaded', function () {
   /**
    * Populates a select element with options fetched from an API.
    * @param {string} selectElementId - The ID of the select element to populate.
@@ -445,6 +445,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         dialog.hide();
         document.getElementById('delete-report-dialog').remove();
+        AJS.dialog2('#report-dialog').hide();
       });
   }
 
@@ -510,8 +511,8 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
 
   function renderReports() {
+    const $container = $('#reports-container');
     if (reports.length === 0) {
-      const $container = $('#reports-container');
       $container.empty();
       $container.append(`
         <div class='no-reports'>
@@ -525,39 +526,61 @@ document.addEventListener('DOMContentLoaded', async function () {
             directly to their inbox
           </p>
         </div>
-        `);
+      `);
     } else {
-      const $table = $('#reports-table');
-      $table.empty();
+      $container.empty();
+      $container.append(`
+        <table class='aui aui-table reports-table'>
+          <thead>
+            <tr>
+              <th>Email Title/Subject</th>
+              <th>Report Date/Frequency</th>
+              <th>Role</th>
+              <th>Project(s)</th>
+              <th>Recipient(s)</th>
+              <th class='report-action-heading'>Action</th>
+            </tr>
+          </thead>
+          <tbody id='reports-table'>
+          </tbody>
+        </table>
+      `);
+
+      const $tbody = $container.find('tbody');
+
       reports.forEach((report) => {
         let projectHtml = parseProjects(report.projectIds, 'ltn-project-label');
         // let recipientsHtml = parseRecipients(report.userId);
 
-        $table.append(`<tr>
-          <td class="report-title">${report.emailSubject}</td>
-          <td class="report-frequency">${new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
-          <td class="report-role">
-            <label class='aui-label ltn-label ltn-role-label'>  
-              ${report.rolesLabel}
-            </label>
-          </td>
-          <td class="report-projects">
-            ${projectHtml}
-          </td>
-          <td class="report-recipients">
-            <aui-avatar-group size='medium'>
-              ${report.userLabel}
-            </aui-avatar-group>
-          </td>
-          <td class="report-action">
-            <button class="ltn-icon-btn" data-report-id='${report.id}'>
-              <img src='/images/edit-icon.svg' alt='edit icon' />
-            </button>
-            <button class="ltn-icon-btn" data-delete-report-id='${report.id}'>
-              <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
-            </button>
-          </td>`);
+        $tbody.append(`
+          <tr>
+            <td class="report-title">${report.emailSubject}</td>
+            <td class="report-frequency">${new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
+            <td class="report-role">
+              <label class='aui-label ltn-label ltn-role-label'>  
+                ${report.rolesLabel}
+              </label>
+            </td>
+            <td class="report-projects">
+              ${projectHtml}
+            </td>
+            <td class="report-recipients">
+              <aui-avatar-group size='medium'>
+                ${report.userLabel}
+              </aui-avatar-group>
+            </td>
+            <td class="report-action">
+              <button class="ltn-icon-btn" data-report-id='${report.id}'>
+                <img src='/images/edit-icon.svg' alt='edit icon' />
+              </button>
+              <button class="ltn-icon-btn" data-delete-report-id='${report.id}'>
+                <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+              </button>
+            </td>
+          </tr>
+        `);
       });
+
       attachReportIdClickHandler();
       attachDeleteReportIdClickHandler();
     }
@@ -651,5 +674,5 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   }
 
-  await initialiseArrays();
+  initialiseArrays();
 });
