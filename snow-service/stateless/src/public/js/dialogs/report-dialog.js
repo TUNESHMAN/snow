@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
 
-          submitForm(data, reportData.id);
+          submitForm(data, reportData?.id);
 
           form.reset();
 
