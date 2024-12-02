@@ -51,7 +51,7 @@ const reportFormHTML = `
                     </span>
                   </label>
                   <input
-                    class='aui-date-picker full-width-field'
+                    class='aui-date-picker text full-width-field'
                     type='date'
                     id='reminderDate'
                     name='reminderDate'
@@ -98,21 +98,26 @@ const reportFormHTML = `
                   <select id='projectIds' name='projectIds' multiple required>
                     <option value=''>Choose an option...</option>      
                     <option value='HW'>HW</option>
-                    <option value='HW1'>HW1</option>
                   </select>
                 </div>
               </div>
             </div>
 
-            <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+            <div class="ltn-dialog-2-btn-grp">
               <div>
+                {{#if editMode}}
+                <div id="delete-report-container">
+                  <button id="dialog-delete" data-delete-report-id="{{reportId}}" class="aui-button aui-button-danger" type="button">{{deleteLabel}}</button>
+                </div>
+                {{else}}
                 <div id="create-another-container" class='checkbox'>
                   <input type='checkbox' name='createAnother' id='createAnother' />
                   <label for='createAnother'>Create another</label>
                 </div>
+                {{/if}}
               </div>
               <div>
-                <button id="dialog-cancel" class="aui-button">Cancel</button>
+                <button id="dialog-cancel" class="aui-button" >Cancel</button>
                 <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
                   {{buttonLabel}}
                 </button>
@@ -126,19 +131,45 @@ const reportFormHTML = `
   <script src='/js/forms/report-form.js'></script>
 `;
 
+const deleteReportDialogHTML = ` 
+  <section id="delete-report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+    <header class="aui-dialog2-header">
+      <h2 class="aui-dialog2-header-main">Delete Report</h2>
+    </header>
+    <div class="aui-dialog2-content">
+      <div
+        class="ltn-dialog-container"
+      >
+        <form id='delete-report-form' class='aui top-label' style='flex: 1' novalidate>
+          <input type='hidden' name='reportId' value='{{reportId}}' />
+          <p class='ltn-delete-p'>You are deleting <strong>a report</strong></p>
+          <small class='ltn-small'>Report</small>
+          <p class='ltn-delete-p'>{{reportTitle}}</p>
+          <small class='ltn-small'>Date</small>
+          <p class='ltn-delete-p'>{{reportDate}}</p>
+          <div class="ltn-dialog-btn-grp">
+            <div>
+              <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
+              <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
+                Delete
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+`;
+
 function populateForm(data) {
   // Populate simple input fields
   document.getElementById('emailSubject').value = data.emailSubject || '';
-
-  // Populate select field (single value)
-  document.getElementById('roleTypeId').value = data.roleTypeId || '';
+  document.getElementById('reminderDate').value = data.reminderDate || '';
 
   // Populate multi-select fields
   AJS.$('#projectIds').val(data.projectIds).trigger('change');
-
-  // Recipients (Users) Update when payload returns Ids for recipients
+  AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
   AJS.$('#userId').val(data.userId).trigger('change');
-
   AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
 }
 
@@ -173,7 +204,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   }
 
-  async function openReportDialog(reportData = null) {
+  function openReportDialog(reportData = null) {
     const dialogTemplate = Handlebars.compile(reportFormHTML);
 
     // Set template props based on whether we are editing or creating
@@ -181,18 +212,22 @@ document.addEventListener('DOMContentLoaded', async function () {
       ? {
           title: 'Edit Report',
           buttonLabel: 'Update Report',
+          editMode: true,
+          reportId: reportData.id,
+          deleteLabel: 'Delete Report',
         }
       : {
           title: 'Create Report',
           buttonLabel: 'Submit Report',
+          editMode: false,
         };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
     document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
-    const dialog = AJS.dialog2('#report-dialog');
-    dialog.show();
+    const reportDialog = AJS.dialog2('#report-dialog');
+    reportDialog.show();
 
     // Initialize the AUI selects
     AJS.$('#userId').auiSelect2();
@@ -210,14 +245,25 @@ document.addEventListener('DOMContentLoaded', async function () {
     // Populate form if reportData is provided
     if (reportData) {
       populateForm(reportData);
+
+      document
+        .getElementById('dialog-delete')
+        .addEventListener('click', function (event) {
+          event.preventDefault();
+          const reportId = this.getAttribute('data-delete-report-id');
+          if (reportId) {
+            const reportData = reports.find((r) => r.id === reportId);
+            openDeleteReportDialog(reportData);
+          }
+        });
     }
 
     // Cancel button handler
     document
       .getElementById('dialog-cancel')
       .addEventListener('click', function () {
-        dialog.hide();
-        document.getElementById('report-dialog').remove(); // Clean up
+        reportDialog.hide();
+        document.getElementById('report-dialog').remove();
       });
 
     // Submit handler
@@ -270,7 +316,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
 
-          submitForm(data);
+          submitForm(data, reportData?.id);
 
           form.reset();
 
@@ -279,7 +325,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           AJS.$('#projects').auiSelect2('val', '');
 
           if (!createAnother) {
-            dialog.hide();
+            reportDialog.hide();
             document.getElementById('report-dialog').remove();
           }
         } else {
@@ -296,13 +342,34 @@ document.addEventListener('DOMContentLoaded', async function () {
       await openReportDialog();
     });
 
-  const submitForm = (data) => {
+  const deleteReport = (reportId) => {
     AP.context.getToken().then(function (token) {
       const decodedToken = jwtDecode(token);
       $.ajax({
-        url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+        url: `/v1/clients/${decodedToken.payload.iss}/reports/${reportId}`,
         contentType: 'application/json; charset=utf-8',
-        type: 'POST',
+        type: 'DELETE',
+        beforeSend: function (request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        dataType: 'json',
+      }).done(() => {
+        getReports();
+      });
+    });
+  };
+
+  const submitForm = (data, reportId) => {
+    const method = reportId ? 'PATCH' : 'POST';
+    AP.context.getToken().then(function (token) {
+      const decodedToken = jwtDecode(token);
+      const url = reportId
+        ? `/v1/clients/${decodedToken.payload.iss}/reports/${reportId}`
+        : `/v1/clients/${decodedToken.payload.iss}/reports`;
+      $.ajax({
+        url: url,
+        contentType: 'application/json; charset=utf-8',
+        type: method,
         beforeSend: function (request) {
           request.setRequestHeader('Authorization', 'JWT ' + token);
         },
@@ -312,13 +379,20 @@ document.addEventListener('DOMContentLoaded', async function () {
         }),
         dataType: 'json',
       }).done(() => {
+        const bodyMessage = reportId
+          ? 'Report updated successfully'
+          : 'Report submitted successfully';
+        const flag = AJS.flag({
+          type: 'success',
+          body: bodyMessage,
+        });
         getReports();
       });
     });
   };
 
-  function attachReportIdClickHandler(selector = '[data-report-id]') {
-    document.querySelectorAll(selector).forEach((element) => {
+  function attachReportIdClickHandler() {
+    document.querySelectorAll('[data-report-id]').forEach((element) => {
       element.addEventListener('click', async function () {
         const reportId = this.getAttribute('data-report-id');
         const reportData = reports.find((r) => r.id === reportId);
@@ -327,13 +401,77 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   }
 
+  function openDeleteReportDialog(reportData) {
+    const dialogTemplate = Handlebars.compile(deleteReportDialogHTML);
+
+    // Render dialog HTML and append to the body
+    const dialogHtml = dialogTemplate({
+      reportTitle: reportData.emailSubject,
+      reportDate: reportData.reminderDate,
+      reportId: reportData.id,
+    });
+    document.body.insertAdjacentHTML('beforeend', dialogHtml);
+
+    const dialog = AJS.dialog2('#delete-report-dialog');
+    dialog.show();
+
+    document
+      .getElementById('delete-dialog-cancel')
+      .addEventListener('click', function () {
+        dialog.hide();
+        document.getElementById('delete-report-dialog').remove(); // Clean up
+      });
+
+    document
+      .getElementById('delete-report-form')
+      .addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const form = this;
+        const formData = new FormData(form);
+        const data = {};
+
+        formData.forEach((value, key) => {
+          if (data[key]) {
+            data[key] += ',' + value;
+          } else {
+            data[key] = value;
+          }
+        });
+
+        if (data.reportId) {
+          deleteReport(data.reportId);
+        }
+
+        dialog.hide();
+        document.getElementById('delete-report-dialog').remove();
+      });
+  }
+
+  function attachDeleteReportIdClickHandler() {
+    document.querySelectorAll('[data-delete-report-id]').forEach((element) => {
+      element.addEventListener('click', async function () {
+        const reportId = this.getAttribute('data-delete-report-id');
+        const reportData = reports.find((r) => r.id === reportId);
+        await openDeleteReportDialog(reportData);
+      });
+    });
+  }
+
   function updateReports(newReports) {
     const processedReports = newReports.map((r) => {
+      let userLabel = '';
+      let rolesLabel = '';
+
       const userObj = recipients.find((u) => u.id === r.userId);
-      const userLabel = `${userObj.firstName} ${userObj.surname}`;
+      if (userObj) {
+        userLabel = `${userObj.firstName} ${userObj.surname}`;
+      }
 
       const roleObj = roles.find((rl) => rl.id === r.roleTypeId);
-      const rolesLabel = roleObj.name;
+      if (roleObj) {
+        rolesLabel = roleObj.name;
+      }
 
       return { ...r, userLabel, rolesLabel };
     });
@@ -421,6 +559,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           </td>`);
       });
       attachReportIdClickHandler();
+      attachDeleteReportIdClickHandler();
     }
   }
 
@@ -450,6 +589,13 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   };
 
+  function makeEmptyOption() {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = 'Choose an option...';
+    return option;
+  }
+
   async function initialiseArrays() {
     try {
       const token = await AP.context.getToken();
@@ -465,6 +611,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         option.textContent = role.name; // Set the display text to post title
         return option;
       };
+
+      roleOptions.push(makeEmptyOption());
+
       roles.forEach((item) => {
         const option = rolesOptionBuilder(item);
         if (option instanceof HTMLElement) {
@@ -484,6 +633,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         option.textContent = `${recipient.firstName} ${recipient.surname}`;
         return option;
       };
+
+      recipientOptions.push(makeEmptyOption());
+
       recipients.forEach((item) => {
         const option = recipientsOptionBuilder(item);
         if (option instanceof HTMLElement) {
