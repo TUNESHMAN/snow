@@ -51,7 +51,7 @@ const reportFormHTML = `
                     </span>
                   </label>
                   <input
-                    class='aui-date-picker text full-width-field'
+                    class='aui-date-picker full-width-field'
                     type='date'
                     id='reminderDate'
                     name='reminderDate'
@@ -98,12 +98,13 @@ const reportFormHTML = `
                   <select id='projectIds' name='projectIds' multiple required>
                     <option value=''>Choose an option...</option>      
                     <option value='HW'>HW</option>
+                    <option value='HW1'>HW1</option>
                   </select>
                 </div>
               </div>
             </div>
 
-            <div class="ltn-dialog-2-btn-grp">
+            <div style='display: flex; justify-content:space-between; margin-top:2rem'>
               <div>
                 {{#if editMode}}
                 <div id="delete-report-container">
@@ -138,23 +139,25 @@ const deleteReportDialogHTML = `
     </header>
     <div class="aui-dialog2-content">
       <div
-        class="ltn-dialog-container"
+        style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
       >
-        <form id='delete-report-form' class='aui top-label' style='flex: 1' novalidate>
+        <form id='delete-report-form' class='aui top-label' novalidate>
           <input type='hidden' name='reportId' value='{{reportId}}' />
-          <p class='ltn-delete-p'>You are deleting <strong>a report</strong></p>
-          <small class='ltn-small'>Report</small>
-          <p class='ltn-delete-p'>{{reportTitle}}</p>
-          <small class='ltn-small'>Date</small>
-          <p class='ltn-delete-p'>{{reportDate}}</p>
-          <div class="ltn-dialog-btn-grp">
-            <div>
-              <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
-              <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
-                Delete
-              </button>
+          <p>You are deleting <strong>a report</strong></p>
+          <p>Report</p>
+          <p>{{reportTitle}}</p>
+          <p>Date</p>
+          <p>{{reportDate}}</p>
+          <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+              <div>
+              </div>
+              <div>
+                <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
+                <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
+                  Delete
+                </button>
+              </div>
             </div>
-          </div>
         </form>
       </div>
     </div>
@@ -204,7 +207,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   }
 
-  function openReportDialog(reportData = null) {
+  async function openReportDialog(reportData = null) {
     const dialogTemplate = Handlebars.compile(reportFormHTML);
 
     // Set template props based on whether we are editing or creating
@@ -239,7 +242,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     new AJS.DatePicker($('#reminderDate'), {
       overrideBrowserDefault: true,
-      dateFormat: 'yy-mm-ddT00:00:00Z',
+      dateFormat: 'yy-mm-ddT12:00:00Z',
     });
 
     // Populate form if reportData is provided
@@ -253,6 +256,8 @@ document.addEventListener('DOMContentLoaded', async function () {
           const reportId = this.getAttribute('data-delete-report-id');
           if (reportId) {
             const reportData = reports.find((r) => r.id === reportId);
+            reportDialog.hide();
+            document.getElementById('report-dialog').remove(); // Clean up
             openDeleteReportDialog(reportData);
           }
         });
@@ -263,7 +268,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       .getElementById('dialog-cancel')
       .addEventListener('click', function () {
         reportDialog.hide();
-        document.getElementById('report-dialog').remove();
+        document.getElementById('report-dialog').remove(); // Clean up
       });
 
     // Submit handler
@@ -316,7 +321,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
 
-          submitForm(data, reportData?.id);
+          submitForm(data, reportData.id);
 
           form.reset();
 
@@ -403,6 +408,17 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   function openDeleteReportDialog(reportData) {
     const dialogTemplate = Handlebars.compile(deleteReportDialogHTML);
+
+    // Set template props based on whether we are editing or creating
+    // const dialogTemplateProps = reportData
+    //   ? {
+    //       title: 'Edit Report',
+    //       buttonLabel: 'Update Report',
+    //     }
+    //   : {
+    //       title: 'Create Report',
+    //       buttonLabel: 'Submit Report',
+    //     };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate({
