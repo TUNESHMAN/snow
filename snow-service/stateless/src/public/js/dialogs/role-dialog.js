@@ -1,111 +1,108 @@
 const roleFormHtml = `
-            <section id="role-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-              <header class="aui-dialog2-header">
-                <h2 class="aui-dialog2-header-main">{{title}}</h2>
-              </header>
-              <div class="aui-dialog2-content">
-                <div
-                  style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
-                >
-                  <form id='roleform' class='aui top-label' novalidate>
-                    <fieldset>
-                     <div class='aui-item'>
-                       <div class='field-group'>
-                         <label for='name'>
-                           Role name
-                           <span class='aui-icon icon-required'>
-                             required
-                           </span>
-                         </label>
-                         <input
-                           class='text full-width-field'
-                           type='text'
-                           id='name'
-                           name='name'
-                           title='name'
-                           required
-                         />
-                       </div>
-                      </div>
-                    
-                      <div class='aui-item'> 
-                       <div class='field-group'>
-                         <label for='roleContent'>
-                           Content
-                           <span class='aui-icon icon-required'>
-                             required
-                           </span>
-                         </label>
-                         <select id='roleContent' name='roleContent' multiple required>
-                           <option value=''>Choose an option...</option>
-                           <option value='status'>Status</option>
-                           <option value='risks'>Risks</option>
-                           <option value='blockers'>Blockers</option>
-                           <option value='dependencies'>Dependencies</option>
-                           <option value='sentiment'>Sentiment</option>
-                           <option value='milestones'>Milestones</option>
-                           <option value='budget'>Budget</option>
-                           <option value='sprintStatus'>Sprint Status</option>
-                           <option value='sprintGoal'>Sprint Goal</option>
-                         </select>
-                       </div>
-                      </div>
-
-                      <div class="ltn-dialog-2-btn-grp">
-                        <div>
-                          {{#if editMode}}
-                          <div id="delete-role-container">
-                            <button id="dialog-delete" data-delete-role-id="{{roleId}}" class="aui-button aui-button-danger" type="button">{{deleteLabel}}</button>
-                          </div>
-                          {{else}}
-                         <div id="create-another-container" class='checkbox'>
-                            <input type='checkbox' name='createAnother' id='createAnother' />
-                            <label for='createAnother'>Create another</label>
-                         </div>
-                         {{/if}}
-                        </div>
-                        <div>
-                          <button id="dialog-cancel" class="aui-button" >Cancel</button>
-                          <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
-                             {{buttonLabel}}
-                          </button>
-                       </div>
-                      </div>
-
-                    </fieldset>
-                  </form>
-                </div>
-              </div>
-            </section>
-            `;
+<section id="role-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+   <header class="aui-dialog2-header">
+      <h2 class="aui-dialog2-header-main">{{title}}</h2>
+   </header>
+   <div class="aui-dialog2-content">
+      <div
+         style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
+         >
+         <form id='roleform' class='aui top-label' novalidate>
+            <fieldset>
+               <div class='aui-item'>
+                  <div class='field-group'>
+                     <label for='name'>
+                     Role name
+                     <span class='aui-icon icon-required'>
+                     required
+                     </span>
+                     </label>
+                     <input
+                        class='text full-width-field'
+                        type='text'
+                        id='name'
+                        name='name'
+                        title='name'
+                        required
+                        />
+                  </div>
+               </div>
+               <div class='aui-item'>
+                  <div class='field-group'>
+                     <label for='roleContent'>
+                     Content
+                     <span class='aui-icon icon-required'>
+                     required
+                     </span>
+                     </label>
+                     <select id='roleContent' name='roleContent' multiple required>
+                        <option value=''>Choose an option...</option>
+                        <option value='status'>Status</option>
+                        <option value='risks'>Risks</option>
+                        <option value='blockers'>Blockers</option>
+                        <option value='dependencies'>Dependencies</option>
+                        <option value='sentiment'>Sentiment</option>
+                        <option value='milestones'>Milestones</option>
+                        <option value='budget'>Budget</option>
+                        <option value='sprintStatus'>Sprint Status</option>
+                        <option value='sprintGoal'>Sprint Goal</option>
+                     </select>
+                  </div>
+               </div>
+               <div class="ltn-dialog-2-btn-grp">
+                  <div>
+                     {{#if editMode}}
+                     <div id="delete-role-container">
+                        <button id="dialog-delete" data-delete-role-id="{{roleId}}" class="aui-button aui-button-danger" type="button">{{deleteLabel}}</button>
+                     </div>
+                     {{else}}
+                     <div id="create-another-container" class='checkbox'>
+                        <input type='checkbox' name='createAnother' id='createAnother' />
+                        <label for='createAnother'>Create another</label>
+                     </div>
+                     {{/if}}
+                  </div>
+                  <div>
+                     <button id="dialog-cancel" class="aui-button" >Cancel</button>
+                     <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
+                     {{buttonLabel}}
+                     </button>
+                  </div>
+               </div>
+            </fieldset>
+         </form>
+      </div>
+   </div>
+</section>
+`;
 
 const deleteRoleDialogHTML = ` 
-             <section id="delete-role-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-    <header class="aui-dialog2-header">
+<section id="delete-role-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+   <header class="aui-dialog2-header">
       <h2 class="aui-dialog2-header-main">Delete Role</h2>
-    </header>
-    <div class="aui-dialog2-content">
+   </header>
+   <div class="aui-dialog2-content">
       <div
-        class="ltn-dialog-container"
-      >
-        <form id='delete-role-form' class='aui top-label' style='flex: 1' novalidate>
-          <input type='hidden' name='roleId' value='{{roleId}}' />
-          <p class='ltn-delete-p'>You are deleting <strong>a role</strong></p>
-          <small class='ltn-small'>Role</small>
-          <p class='ltn-delete-p'>{{roleTitle}}</p>
-          <div class="ltn-dialog-btn-grp">
-            <div>
-              <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
-              <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
-                Delete
-              </button>
+         class="ltn-dialog-container"
+         >
+         <form id='delete-role-form' class='aui top-label' style='flex: 1' novalidate>
+            <input type='hidden' name='roleId' value='{{roleId}}' />
+            <p class='ltn-delete-p'>You are deleting <strong>a role</strong></p>
+            <small class='ltn-small'>Role</small>
+            <p class='ltn-delete-p'>{{roleTitle}}</p>
+            <div class="ltn-dialog-btn-grp">
+               <div>
+                  <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
+                  <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
+                  Delete
+                  </button>
+               </div>
             </div>
-          </div>
-        </form>
+         </form>
       </div>
-    </div>
-  </section>
-          `;
+   </div>
+</section>
+`;
 
 function populateForm(data) {
   // Populate simple input fields
@@ -199,8 +196,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
-    const dialog = AJS.dialog2('#role-dialog');
-    dialog.show();
+    const roleDialog = AJS.dialog2('#role-dialog');
+    roleDialog.show();
 
     // Initialize the AUI selects
     AJS.$('#roleContent').auiSelect2();
@@ -245,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // );
 
     $('#dialog-cancel').click(() => {
-      dialog.hide();
+      roleDialog.hide();
       document.getElementById('role-dialog').remove();
     });
     document
@@ -304,7 +301,7 @@ document.addEventListener('DOMContentLoaded', function () {
           submitForm(data, roleData?.id);
 
           if (!createAnother) {
-            dialog.hide();
+            roleDialog.hide();
             document.getElementById('role-dialog').remove();
           }
         } else {
@@ -382,13 +379,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
-    const dialog = AJS.dialog2('#delete-role-dialog');
-    dialog.show();
+    const deleteDialog = AJS.dialog2('#delete-role-dialog');
+    deleteDialog.show();
 
     document
       .getElementById('delete-dialog-cancel')
       .addEventListener('click', function () {
-        dialog.hide();
+        deleteDialog.hide();
         document.getElementById('delete-role-dialog').remove(); // Clean up
       });
 
@@ -413,7 +410,7 @@ document.addEventListener('DOMContentLoaded', function () {
           deleteRole(data.roleId);
         }
 
-        dialog.hide();
+        deleteDialog.hide();
         document.getElementById('delete-role-dialog').remove();
       });
   }
