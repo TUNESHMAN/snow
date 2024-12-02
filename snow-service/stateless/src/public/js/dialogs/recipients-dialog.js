@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </header>
     <div class="aui-dialog2-content">
       <div style="display:flex; justify-content: center; margin-left:10px; margin-right:10px">
-        <form id="recipientform" class="aui top-label" novalidate>
+        <form style="width:100%" id="recipientform" class="aui top-label" novalidate>
           <fieldset>
             <div class="field-group">
               <label for="jiraUserId">JIRA User ID</label>
