@@ -174,14 +174,6 @@ function populateForm(data) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-  /**
-   * Populates a select element with options fetched from an API.
-   * @param {string} selectElementId - The ID of the select element to populate.
-   * @param {string} apiUrl - The API endpoint to fetch data from.
-   * @param {function} optionBuilder - A callback function to create option elements.
-   * @param {string} defaultText - (Optional) The default option text to show.
-   */
-
   async function fetchData(apiUrl, token) {
     try {
       const response = await new Promise((resolve, reject) => {
