@@ -354,6 +354,12 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         dataType: 'json',
       }).done(() => {
+        const flag = AJS.flag({
+          type: 'success',
+          body: 'Report deleted successfully',
+          close: 'auto',
+          duration: 5000,
+        });
         getReports();
       });
     });
@@ -385,6 +391,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const flag = AJS.flag({
           type: 'success',
           body: bodyMessage,
+          close: 'auto',
+          duration: 5000,
         });
         getReports();
       });
