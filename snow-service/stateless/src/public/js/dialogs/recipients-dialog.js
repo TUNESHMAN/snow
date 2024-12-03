@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         }).done(() => {
           const flag = AJS.flag({
             type: 'success',
-            body: 'Report deleted successfully',
+            body: 'Recipient deleted successfully',
             close: 'auto',
             duration: 5000,
           });
