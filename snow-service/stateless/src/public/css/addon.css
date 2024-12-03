@@ -56,16 +56,7 @@
   height: 100vh !important;
 }
 
-.no-reports {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  /* width: 50em; */
-  height: 37.5em;
-}
-
+.no-reports,
 .no-recipient {
   display: flex;
   flex-direction: column;
