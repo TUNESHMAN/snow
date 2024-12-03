@@ -313,6 +313,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           dataType: 'json',
         }).done(() => {
           getRecipients();
+          document.getElementById('recipient-dialog').remove();
         });
       });
     }
