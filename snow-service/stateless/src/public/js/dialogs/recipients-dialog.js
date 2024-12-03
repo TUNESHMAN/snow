@@ -350,6 +350,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         const flag = AJS.flag({
           type: 'success',
           body: bodyMessage,
+          close: 'auto',
+          duration: 5000,
         });
         getRecipients();
       });
