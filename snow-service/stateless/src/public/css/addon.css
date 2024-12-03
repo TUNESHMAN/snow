@@ -174,3 +174,7 @@ td {
   vertical-align: middle !important;
   border-bottom: 0 !important;
 }
+
+.ltn-frequency-select {
+  text-align: left !important;
+}
