@@ -66,6 +66,16 @@
   height: 37.5em;
 }
 
+.no-recipient {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  /* width: 50em; */
+  height: 37.5em;
+}
+
 .ltn-feedback-option {
   margin-top: 6.25em !important;
 }
