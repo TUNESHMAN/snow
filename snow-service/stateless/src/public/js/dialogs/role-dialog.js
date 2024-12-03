@@ -408,6 +408,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         deleteDialog.hide();
         document.getElementById('delete-role-dialog').remove();
+        AJS.dialog2('#role-dialog').hide();
       });
   }
 
@@ -423,6 +424,12 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         dataType: 'json',
       }).done(() => {
+        AJS.flag({
+          type: 'success',
+          body: 'Role deleted successfully',
+          close: 'auto',
+          duration: 5000,
+        });
         getRoles();
       });
     });
@@ -460,9 +467,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const bodyMessage = roleId
           ? 'Role updated successfully'
           : 'Role submitted successfully';
-        const flag = AJS.flag({
+        AJS.flag({
           type: 'success',
           body: bodyMessage,
+          close: 'auto',
+          duration: 5000,
         });
         getRoles();
       });
