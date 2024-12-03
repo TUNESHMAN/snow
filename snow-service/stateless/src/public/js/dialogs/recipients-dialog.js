@@ -312,8 +312,13 @@ document.addEventListener('DOMContentLoaded', async function () {
           },
           dataType: 'json',
         }).done(() => {
+          const flag = AJS.flag({
+            type: 'success',
+            body: 'Report deleted successfully',
+            close: 'auto',
+            duration: 5000,
+          });
           getRecipients();
-          document.getElementById('recipient-dialog').remove();
         });
       });
     }
