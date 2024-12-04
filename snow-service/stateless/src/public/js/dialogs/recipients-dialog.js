@@ -144,7 +144,7 @@ const deleteRecipientDialogHTML = `
   </section>
 `;
 
-function populateForm(data) {
+function populateForm (data) {
   document.getElementById('jiraUserId').value = data.jiraUserId || '';
   document.getElementById('jiraUserId').disabled = true;
   document.getElementById('firstName').value = data.firstName || '';
@@ -157,7 +157,7 @@ function populateForm(data) {
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
-  async function fetchData(apiUrl, token) {
+  async function fetchData (apiUrl, token) {
     try {
       const response = await new Promise((resolve, reject) => {
         $.ajax({
@@ -178,22 +178,22 @@ document.addEventListener('DOMContentLoaded', async function () {
       return [];
     }
   }
-  function openRecipientDialog(recipientData = null) {
+  function openRecipientDialog (recipientData = null) {
     const dialogTemplate = Handlebars.compile(recipientFormHTML);
 
     const dialogTemplateProps = recipientData
       ? {
-          title: 'Edit Recipient',
-          buttonLabel: 'Update Recipient',
-          editMode: true,
-          recipientId: recipientData.id,
-          deleteLabel: 'Delete Recipient',
-        }
+        title: 'Edit Recipient',
+        buttonLabel: 'Update Recipient',
+        editMode: true,
+        recipientId: recipientData.id,
+        deleteLabel: 'Delete Recipient',
+      }
       : {
-          title: 'Create Recipient',
-          buttonLabel: 'Submit Recipient',
-          editMode: false,
-        };
+        title: 'Create Recipient',
+        buttonLabel: 'Submit Recipient',
+        editMode: false,
+      };
 
     const dialogHtml = dialogTemplate(dialogTemplateProps);
     document.body.insertAdjacentHTML('beforeend', dialogHtml);
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   };
 
-  function attachRecipientIdClickHandler() {
+  function attachRecipientIdClickHandler () {
     document.querySelectorAll('[data-recipient-id]').forEach((element) => {
       element.addEventListener('click', async function () {
         const recipientId = this.getAttribute('data-recipient-id');
@@ -368,7 +368,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   }
 
-  function openDeleteRecipientDialog(recipientData) {
+  function openDeleteRecipientDialog (recipientData) {
     const dialogTemplate = Handlebars.compile(deleteRecipientDialogHTML);
 
     // Render dialog HTML and append to the body
@@ -415,7 +415,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       });
   }
 
-  function attachDeleteRecipientIdClickHandler() {
+  function attachDeleteRecipientIdClickHandler () {
     document
       .querySelectorAll('[data-delete-recipient-id]')
       .forEach((element) => {
@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       });
   }
 
-  function updateRecipients(newRecipients) {
+  function updateRecipients (newRecipients) {
     const processedRecipients = newRecipients.map((r) => {
       let userLabel = '';
 
@@ -442,7 +442,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     renderRecipients();
   }
 
-  function parseCommunicationPreferences(items, className) {
+  function parseCommunicationPreferences (items, className) {
     if (!items || items.length === 0) return '';
     return items
       .map(
@@ -455,9 +455,9 @@ document.addEventListener('DOMContentLoaded', async function () {
       .join('');
   }
 
-  function renderRecipients() {
+  function renderRecipients () {
+    const $container = $('#recipients-container');
     if (recipients.length === 0) {
-      const $container = $('#recipients-container');
       $container.empty();
       $container.append(`
           <div class='no-recipient'>
@@ -472,14 +472,30 @@ document.addEventListener('DOMContentLoaded', async function () {
           </div>
           `);
     } else {
-      const $table = $('#recipients-table');
-      $table.empty();
+      $container.empty();
+      $container.append(`
+        <table class="aui aui-table recipients-table">
+          <thead>
+            <tr>
+              <th>User Name</th>
+              <th>Email Address</th>
+              <th>Communication Preferences</th>
+              <th class="recipient-action-heading">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recipients-table">
+          </tbody>
+        </table>
+        `);
+
+      const $tbody = $container.find('tbody');
       recipients.forEach((recipient) => {
         let communicationPreferences = parseCommunicationPreferences(
           recipient.communicationPreferences,
           'ltn-project-label',
         );
-        $table.append(`<tr>
+        $tbody.append(`
+          <tr>
             <td class="recipient-name">${recipient.firstName} ${recipient.surname}</td>
             <td class="recipient-email">${recipient.email}</td>
             <td class="recipient-content">${communicationPreferences}</td>
@@ -498,7 +514,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   }
 
-  function jwtDecode(t) {
+  function jwtDecode (t) {
     let token = {};
     token.raw = t;
     token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -524,14 +540,14 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   };
 
-  function makeEmptyOption() {
+  function makeEmptyOption () {
     const option = document.createElement('option');
     option.value = '';
     option.textContent = 'Choose an option...';
     return option;
   }
 
-  async function initialiseArrays() {
+  async function initialiseArrays () {
     try {
       const token = await AP.context.getToken();
       const decodedToken = jwtDecode(token);
