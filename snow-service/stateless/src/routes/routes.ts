@@ -1,4 +1,5 @@
 import { config } from '@config';
+import { Project } from '@dto/jira';
 import { Report, ReportResult } from '@dto/report';
 import { RoleType, RoleTypeResult } from '@dto/role-type';
 import { User, UserResult } from '@dto/user';
@@ -608,6 +609,31 @@ export default function routes(app: Express, addon: AddOn) {
       } catch (error) {
         serviceErrorHandler(error, res);
       }
+    },
+  );
+
+  app.get(
+    '/v1/clients/:clientId/projects',
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
+    (req: JiraRequest, res: Response) => {
+      const { clientId } = req.params;
+
+      if (!clientId) {
+        throw new ValidationError('Missing clientId');
+      }
+
+      const httpClient = addon.httpClient(req);
+      httpClient.get(
+        '/rest/api/3/project',
+        (error: any, _: Response, body: Project[]) => {
+          if (error) {
+            serviceErrorHandler(error, res);
+          } else {
+            res.send(body);
+          }
+        },
+      );
     },
   );
 }

@@ -1,8 +1,10 @@
 let reports = [];
 let roles = [];
 let recipients = [];
+let projects = [];
 let roleOptions = [];
 let recipientOptions = [];
+let projectOptions = [];
 
 const reportFormHTML = `
   <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
@@ -95,10 +97,7 @@ const reportFormHTML = `
                       required
                     </span>
                   </label>
-                  <select id='projectIds' name='projectIds' multiple required>
-                    <option value=''>Choose an option...</option>      
-                    <option value='HW'>HW</option>
-                  </select>
+                  <select id='projectIds' name='projectIds' multiple required></select>
                 </div>
               </div>
             </div>
@@ -161,7 +160,7 @@ const deleteReportDialogHTML = `
   </section>
 `;
 
-function populateForm(data) {
+function populateForm (data) {
   // Populate simple input fields
   document.getElementById('emailSubject').value = data.emailSubject || '';
   document.getElementById('reminderDate').value = data.reminderDate || '';
@@ -174,7 +173,7 @@ function populateForm(data) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-  async function fetchData(apiUrl, token) {
+  async function fetchData (apiUrl, token) {
     try {
       const response = await new Promise((resolve, reject) => {
         $.ajax({
@@ -196,23 +195,24 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function openReportDialog(reportData = null) {
+  function openReportDialog (reportData = null) {
+
     const dialogTemplate = Handlebars.compile(reportFormHTML);
 
     // Set template props based on whether we are editing or creating
     const dialogTemplateProps = reportData
       ? {
-          title: 'Edit Report',
-          buttonLabel: 'Update Report',
-          editMode: true,
-          reportId: reportData.id,
-          deleteLabel: 'Delete Report',
-        }
+        title: 'Edit Report',
+        buttonLabel: 'Update Report',
+        editMode: true,
+        reportId: reportData.id,
+        deleteLabel: 'Delete Report',
+      }
       : {
-          title: 'Create Report',
-          buttonLabel: 'Submit Report',
-          editMode: false,
-        };
+        title: 'Create Report',
+        buttonLabel: 'Submit Report',
+        editMode: false,
+      };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
@@ -226,6 +226,8 @@ document.addEventListener('DOMContentLoaded', function () {
     recipientOptions.forEach((option) => AJS.$('#userId').append(option));
     AJS.$('#roleTypeId').auiSelect2();
     AJS.$('#projectIds').auiSelect2();
+    projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
+
     AJS.$('#reminderDateCron').auiSelect2();
     roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
 
@@ -313,8 +315,8 @@ document.addEventListener('DOMContentLoaded', function () {
           form.reset();
 
           AJS.$('#userId').auiSelect2('val', '');
-          AJS.$('#role').auiSelect2('val', '');
-          AJS.$('#projects').auiSelect2('val', '');
+          AJS.$('#roleTypeId').auiSelect2('val', '');
+          AJS.$('#projectIds').auiSelect2('val', []);
 
           if (!createAnother) {
             reportDialog.hide();
@@ -391,7 +393,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  function attachReportIdClickHandler() {
+  function attachReportIdClickHandler () {
     document.querySelectorAll('[data-report-id]').forEach((element) => {
       element.addEventListener('click', async function () {
         const reportId = this.getAttribute('data-report-id');
@@ -401,7 +403,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function openDeleteReportDialog(reportData) {
+  function openDeleteReportDialog (reportData) {
     const dialogTemplate = Handlebars.compile(deleteReportDialogHTML);
 
     // Render dialog HTML and append to the body
@@ -449,7 +451,7 @@ document.addEventListener('DOMContentLoaded', function () {
       });
   }
 
-  function attachDeleteReportIdClickHandler() {
+  function attachDeleteReportIdClickHandler () {
     document.querySelectorAll('[data-delete-report-id]').forEach((element) => {
       element.addEventListener('click', async function () {
         const reportId = this.getAttribute('data-delete-report-id');
@@ -459,7 +461,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function updateReports(newReports) {
+  function updateReports (newReports) {
     const processedReports = newReports.map((r) => {
       let userLabel = '';
       let rolesLabel = '';
@@ -480,7 +482,7 @@ document.addEventListener('DOMContentLoaded', function () {
     renderReports();
   }
 
-  function parseProjects(items, className) {
+  function parseProjects (items, className) {
     if (!items || items.length === 0) return '';
     return items
       .map(
@@ -493,7 +495,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .join('');
   }
 
-  function parseRecipients(items) {
+  function parseRecipients (items) {
     if (!items || items.length === 0) return '';
     return items
       .map(
@@ -510,7 +512,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .join('');
   }
 
-  function renderReports() {
+  function renderReports () {
     const $container = $('#reports-container');
     if (reports.length === 0) {
       $container.empty();
@@ -555,7 +557,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $tbody.append(`
           <tr>
             <td class="report-title">${report.emailSubject}</td>
-            <td class="report-frequency">${report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1)}</td>
+            <td class="report-frequency">${report.reminderDateCron ? report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1) : new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
             <td class="report-role">
               <label class='aui-label ltn-label ltn-role-label'>  
                 ${report.rolesLabel}
@@ -586,7 +588,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function jwtDecode(t) {
+  function jwtDecode (t) {
     let token = {};
     token.raw = t;
     token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -612,14 +614,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  function makeEmptyOption() {
+  function makeEmptyOption () {
     const option = document.createElement('option');
     option.value = '';
     option.textContent = 'Choose an option...';
     return option;
   }
 
-  async function initialiseArrays() {
+  async function initialiseArrays () {
     try {
       const token = await AP.context.getToken();
       const decodedToken = jwtDecode(token);
@@ -668,11 +670,42 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
 
+
+      projects = await getProjects();
+
+      const projectsOptionBuilder = (project) => {
+        const option = document.createElement('option');
+        option.value = project.key;
+        option.textContent = project.key;
+        return option;
+      };
+
+      projectOptions.push(makeEmptyOption());
+
+      projects.forEach((item) => {
+        const option = projectsOptionBuilder(item);
+        if (option instanceof HTMLElement) {
+          projectOptions.push(option);
+        } else {
+          console.warn('Option builder did not return an HTMLElement:', option);
+        }
+      });
+
       getReports();
     } catch (error) {
       console.error('Error fetching data:', error);
     }
   }
 
+  const getProjects = async () => {
+    const token = await AP.context.getToken();
+    const decodedToken = jwtDecode(token);
+
+    const projects = await fetchData(
+      `/v1/clients/${decodedToken.payload.iss}/projects`,
+      token,
+    );
+    return projects;
+  }
   initialiseArrays();
 });

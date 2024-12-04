@@ -20,7 +20,7 @@ export const createReport = async (report: Report, clientId: string) => {
   }
 
   const ttl = !report.reminderDateCron
-    ? Math.floor((new Date().getTime() + 60 * 1000) / 1000)
+    ? Math.floor((new Date(report.reminderDate).getTime() + 60 * 1000) / 1000)
     : undefined;
 
   if (ttl) {

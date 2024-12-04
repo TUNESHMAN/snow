@@ -58,7 +58,7 @@ type TimeTracking = {
   timeSpentSeconds: number;
 };
 
-type Project = {
+export type Project = {
   self: string;
   id: string;
   key: string;
