@@ -20,6 +20,7 @@ const roleFormHtml = `
                      id='name'
                      name='name'
                      title='name'
+                     {{#if editMode}}disabled{{/if}}
                      required
                      />
                </div>
@@ -27,7 +28,7 @@ const roleFormHtml = `
             <div class='aui-item'>
                <div class='field-group'>
                   <label for='roleContent'>
-                  Content
+                  Communication Preferences
                   <span class='aui-icon icon-required'>
                   required
                   </span>
