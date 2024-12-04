@@ -28,7 +28,7 @@ const roleFormHtml = `
             <div class='aui-item'>
                <div class='field-group'>
                   <label for='roleContent'>
-                  Communication Preferences
+                  Content
                   <span class='aui-icon icon-required'>
                   required
                   </span>
