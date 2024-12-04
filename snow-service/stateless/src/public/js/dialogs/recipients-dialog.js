@@ -33,6 +33,7 @@ const recipientFormHTML = `
                 type='text'
                 id='email'
                 name='email'
+                {{#if editMode}}disabled{{/if}}
                 title='email'
                 required
               />
@@ -50,6 +51,7 @@ const recipientFormHTML = `
               type='text'
               id='firstName'
               name='firstName'
+              {{#if editMode}}disabled{{/if}}
               title='firstName'
               required
             />
@@ -67,12 +69,13 @@ const recipientFormHTML = `
             type='text'
             id='surname'
             name='surname'
+            {{#if editMode}}disabled{{/if}}
             title='surname'
             required
           />
         </div>
         <div class="field-group">
-        <label for="communicationPreferences">Content</label>
+        <label for="communicationPreferences">Communication Preferences</label>
         <select id="communicationPreferences" name="communicationPreferences" multiple required>
         <option value=''>Choose an option...</option>
         <option value='high-level'>High-level</option>
@@ -112,44 +115,42 @@ const recipientFormHTML = `
   <script src='/js/forms/recipient-form.js'></script>
 `;
 
-const deleteRecipientDialogHTML = ` 
-  <section id="delete-recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
-    <header class="aui-dialog2-header">
-      <h2 class="aui-dialog2-header-main">Delete Recipient</h2>
-    </header>
-    <div class="aui-dialog2-content">
-      <div
-        style='display:flex; justify-content: center; margin-left:10px margin-right:10px'
-      >
-        <form id='delete-recipient-form' class='aui top-label' novalidate>
-          <input type='hidden' name='recipientId' value='{{recipientId}}' />
-          <p>You are deleting <strong>a recipient</strong></p>
-          <p>User</p>
-          <p>{{recipientName}}</p>
-          <p>Date</p>
-          <p>{{recipientDate}}</p>
-          <div style='display: flex; justify-content:space-between; margin-top:2rem'>
-              <div>
-              </div>
-              <div>
-                <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
-                <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
-                  Delete
-                </button>
-              </div>
-            </div>
-        </form>
+const deleteRecipientDialogHTML = `<section id="delete-recipient-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+<header class="aui-dialog2-header">
+  <h2 class="aui-dialog2-header-main">Delete Recipient</h2>
+</header>
+<div class="aui-dialog2-content">
+  <div
+    class="ltn-dialog-container"
+  >
+    <form id='delete-recipient-form' class='aui top-label' style='flex: 1' novalidate>
+      <input type='hidden' name='recipientId' value='{{recipientId}}' />
+      <p class='ltn-delete-p'>You are deleting <strong>a recipient</strong></p>
+      <small class='ltn-small'>User</small>
+      <p class='ltn-delete-p'>{{recipientName}}</p>
+      <div class="ltn-dialog-btn-grp">
+        <div>
+          <button id="delete-dialog-cancel" class="aui-button">Cancel</button>
+          <button id="delete-dialog-submit" class="aui-button aui-button-danger" type="submit">
+            Delete
+          </button>
+        </div>
       </div>
-    </div>
-  </section>
+    </form>
+  </div>
+</div>
+</section>
 `;
 
-function populateForm (data) {
+function populateForm(data) {
   document.getElementById('jiraUserId').value = data.jiraUserId || '';
   document.getElementById('jiraUserId').disabled = true;
   document.getElementById('firstName').value = data.firstName || '';
+  document.getElementById('firstName').disabled = true;
   document.getElementById('surname').value = data.surname || '';
+  document.getElementById('surname').disabled = true;
   document.getElementById('email').value = data.email || '';
+  document.getElementById('email').disabled = true;
 
   AJS.$('#communicationPreferences')
     .val(data.communicationPreferences)
@@ -157,7 +158,7 @@ function populateForm (data) {
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
-  async function fetchData (apiUrl, token) {
+  async function fetchData(apiUrl, token) {
     try {
       const response = await new Promise((resolve, reject) => {
         $.ajax({
@@ -178,22 +179,22 @@ document.addEventListener('DOMContentLoaded', async function () {
       return [];
     }
   }
-  function openRecipientDialog (recipientData = null) {
+  function openRecipientDialog(recipientData = null) {
     const dialogTemplate = Handlebars.compile(recipientFormHTML);
 
     const dialogTemplateProps = recipientData
       ? {
-        title: 'Edit Recipient',
-        buttonLabel: 'Update Recipient',
-        editMode: true,
-        recipientId: recipientData.id,
-        deleteLabel: 'Delete Recipient',
-      }
+          title: 'Edit Recipient',
+          buttonLabel: 'Update Recipient',
+          editMode: true,
+          recipientId: recipientData.id,
+          deleteLabel: 'Delete Recipient',
+        }
       : {
-        title: 'Create Recipient',
-        buttonLabel: 'Submit Recipient',
-        editMode: false,
-      };
+          title: 'Create Recipient',
+          buttonLabel: 'Submit Recipient',
+          editMode: false,
+        };
 
     const dialogHtml = dialogTemplate(dialogTemplateProps);
     document.body.insertAdjacentHTML('beforeend', dialogHtml);
@@ -206,6 +207,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (recipientData) {
       populateForm(recipientData);
       document.getElementById('jiraUserId').disabled = true;
+      document.getElementById('firstName').disabled = true;
+      document.getElementById('surname').disabled = true;
+      document.getElementById('email').disabled = true;
 
       document
         .getElementById('dialog-delete')
@@ -219,6 +223,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     } else {
       document.getElementById('jiraUserId').disabled = false;
+      document.getElementById('firstName').disabled = false;
+      document.getElementById('surname').disabled = false;
+      document.getElementById('email').disabled = false;
     }
 
     document
@@ -263,6 +270,18 @@ document.addEventListener('DOMContentLoaded', async function () {
           }
         });
 
+        // Email validation
+        const emailField = document.getElementById('email');
+        const email = emailField.value.trim();
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+        if (email && !emailRegex.test(email)) {
+          isValid = false;
+          const emailError = document.createElement('div');
+          emailError.classList.add('error');
+          emailError.textContent = 'Please enter a valid email address';
+          emailField.parentNode.appendChild(emailError);
+        }
         if (isValid) {
           const formData = new FormData(form);
           const data = {};
@@ -318,6 +337,12 @@ document.addEventListener('DOMContentLoaded', async function () {
             close: 'auto',
             duration: 5000,
           });
+         
+          const recipientDialog = AJS.dialog2('#recipient-dialog');
+          if (recipientDialog) {
+            recipientDialog.hide();
+          }
+          document.getElementById('recipient-dialog').remove();
           getRecipients();
         });
       });
@@ -358,7 +383,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   };
 
-  function attachRecipientIdClickHandler () {
+  function attachRecipientIdClickHandler() {
     document.querySelectorAll('[data-recipient-id]').forEach((element) => {
       element.addEventListener('click', async function () {
         const recipientId = this.getAttribute('data-recipient-id');
@@ -368,7 +393,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   }
 
-  function openDeleteRecipientDialog (recipientData) {
+  function openDeleteRecipientDialog(recipientData) {
     const dialogTemplate = Handlebars.compile(deleteRecipientDialogHTML);
 
     // Render dialog HTML and append to the body
@@ -415,7 +440,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       });
   }
 
-  function attachDeleteRecipientIdClickHandler () {
+  function attachDeleteRecipientIdClickHandler() {
     document
       .querySelectorAll('[data-delete-recipient-id]')
       .forEach((element) => {
@@ -427,7 +452,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       });
   }
 
-  function updateRecipients (newRecipients) {
+  function updateRecipients(newRecipients) {
     const processedRecipients = newRecipients.map((r) => {
       let userLabel = '';
 
@@ -442,7 +467,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     renderRecipients();
   }
 
-  function parseCommunicationPreferences (items, className) {
+  function parseCommunicationPreferences(items, className) {
     if (!items || items.length === 0) return '';
     return items
       .map(
@@ -455,7 +480,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       .join('');
   }
 
-  function renderRecipients () {
+  function renderRecipients() {
     const $container = $('#recipients-container');
     if (recipients.length === 0) {
       $container.empty();
@@ -514,7 +539,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   }
 
-  function jwtDecode (t) {
+  function jwtDecode(t) {
     let token = {};
     token.raw = t;
     token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -540,14 +565,14 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   };
 
-  function makeEmptyOption () {
+  function makeEmptyOption() {
     const option = document.createElement('option');
     option.value = '';
     option.textContent = 'Choose an option...';
     return option;
   }
 
-  async function initialiseArrays () {
+  async function initialiseArrays() {
     try {
       const token = await AP.context.getToken();
       const decodedToken = jwtDecode(token);
