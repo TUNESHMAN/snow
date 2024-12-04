@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Commenting temporarily, we might require this if this data is dynamic in future, Also need to consider the value of options to match with enum ContentTag
+    // Commenting temporarily, we might require this if this data will be dynamic, Also need to consider the value of options to match with enum ContentTag
     // populateSelectElement(
     //   'roleContent',
     //   '',
