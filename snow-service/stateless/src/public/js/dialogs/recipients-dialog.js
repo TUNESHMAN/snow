@@ -33,6 +33,7 @@ const recipientFormHTML = `
                 type='text'
                 id='email'
                 name='email'
+                {{#if editMode}}disabled{{/if}}
                 title='email'
                 required
               />
@@ -50,6 +51,7 @@ const recipientFormHTML = `
               type='text'
               id='firstName'
               name='firstName'
+              {{#if editMode}}disabled{{/if}}
               title='firstName'
               required
             />
@@ -67,6 +69,7 @@ const recipientFormHTML = `
             type='text'
             id='surname'
             name='surname'
+            {{#if editMode}}disabled{{/if}}
             title='surname'
             required
           />
@@ -148,8 +151,11 @@ function populateForm (data) {
   document.getElementById('jiraUserId').value = data.jiraUserId || '';
   document.getElementById('jiraUserId').disabled = true;
   document.getElementById('firstName').value = data.firstName || '';
+  document.getElementById('firstName').disabled = true;
   document.getElementById('surname').value = data.surname || '';
+  document.getElementById('surname').disabled = true;
   document.getElementById('email').value = data.email || '';
+  document.getElementById('email').disabled = true;
 
   AJS.$('#communicationPreferences')
     .val(data.communicationPreferences)
@@ -206,6 +212,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (recipientData) {
       populateForm(recipientData);
       document.getElementById('jiraUserId').disabled = true;
+      document.getElementById('firstName').disabled = true;
+      document.getElementById('surname').disabled = true;
+      document.getElementById('email').disabled = true;
 
       document
         .getElementById('dialog-delete')
@@ -219,6 +228,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     } else {
       document.getElementById('jiraUserId').disabled = false;
+      document.getElementById('firstName').disabled = false;
+      document.getElementById('surname').disabled = false;
+      document.getElementById('email').disabled = false;
     }
 
     document
