@@ -220,7 +220,10 @@ function inferFrequencyFromCron(cronString) {
   } else if (dayOfWeek !== '?' && dayOfMonth === '?') {
     return 'weekly'; // Day-of-Week specified
   } else {
-    throw new Error('Cannot infer frequency from cron string alone.');
+    AJS.flag({
+      type: 'error',
+      body: `Problem loading report: Cannot infer frequency from cron string '${cronString}'`,
+    });
   }
 }
 
