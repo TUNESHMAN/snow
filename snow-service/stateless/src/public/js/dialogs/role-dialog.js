@@ -34,7 +34,6 @@ const roleFormHtml = `
                   </span>
                   </label>
                   <select id='roleContent' name='roleContent' multiple required>
-                     <option value=''>Choose an option...</option>
                      <option value='status'>Status</option>
                      <option value='risks'>Risks</option>
                      <option value='blockers'>Blockers</option>
