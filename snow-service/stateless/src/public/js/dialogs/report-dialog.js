@@ -300,7 +300,6 @@ document.addEventListener('DOMContentLoaded', function () {
     AJS.$('#projectIds').auiSelect2();
     projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
 
-    AJS.$('#reminderDateCron').auiSelect2();
     AJS.$('#reportFrequency').auiSelect2();
 
     AJS.$('#roleTypeId').auiSelect2();
