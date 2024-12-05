@@ -77,7 +77,6 @@ const recipientFormHTML = `
         <div class="field-group">
         <label for="communicationPreferences">Communication Preferences</label>
         <select id="communicationPreferences" name="communicationPreferences" multiple required>
-        <option value=''>Choose an option...</option>
         <option value='high-level'>High-level</option>
         <option value= 'detailed'>Detailed</option>
         <option value='formal'>Formal</option>
@@ -337,12 +336,6 @@ document.addEventListener('DOMContentLoaded', async function () {
             close: 'auto',
             duration: 5000,
           });
-         
-          const recipientDialog = AJS.dialog2('#recipient-dialog');
-          if (recipientDialog) {
-            recipientDialog.hide();
-          }
-          document.getElementById('recipient-dialog').remove();
           getRecipients();
         });
       });
@@ -437,6 +430,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         dialog.hide();
         document.getElementById('delete-recipient-dialog').remove();
+        AJS.dialog2('#recipient-dialog').hide();
+        document.getElementById('recipient-dialog').remove();
       });
   }
 
@@ -444,10 +439,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     document
       .querySelectorAll('[data-delete-recipient-id]')
       .forEach((element) => {
-        element.addEventListener('click', async function () {
+        element.addEventListener('click', function () {
           const recipientId = this.getAttribute('data-delete-recipient-id');
           const recipientData = recipients.find((r) => r.id === recipientId);
-          await openDeleteRecipientDialog(recipientData);
+          openDeleteRecipientDialog(recipientData);
         });
       });
   }
@@ -513,7 +508,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         </table>
         `);
 
-      const $table = $container.find('tbody');
+      const $tbody = $container.find('tbody');
 
       recipients.forEach((recipient) => {
         let communicationPreferences = parseCommunicationPreferences(
