@@ -24,7 +24,7 @@ const reportFormHTML = `
                   required
                 </span>
               </label>
-              <select id='userId' name='userId'></select>
+              <select id='userId' name='userId' required></select>
             </div>
             <div class='field-group'>
               <label for='emailSubject'>
@@ -44,7 +44,24 @@ const reportFormHTML = `
             </div>
 
             <div class='aui-group aui-group-split'>
-              <div class='aui-item'>
+              <div class='aui-item ltn-frequency-select'>
+                <div class='field-group'>
+                  <label for='reportFrequency'>
+                    Report Frequency
+                    <span class='aui-icon icon-required'>
+                      required
+                    </span>
+                  </label>
+                  <select id='reportFrequency' name='reportFrequency' required>
+                    <option value=''>Choose an option...</option>
+                    <option value='specific-one-time'>Specific/One time</option>
+                    <option value='weekly'>Weekly</option>
+                    <option value='fortnightly'>Fornightly</option>
+                    <option value='monthly'>Monthly</option>
+                  </select>
+                 </div>
+              </div>
+              <div class='aui-item' id='report-frequency-container' style='display:none;'>
                 <div class='field-group'>
                   <label for='reminderDate'>
                     Report Date
@@ -53,26 +70,19 @@ const reportFormHTML = `
                     </span>
                   </label>
                   <input
-                    class='aui-date-picker text full-width-field'
-                    type='date'
+                    class='text full-width-field'
+                    type='datetime-local'
                     id='reminderDate'
                     name='reminderDate'
                     title='email subject/title'
+                    autocomplete='off'
+                    min='{{dateToday}}'
                     required
                   />
-                </div>
-              </div>
-              <div class='aui-item ltn-frequency-select'>
-                <div class='field-group'>
-                  <label for='reminderDateCron'>
-                    Report Frequency
-                  </label>
-                  <select id='reminderDateCron' name='reminderDateCron'>
-                    <option value=''>Choose an option...</option>
-                    <option value='bi-weekly'>Bi-weekly</option>
-                    <option value='weekly'>Weekly</option>
-                    <option value='fornightly'>Fornightly</option>
-                  </select>
+                  <div class="description ltn-frequency-select" id="instant-report-help">
+                    <button class="aui-button aui-button-compact aui-button-primary" type="button" id="instant-report-btn">Instant Report</button>
+                  </div>
+                  <input type='hidden' name='reminderDateCron' id='reminderDateCron' />
                 </div>
               </div>
             </div>
@@ -160,20 +170,80 @@ const deleteReportDialogHTML = `
   </section>
 `;
 
-function populateForm (data) {
+function populateForm(data) {
+  const inferredCron = inferFrequencyFromCron(data.reminderDateCron);
+  AJS.$('#reportFrequency').val(inferredCron).trigger('change');
+
   // Populate simple input fields
   document.getElementById('emailSubject').value = data.emailSubject || '';
-  document.getElementById('reminderDate').value = data.reminderDate || '';
+  if (data.reminderDate) {
+    document.getElementById('reminderDate').value = data.reminderDate
+      ? new Date(data.reminderDate).toISOString().slice(0, 16)
+      : '';
+  }
 
-  // Populate multi-select fields
+  // Populate multi-select field
   AJS.$('#projectIds').val(data.projectIds).trigger('change');
   AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
   AJS.$('#userId').val(data.userId).trigger('change');
   AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
 }
 
+function inferFrequencyFromCron(cronString) {
+  const cronRegex = /^(\d{1,2}) (\d{1,2}) (\?|\d{1,2}) \* (\?|\w{3}) \*$/;
+
+  const match = cronString.match(cronRegex);
+  if (!match) {
+    if (cronString.trim() === '14 days') {
+      return 'fortnightly'; // Special case for 14 days
+    }
+    if (cronString.trim() === '') {
+      return 'specific-one-time';
+    }
+    throw new Error('Invalid AWS cron expression');
+  }
+
+  const [, minutes, hours, dayOfMonth, dayOfWeek] = match;
+
+  if (dayOfMonth !== '?' && dayOfWeek === '?') {
+    return 'monthly'; // Day-of-Month specified
+  } else if (dayOfWeek !== '?' && dayOfMonth === '?') {
+    return 'weekly'; // Day-of-Week specified
+  } else {
+    throw new Error('Cannot infer frequency from cron string alone.');
+  }
+}
+
+function generateCron(date, frequency) {
+  const parsedDate = new Date(date);
+  if (isNaN(parsedDate.getTime())) {
+    throw new Error('Invalid date format, ISO date required.');
+  }
+
+  const dayOfWeek = parsedDate.getUTCDay();
+  const dayOfMonth = parsedDate.getUTCMonth();
+  const hours = parsedDate.getUTCHours();
+  const minutes = '0';
+
+  const weekdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+  switch (frequency) {
+    case 'weekly':
+      return `${minutes} ${hours} ? * ${weekdays[dayOfWeek]} *`;
+
+    case 'fortnightly':
+      return `14 days`;
+
+    case 'monthly':
+      return `${minutes} ${hours} ${dayOfMonth} * ? *`;
+
+    default:
+      break;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
-  async function fetchData (apiUrl, token) {
+  async function fetchData(apiUrl, token) {
     try {
       const response = await new Promise((resolve, reject) => {
         $.ajax({
@@ -195,24 +265,26 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function openReportDialog (reportData = null) {
-
+  function openReportDialog(reportData = null) {
     const dialogTemplate = Handlebars.compile(reportFormHTML);
+    const dateToday = new Date().toISOString().slice(0, 10);
 
     // Set template props based on whether we are editing or creating
     const dialogTemplateProps = reportData
       ? {
-        title: 'Edit Report',
-        buttonLabel: 'Update Report',
-        editMode: true,
-        reportId: reportData.id,
-        deleteLabel: 'Delete Report',
-      }
+          title: 'Edit Report',
+          buttonLabel: 'Update Report',
+          editMode: true,
+          reportId: reportData.id,
+          deleteLabel: 'Delete Report',
+          dateToday,
+        }
       : {
-        title: 'Create Report',
-        buttonLabel: 'Submit Report',
-        editMode: false,
-      };
+          title: 'Create Report',
+          buttonLabel: 'Submit Report',
+          editMode: false,
+          dateToday,
+        };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
@@ -224,16 +296,46 @@ document.addEventListener('DOMContentLoaded', function () {
     // Initialize the AUI selects
     AJS.$('#userId').auiSelect2();
     recipientOptions.forEach((option) => AJS.$('#userId').append(option));
-    AJS.$('#roleTypeId').auiSelect2();
+
     AJS.$('#projectIds').auiSelect2();
     projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
 
     AJS.$('#reminderDateCron').auiSelect2();
+    AJS.$('#reportFrequency').auiSelect2();
+
+    AJS.$('#roleTypeId').auiSelect2();
     roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
 
-    new AJS.DatePicker($('#reminderDate'), {
-      overrideBrowserDefault: true,
-      dateFormat: 'yy-mm-ddT00:00:00Z',
+    AJS.$('#reportFrequency').on('change', function (e) {
+      const selectedOption = e.target.value;
+
+      const reportFrequencyContainer = $('#report-frequency-container');
+      const instantReportHelp = $('#instant-report-help');
+
+      switch (selectedOption) {
+        case 'specific-one-time':
+          reportFrequencyContainer.css({ display: 'block' });
+          instantReportHelp.css({ display: 'block' });
+          break;
+
+        case 'weekly':
+          reportFrequencyContainer.css({ display: 'block' });
+          instantReportHelp.css({ display: 'none' });
+          break;
+
+        case 'fortnightly':
+          reportFrequencyContainer.css({ display: 'block' });
+          instantReportHelp.css({ display: 'none' });
+          break;
+
+        case 'monthly':
+          reportFrequencyContainer.css({ display: 'block' });
+          instantReportHelp.css({ display: 'none' });
+          break;
+
+        default:
+          break;
+      }
     });
 
     // Populate form if reportData is provided
@@ -251,6 +353,20 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         });
     }
+
+    // set date to now for instant report
+    document
+      .getElementById('instant-report-btn')
+      .addEventListener('click', function (e) {
+        const now = new Date();
+
+        const formattedNow = new Date(
+          now.getTime() - now.getTimezoneOffset() * 60000,
+        )
+          .toISOString()
+          .slice(0, 16);
+        $('#reminderDate').val(formattedNow);
+      });
 
     // Cancel button handler
     document
@@ -283,9 +399,25 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         });
 
-        // Check required fields
         requiredFields.forEach((field) => {
-          if (!field.value.trim()) {
+          let fieldValue = field.value ? field.value.trim() : field.value;
+
+          // For select elements, check if the value is empty or undefined
+          if (
+            field.tagName.toLowerCase() === 'select' &&
+            (fieldValue === 'undefined' || fieldValue === '')
+          ) {
+            isValid = false;
+
+            // Add error message below the field
+            const errorMessage = document.createElement('div');
+            errorMessage.classList.add('error');
+            errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+            field.parentNode.appendChild(errorMessage);
+          }
+
+          // For other input fields
+          if (field.tagName.toLowerCase() !== 'select' && !fieldValue) {
             isValid = false;
 
             // Add error message below the field
@@ -307,16 +439,55 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           });
 
+          // convert the date from datetime-local to ISO so it satisfies the BE schema
+          data.reminderDate = new Date(data.reminderDate).toISOString();
+
+          switch (data.reportFrequency) {
+            case 'weekly':
+              data.reminderDateCron = generateCron(data.reminderDate, 'weekly');
+              break;
+
+            case 'fortnightly':
+              data.reminderDateCron = generateCron(
+                data.reminderDate,
+                'fortnightly',
+              );
+              break;
+
+            case 'monthly':
+              data.reminderDateCron = generateCron(
+                data.reminderDate,
+                'monthly',
+              );
+              break;
+
+            default:
+              break;
+          }
+
+          if (
+            data.reportFrequency === 'instant' ||
+            data.reportFrequency === 'specific-one-time'
+          ) {
+            data.reportFrequency = '';
+          }
+
+          if (data.reminderDate) {
+            data.reminderDate = new Date(data.reminderDate).toISOString();
+          }
+
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
+          delete data.reportFrequency;
 
           submitForm(data, reportData?.id);
 
           form.reset();
 
           AJS.$('#userId').auiSelect2('val', '');
-          AJS.$('#roleTypeId').auiSelect2('val', '');
           AJS.$('#projectIds').auiSelect2('val', []);
+          AJS.$('#reportFrequency').auiSelect2('val', '');
+          AJS.$('#roleTypeId').auiSelect2('val', '');
 
           if (!createAnother) {
             reportDialog.hide();
@@ -332,8 +503,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document
     .getElementById('open-create-report-dialog')
-    .addEventListener('click', async function () {
-      await openReportDialog();
+    .addEventListener('click', function () {
+      openReportDialog();
     });
 
   const deleteReport = (reportId) => {
@@ -393,17 +564,17 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  function attachReportIdClickHandler () {
+  function attachReportIdClickHandler() {
     document.querySelectorAll('[data-report-id]').forEach((element) => {
-      element.addEventListener('click', async function () {
+      element.addEventListener('click', function () {
         const reportId = this.getAttribute('data-report-id');
         const reportData = reports.find((r) => r.id === reportId);
-        await openReportDialog(reportData);
+        openReportDialog(reportData);
       });
     });
   }
 
-  function openDeleteReportDialog (reportData) {
+  function openDeleteReportDialog(reportData) {
     const dialogTemplate = Handlebars.compile(deleteReportDialogHTML);
 
     // Render dialog HTML and append to the body
@@ -448,10 +619,11 @@ document.addEventListener('DOMContentLoaded', function () {
         dialog.hide();
         document.getElementById('delete-report-dialog').remove();
         AJS.dialog2('#report-dialog').hide();
+        document.getElementById('report-dialog').remove();
       });
   }
 
-  function attachDeleteReportIdClickHandler () {
+  function attachDeleteReportIdClickHandler() {
     document.querySelectorAll('[data-delete-report-id]').forEach((element) => {
       element.addEventListener('click', async function () {
         const reportId = this.getAttribute('data-delete-report-id');
@@ -461,7 +633,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function updateReports (newReports) {
+  function updateReports(newReports) {
     const processedReports = newReports.map((r) => {
       let userLabel = '';
       let rolesLabel = '';
@@ -482,7 +654,7 @@ document.addEventListener('DOMContentLoaded', function () {
     renderReports();
   }
 
-  function parseProjects (items, className) {
+  function parseProjects(items, className) {
     if (!items || items.length === 0) return '';
     return items
       .map(
@@ -495,7 +667,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .join('');
   }
 
-  function parseRecipients (items) {
+  function parseRecipients(items) {
     if (!items || items.length === 0) return '';
     return items
       .map(
@@ -512,7 +684,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .join('');
   }
 
-  function renderReports () {
+  function renderReports() {
     const $container = $('#reports-container');
     if (reports.length === 0) {
       $container.empty();
@@ -588,7 +760,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function jwtDecode (t) {
+  function jwtDecode(t) {
     let token = {};
     token.raw = t;
     token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -614,14 +786,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  function makeEmptyOption () {
+  function makeEmptyOption() {
     const option = document.createElement('option');
-    option.value = '';
+    option.value = undefined;
     option.textContent = 'Choose an option...';
     return option;
   }
 
-  async function initialiseArrays () {
+  async function initialiseArrays() {
     try {
       const token = await AP.context.getToken();
       const decodedToken = jwtDecode(token);
@@ -670,7 +842,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
 
-
       projects = await getProjects();
 
       const projectsOptionBuilder = (project) => {
@@ -706,6 +877,6 @@ document.addEventListener('DOMContentLoaded', function () {
       token,
     );
     return projects;
-  }
+  };
   initialiseArrays();
 });
