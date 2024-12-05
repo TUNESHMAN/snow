@@ -513,7 +513,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         </table>
         `);
 
-      const $tbody = $container.find('tbody');
+      const $table = $container.find('tbody');
+
       recipients.forEach((recipient) => {
         let communicationPreferences = parseCommunicationPreferences(
           recipient.communicationPreferences,
