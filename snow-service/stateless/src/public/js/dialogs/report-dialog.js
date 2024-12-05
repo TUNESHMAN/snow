@@ -7,7 +7,7 @@ let recipientOptions = [];
 let projectOptions = [];
 
 const reportFormHTML = `
-  <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+  <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true" data-aui-remove-on-hide="true">
     <header class="aui-dialog2-header">
       <h2 class="aui-dialog2-header-main">{{title}}</h2>
     </header>
@@ -131,7 +131,7 @@ const reportFormHTML = `
 `;
 
 const deleteReportDialogHTML = ` 
-  <section id="delete-report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+  <section id="delete-report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true" data-aui-remove-on-hide="true">
     <header class="aui-dialog2-header">
       <h2 class="aui-dialog2-header-main">Delete Report</h2>
     </header>
@@ -159,21 +159,39 @@ const deleteReportDialogHTML = `
     </div>
   </section>
 `;
+function resetForm() {
+  console.log('CLEAR FORM');
+  document.getElementById('reportform').reset();
+}
 
-function populateForm (data) {
-  // Populate simple input fields
-  document.getElementById('emailSubject').value = data.emailSubject || '';
-  document.getElementById('reminderDate').value = data.reminderDate || '';
+function populateForm(data, makeCopy = false) {
+  if (!data) {
+    resetForm();
+    return;
+  }
+  if (makeCopy === false) {
+    // Populate simple input fields
+    document.getElementById('emailSubject').value = data.emailSubject || '';
+    document.getElementById('reminderDate').value = data.reminderDate || '';
 
-  // Populate multi-select fields
-  AJS.$('#projectIds').val(data.projectIds).trigger('change');
-  AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
-  AJS.$('#userId').val(data.userId).trigger('change');
-  AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
+    // Populate multi-select fields
+    AJS.$('#projectIds').val(data.projectIds).trigger('change');
+    AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
+    AJS.$('#userId').val(data.userId).trigger('change');
+    AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
+  } else {
+    // Populate simple input fields
+    document.getElementById('reminderDate').value = data.reminderDate || '';
+
+    // Populate multi-select fields
+    AJS.$('#projectIds').val(data.projectIds).trigger('change');
+    AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
+    AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
+  }
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-  async function fetchData (apiUrl, token) {
+  async function fetchData(apiUrl, token) {
     try {
       const response = await new Promise((resolve, reject) => {
         $.ajax({
@@ -195,24 +213,28 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function openReportDialog (reportData = null) {
-
+  function openReportDialog(reportData = null, makeCopy = false) {
     const dialogTemplate = Handlebars.compile(reportFormHTML);
-
     // Set template props based on whether we are editing or creating
-    const dialogTemplateProps = reportData
+    const dialogTemplateProps = !reportData
       ? {
-        title: 'Edit Report',
-        buttonLabel: 'Update Report',
-        editMode: true,
-        reportId: reportData.id,
-        deleteLabel: 'Delete Report',
-      }
-      : {
-        title: 'Create Report',
-        buttonLabel: 'Submit Report',
-        editMode: false,
-      };
+          title: 'Create Report',
+          buttonLabel: 'Submit Report',
+          editMode: false,
+        }
+      : makeCopy
+        ? {
+            title: 'Copy Report',
+            buttonLabel: 'Submit Report',
+            editMode: false,
+          }
+        : {
+            title: 'Edit Report',
+            buttonLabel: 'Update Report',
+            editMode: true,
+            reportId: reportData.id,
+            deleteLabel: 'Delete Report',
+          };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
@@ -238,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Populate form if reportData is provided
     if (reportData) {
-      populateForm(reportData);
+      populateForm(reportData, makeCopy);
 
       document
         .getElementById('dialog-delete')
@@ -256,6 +278,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document
       .getElementById('dialog-cancel')
       .addEventListener('click', function () {
+        resetForm();
         reportDialog.hide();
         document.getElementById('report-dialog').remove();
       });
@@ -309,7 +332,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
-
+          console.log('FORM DATA PRE-SUBMIT', data, reportData?.id);
           submitForm(data, reportData?.id);
 
           form.reset();
@@ -332,8 +355,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document
     .getElementById('open-create-report-dialog')
-    .addEventListener('click', async function () {
-      await openReportDialog();
+    .addEventListener('click', function () {
+      openReportDialog();
     });
 
   const deleteReport = (reportId) => {
@@ -393,17 +416,32 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  function attachReportIdClickHandler () {
-    document.querySelectorAll('[data-report-id]').forEach((element) => {
-      element.addEventListener('click', async function () {
-        const reportId = this.getAttribute('data-report-id');
-        const reportData = reports.find((r) => r.id === reportId);
-        await openReportDialog(reportData);
+  function attachReportIdClickHandler() {
+    document
+      .querySelectorAll('[data-report-id], [data-copy-report-id]')
+      .forEach((element) => {
+        element.addEventListener('click', async function () {
+          const reportId =
+            this.getAttribute('data-report-id') ||
+            this.getAttribute('data-copy-report-id');
+          const reportData = reports.find((r) => r.id === reportId);
+          if (this.hasAttribute('data-copy-report-id')) {
+            const copyReportData = {
+              ...reportData,
+              id: '',
+              userId: '',
+              userLabel: '',
+              emailSubject: '',
+            };
+            await openReportDialog(copyReportData, true);
+          } else {
+            await openReportDialog(reportData);
+          }
+        });
       });
-    });
   }
 
-  function openDeleteReportDialog (reportData) {
+  function openDeleteReportDialog(reportData) {
     const dialogTemplate = Handlebars.compile(deleteReportDialogHTML);
 
     // Render dialog HTML and append to the body
@@ -451,7 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
       });
   }
 
-  function attachDeleteReportIdClickHandler () {
+  function attachDeleteReportIdClickHandler() {
     document.querySelectorAll('[data-delete-report-id]').forEach((element) => {
       element.addEventListener('click', async function () {
         const reportId = this.getAttribute('data-delete-report-id');
@@ -461,7 +499,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function updateReports (newReports) {
+  function updateReports(newReports) {
     const processedReports = newReports.map((r) => {
       let userLabel = '';
       let rolesLabel = '';
@@ -482,7 +520,7 @@ document.addEventListener('DOMContentLoaded', function () {
     renderReports();
   }
 
-  function parseProjects (items, className) {
+  function parseProjects(items, className) {
     if (!items || items.length === 0) return '';
     return items
       .map(
@@ -495,7 +533,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .join('');
   }
 
-  function parseRecipients (items) {
+  function parseRecipients(items) {
     if (!items || items.length === 0) return '';
     return items
       .map(
@@ -512,7 +550,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .join('');
   }
 
-  function renderReports () {
+  function renderReports() {
     const $container = $('#reports-container');
     if (reports.length === 0) {
       $container.empty();
@@ -539,7 +577,7 @@ document.addEventListener('DOMContentLoaded', function () {
               <th>Report Date/Frequency</th>
               <th>Role</th>
               <th>Project(s)</th>
-              <th>Recipient(s)</th>
+              <th>Recipient</th>
               <th class='report-action-heading'>Action</th>
             </tr>
           </thead>
@@ -573,10 +611,13 @@ document.addEventListener('DOMContentLoaded', function () {
             </td>
             <td class="report-action">
               <button class="ltn-icon-btn" data-report-id='${report.id}'>
-                <img src='/images/edit-icon.svg' alt='edit icon' />
+                <img src='/images/edit-icon.svg' alt='edit report icon' />
+              </button>
+              <button class="ltn-icon-btn" data-copy-report-id='${report.id}'>
+                <img src='/images/copy-logo.svg' alt='copy report icon' />
               </button>
               <button class="ltn-icon-btn" data-delete-report-id='${report.id}'>
-                <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+                <img class="delete-icon" src='/images/delete-icon.svg' alt='delete report icon' />
               </button>
             </td>
           </tr>
@@ -588,7 +629,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function jwtDecode (t) {
+  function jwtDecode(t) {
     let token = {};
     token.raw = t;
     token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -614,14 +655,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  function makeEmptyOption () {
+  function makeEmptyOption() {
     const option = document.createElement('option');
     option.value = '';
     option.textContent = 'Choose an option...';
     return option;
   }
 
-  async function initialiseArrays () {
+  async function initialiseArrays() {
     try {
       const token = await AP.context.getToken();
       const decodedToken = jwtDecode(token);
@@ -670,7 +711,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
 
-
       projects = await getProjects();
 
       const projectsOptionBuilder = (project) => {
@@ -706,6 +746,6 @@ document.addEventListener('DOMContentLoaded', function () {
       token,
     );
     return projects;
-  }
+  };
   initialiseArrays();
 });
