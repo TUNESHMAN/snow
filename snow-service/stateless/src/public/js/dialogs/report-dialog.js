@@ -160,7 +160,6 @@ const deleteReportDialogHTML = `
   </section>
 `;
 function resetForm() {
-  console.log('CLEAR FORM');
   document.getElementById('reportform').reset();
 }
 
@@ -262,16 +261,19 @@ document.addEventListener('DOMContentLoaded', function () {
     if (reportData) {
       populateForm(reportData, makeCopy);
 
-      document
-        .getElementById('dialog-delete')
-        .addEventListener('click', function (event) {
-          event.preventDefault();
-          const reportId = this.getAttribute('data-delete-report-id');
-          if (reportId) {
-            const reportData = reports.find((r) => r.id === reportId);
-            openDeleteReportDialog(reportData);
-          }
-        });
+      // Check if delete dialog exists
+      if (document.getElementById('dialog-delete')) {
+        document
+          .getElementById('dialog-delete')
+          .addEventListener('click', function (event) {
+            event.preventDefault();
+            const reportId = this.getAttribute('data-delete-report-id');
+            if (reportId) {
+              const reportData = reports.find((r) => r.id === reportId);
+              openDeleteReportDialog(reportData);
+            }
+          });
+      }
     }
 
     // Cancel button handler
@@ -332,7 +334,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
-          console.log('FORM DATA PRE-SUBMIT', data, reportData?.id);
           submitForm(data, reportData?.id);
 
           form.reset();
