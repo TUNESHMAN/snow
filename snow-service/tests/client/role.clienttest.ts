@@ -46,7 +46,6 @@ describe('Role Dialog', () => {
     if (button) {
       button.click();
     }
-
     const cancelButton = document.getElementById('dialog-cancel');
     if (cancelButton) {
       cancelButton.click();
