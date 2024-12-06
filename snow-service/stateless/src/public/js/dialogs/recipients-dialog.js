@@ -77,7 +77,6 @@ const recipientFormHTML = `
         <div class="field-group">
         <label for="communicationPreferences">Communication Preferences</label>
         <select id="communicationPreferences" name="communicationPreferences" multiple required>
-        <option value=''>Choose an option...</option>
         <option value='high-level'>High-level</option>
         <option value= 'detailed'>Detailed</option>
         <option value='formal'>Formal</option>
@@ -156,138 +155,6 @@ function populateForm(data) {
     .val(data.communicationPreferences)
     .trigger('change');
 }
- function openRecipientDialog(recipientData = null) {
-  const dialogTemplate = Handlebars.compile(recipientFormHTML);
-
-  const dialogTemplateProps = recipientData
-    ? {
-        title: 'Edit Recipient',
-        buttonLabel: 'Update Recipient',
-        editMode: true,
-        recipientId: recipientData.id,
-        deleteLabel: 'Delete Recipient',
-      }
-    : {
-        title: 'Create Recipient',
-        buttonLabel: 'Submit Recipient',
-        editMode: false,
-      };
-
-  const dialogHtml = dialogTemplate(dialogTemplateProps);
-  document.body.insertAdjacentHTML('beforeend', dialogHtml);
-
-  const recipientDialog = AJS.dialog2('#recipient-dialog');
-  recipientDialog.show();
-
-  AJS.$('#communicationPreferences').auiSelect2();
-
-  if (recipientData) {
-    populateForm(recipientData);
-    document.getElementById('jiraUserId').disabled = true;
-    document.getElementById('firstName').disabled = true;
-    document.getElementById('surname').disabled = true;
-    document.getElementById('email').disabled = true;
-
-    document
-      .getElementById('dialog-delete')
-      .addEventListener('click', function (event) {
-        event.preventDefault();
-        const recipientId = this.getAttribute('data-delete-recipient-id');
-        if (recipientId) {
-          const recipientData = recipients.find((r) => r.id === recipientId);
-          openDeleteRecipientDialog(recipientData);
-        }
-      });
-  } else {
-    document.getElementById('jiraUserId').disabled = false;
-    document.getElementById('firstName').disabled = false;
-    document.getElementById('surname').disabled = false;
-    document.getElementById('email').disabled = false;
-  }
-
-  document
-    .getElementById('dialog-cancel')
-    .addEventListener('click', function () {
-      recipientDialog.hide();
-      document.getElementById('recipient-dialog').remove();
-    });
-
-  document
-    .getElementById('recipientform')
-    .addEventListener('submit', function (event) {
-      event.preventDefault();
-
-      const form = this;
-      const requiredFields = form.querySelectorAll('[required]');
-      const camelToCapitalized = (str) =>
-        str.replace(/^[a-z]|[A-Z]/g, (match, offset) =>
-          offset === 0 ? match.toUpperCase() : ' ' + match.toLowerCase(),
-        );
-
-      let isValid = true;
-
-      // Reset validation messages
-      requiredFields.forEach((field) => {
-        const existingError = field.parentNode.querySelector('.error');
-        if (existingError) {
-          existingError.remove();
-        }
-      });
-
-      // Check required fields
-      requiredFields.forEach((field) => {
-        if (!field.value.trim()) {
-          isValid = false;
-
-          // Add error message below the field
-          const errorMessage = document.createElement('div');
-          errorMessage.classList.add('error');
-          errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
-          field.parentNode.appendChild(errorMessage);
-        }
-      });
-
-      // Email validation
-      const emailField = document.getElementById('email');
-      const email = emailField.value.trim();
-      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-      if (email && !emailRegex.test(email)) {
-        isValid = false;
-        const emailError = document.createElement('div');
-        emailError.classList.add('error');
-        emailError.textContent = 'Please enter a valid email address';
-        emailField.parentNode.appendChild(emailError);
-      }
-      if (isValid) {
-        const formData = new FormData(form);
-        const data = {};
-        formData.forEach((value, key) => {
-          if (data[key]) {
-            data[key] += ',' + value;
-          } else {
-            data[key] = value;
-          }
-        });
-
-        const createAnother = data.createAnother === 'on';
-        delete data.createAnother;
-
-        submitForm(data, recipientData?.id);
-
-        form.reset();
-
-        if (!createAnother) {
-          recipientDialog.hide();
-          document.getElementById('recipient-dialog').remove();
-        }
-      } else {
-        console.warn(
-          'Validation failed. Please complete all required fields.',
-        );
-      }
-    });
-}
 
 document.addEventListener('DOMContentLoaded', async function () {
   async function fetchData(apiUrl, token) {
@@ -311,7 +178,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       return [];
     }
   }
-   function openRecipientDialog(recipientData = null) {
+  function openRecipientDialog(recipientData = null) {
     const dialogTemplate = Handlebars.compile(recipientFormHTML);
 
     const dialogTemplateProps = recipientData
@@ -443,7 +310,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
       });
   }
-  
 
   document
     .getElementById('open-create-recipient-dialog')
@@ -470,12 +336,6 @@ document.addEventListener('DOMContentLoaded', async function () {
             close: 'auto',
             duration: 5000,
           });
-         
-          const recipientDialog = AJS.dialog2('#recipient-dialog');
-          if (recipientDialog) {
-            recipientDialog.hide();
-          }
-          document.getElementById('recipient-dialog').remove();
           getRecipients();
         });
       });
@@ -570,6 +430,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         dialog.hide();
         document.getElementById('delete-recipient-dialog').remove();
+        AJS.dialog2('#recipient-dialog').hide();
+        document.getElementById('recipient-dialog').remove();
       });
   }
 
@@ -577,10 +439,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     document
       .querySelectorAll('[data-delete-recipient-id]')
       .forEach((element) => {
-        element.addEventListener('click', async function () {
+        element.addEventListener('click', function () {
           const recipientId = this.getAttribute('data-delete-recipient-id');
           const recipientData = recipients.find((r) => r.id === recipientId);
-          await openDeleteRecipientDialog(recipientData);
+          openDeleteRecipientDialog(recipientData);
         });
       });
   }
@@ -647,6 +509,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         `);
 
       const $tbody = $container.find('tbody');
+
       recipients.forEach((recipient) => {
         let communicationPreferences = parseCommunicationPreferences(
           recipient.communicationPreferences,
@@ -718,5 +581,3 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   await initialiseArrays();
 });
-
-module.exports = {openRecipientDialog}
