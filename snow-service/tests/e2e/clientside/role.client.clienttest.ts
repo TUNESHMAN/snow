@@ -5,7 +5,7 @@ import Handlebars from 'handlebars';
 // @ts-ignore
 const {
   openRoleDialog,
-} = require('../../../../stateless/src/public/js/dialogs/role-dialog.js'); // Assume the function is exported
+} = require('../../../stateless/src/public/js/dialogs/role-dialog.js'); // Assume the function is exported
 
 declare global {
   var AP: any;
