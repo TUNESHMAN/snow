@@ -44,7 +44,7 @@ const reportFormHTML = `
             </div>
 
             <div class='aui-group aui-group-split'>
-              <div class='aui-item ltn-frequency-select'>
+              <div class='aui-item ltn-align-left'>
                 <div class='field-group'>
                   <label for='reportFrequency'>
                     Report Frequency
@@ -79,7 +79,7 @@ const reportFormHTML = `
                     min='{{dateToday}}'
                     required
                   />
-                  <div class="description ltn-frequency-select" id="instant-report-help">
+                  <div class="description ltn-align-left" id="instant-report-help">
                     <button class="aui-button aui-button-compact aui-button-primary" type="button" id="instant-report-btn">Instant Report</button>
                   </div>
                   <input type='hidden' name='reminderDateCron' id='reminderDateCron' />
@@ -434,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Add error message below the field
             const errorMessage = document.createElement('div');
-            errorMessage.classList.add('error');
+            errorMessage.classList.add('error', 'ltn-align-left');
             errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
             field.parentNode.appendChild(errorMessage);
           }
@@ -862,8 +862,6 @@ document.addEventListener('DOMContentLoaded', function () {
         option.textContent = project.key;
         return option;
       };
-
-      projectOptions.push(makeEmptyOption());
 
       projects.forEach((item) => {
         const option = projectsOptionBuilder(item);
