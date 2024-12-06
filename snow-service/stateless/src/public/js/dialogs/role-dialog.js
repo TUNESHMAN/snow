@@ -309,6 +309,17 @@ document.addEventListener('DOMContentLoaded', function () {
           );
         }
       });
+
+    AJS.$('#roleform').on('change', '[required]', function (event) {
+      const field = AJS.$(this);
+
+      if (field.val() !== '') {
+        const errorMessage = field.parent().find('.error');
+        if (errorMessage) {
+          errorMessage.remove();
+        }
+      }
+    });
   }
 
   document
