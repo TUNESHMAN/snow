@@ -108,6 +108,143 @@ function populateForm(data) {
   AJS.$('#roleContent').val(data.content).trigger('change');
 }
 
+function openRoleDialog(roleData = null) {
+  const dialogTemplate = Handlebars.compile(roleFormHtml);
+
+  const dialogTemplateProps = roleData
+    ? {
+        title: 'Edit Role',
+        buttonLabel: 'Save Role',
+        editMode: true,
+        roleId: roleData.id,
+        deleteLabel: 'Delete Role',
+      }
+    : {
+        title: 'Create Role',
+        buttonLabel: 'Create Role',
+        editMode: false,
+      };
+
+  const dialogHtml = dialogTemplate(dialogTemplateProps);
+
+  document.body.insertAdjacentHTML('beforeend', dialogHtml);
+
+  const roleDialog = AJS.dialog2('#role-dialog');
+  roleDialog.show();
+
+  // Initialize the AUI selects
+  AJS.$('#roleContent').auiSelect2();
+  // Populate form if roleData is provided
+  if (roleData) {
+    populateForm(roleData);
+
+    document
+      .getElementById('dialog-delete')
+      .addEventListener('click', function (event) {
+        event.preventDefault();
+        const roleId = this.getAttribute('data-delete-role-id');
+        if (roleId) {
+          const roleData = roles.find((r) => r.id === roleId);
+          openDeleteRoleDialog(roleData);
+        }
+      });
+  }
+
+  // Commenting temporarily, we might require this if this data will be dynamic, Also need to consider the value of options to match with enum ContentTag
+  // populateSelectElement(
+  //   'roleContent',
+  //   '',
+  //   (content) => {
+  //     const option = document.createElement('option');
+  //     option.value = content;
+  //     option.textContent = content;
+  //     return option;
+  //   },
+  //   'Choose content...',
+  //   [
+  //     'Status',
+  //     'Risks',
+  //     'Blockers',
+  //     'Dependencies',
+  //     'Sentiment',
+  //     'Milestones',
+  //     'Budget',
+  //     'Sprint Status',
+  //     'Sprint Goal',
+  //   ],
+  // );
+
+  $('#dialog-cancel').click(() => {
+    roleDialog.hide();
+    document.getElementById('role-dialog').remove();
+  });
+  document
+    .getElementById('roleform')
+    .addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const form = this;
+      const requiredFields = form.querySelectorAll('[required]');
+
+      const camelToCapitalized = (str) =>
+        str.replace(/^[a-z]|[A-Z]/g, (match, offset) =>
+          offset === 0 ? match.toUpperCase() : ' ' + match.toLowerCase(),
+        );
+
+      let isValid = true;
+
+      // Reset validation messages
+      requiredFields.forEach((field) => {
+        const existingError = field.parentNode.querySelector('.error');
+        if (existingError) {
+          existingError.remove();
+        }
+      });
+
+      // Check required fields
+      requiredFields.forEach((field) => {
+        if (!field.value.trim()) {
+          isValid = false;
+
+          // Add error message below the field
+          const errorMessage = document.createElement('div');
+          errorMessage.classList.add('error');
+          errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          field.parentNode.appendChild(errorMessage);
+        }
+      });
+
+      if (isValid) {
+        const formData = new FormData(form);
+        const data = {};
+        formData.forEach((value, key) => {
+          if (data[key]) {
+            data[key] += ',' + value;
+          } else {
+            data[key] = value;
+          }
+        });
+
+        const createAnother = data.createAnother === 'on';
+        delete data.createAnother;
+
+        form.reset();
+        AJS.$('#roleContent').auiSelect2();
+
+        submitForm(data, roleData?.id);
+
+        if (!createAnother) {
+          roleDialog.hide();
+          document.getElementById('role-dialog').remove();
+        }
+      } else {
+        console.warn(
+          'Validation failed. Please complete all required fields.',
+        );
+      }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   /**
    * Populates a select element with options fetched from an API.
@@ -499,3 +636,5 @@ document.addEventListener('DOMContentLoaded', function () {
   };
   getRoles();
 });
+
+module.exports = {openRoleDialog}

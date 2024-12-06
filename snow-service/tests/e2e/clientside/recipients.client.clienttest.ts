@@ -5,21 +5,18 @@ import Handlebars from 'handlebars';
 // @ts-ignore
 const {
   openRecipientDialog,
-} = require('../../../../../stateless/src/public/js/dialogs/recipients-dialog.js'); // Assume the function is exported
+} = require('../../../stateless/src/public/js/dialogs/recipients-dialog.js'); // Assume the function is exported
 
-// Declare AP as a global variable
 declare global {
   var AP: any;
 }
 
 (global as any).Handlebars = Handlebars;
 
-// Mocking global objects and methods
 jest.mock('jquery', () => ({
   ajax: jest.fn(),
 }));
 
-// Mock AJS
 (global as any).AJS = {
   dialog2: jest.fn(() => ({
     show: jest.fn(),
@@ -32,17 +29,14 @@ jest.mock('jquery', () => ({
 
 beforeEach(() => {
   jest.resetModules();
-  // Reset any mocks before each test
   jest.clearAllMocks();
 
-  // Define AP globally
   global.AP = {
     context: {
       getToken: jest.fn().mockResolvedValue('mock-token'),
     },
   };
 
-  // Add the HTML template to the document
   document.body.innerHTML = '';
 });
 
@@ -53,7 +47,6 @@ describe('Recipient Dialog', () => {
     openDialogButton.id = 'open-create-recipient-dialog';
     document.body.appendChild(openDialogButton);
 
-    // Spy on dialog2
     const dialogSpy = jest.spyOn((global as any).AJS, 'dialog2');
 
     // Act
@@ -69,7 +62,7 @@ describe('Recipient Dialog', () => {
     );
   });
 
-  test('should close the recipient creation dialog when clicking cancel', () => {
+  it('should close the recipient creation dialog when clicking cancel', () => {
     const button = document.getElementById('open-create-recipient-dialog');
     if (button) {
       button.click();
@@ -85,30 +78,28 @@ describe('Recipient Dialog', () => {
 
   it('should validate required fields when submitting the form', async () => {
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    // Arrange: Open the dialog
+    // Arrange
     const openDialogButton = document.createElement('button');
     openDialogButton.id = 'open-create-recipient-dialog';
     document.body.appendChild(openDialogButton);
 
-    // Act: Simulate button click to open the dialog
+    // Act
     openDialogButton.addEventListener('click', () => openRecipientDialog());
     fireEvent.click(openDialogButton);
 
-    // Ensure the dialog is visible (removing aria-hidden="true")
     await waitFor(() => {
       const dialog = document.getElementById('recipient-dialog');
       expect(dialog).toBeInTheDocument();
     });
 
-    // Find form and submit button
     const submitButton = document.getElementById('dialog-submit');
 
-    // Act: Leave required fields empty and submit the form
+    // Act
     if (submitButton) {
       fireEvent.click(submitButton);
     }
 
-    // Assert: Check if validation messages are displayed
+    // Assert
     expect(screen.getByText('Email is required')).toBeInTheDocument();
     expect(screen.getByText('First name is required')).toBeInTheDocument();
     expect(screen.getByText('Surname is required')).toBeInTheDocument();
@@ -132,7 +123,7 @@ describe('Recipient Dialog', () => {
     });
     const submitButton = document.getElementById('dialog-submit');
 
-    // Act: Leave required fields empty and submit the form
+    // Act
     if (submitButton) {
       fireEvent.click(submitButton);
     }
