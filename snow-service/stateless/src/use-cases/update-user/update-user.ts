@@ -54,5 +54,3 @@ export const updateUser = async (
 
   return updatedUser;
 };
-
-

@@ -117,4 +117,29 @@ describe('Recipient Dialog', () => {
     ).toBeInTheDocument();
     warnSpy.mockRestore();
   });
+
+  it('should display error message for invalid email format', () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const openDialogButton = document.createElement('button');
+    openDialogButton.id = 'open-create-recipient-dialog';
+    document.body.appendChild(openDialogButton);
+
+    openDialogButton.addEventListener('click', () => openRecipientDialog());
+    fireEvent.click(openDialogButton);
+
+    fireEvent.change(screen.getByLabelText(/email/i), {
+      target: { value: 'invalid-email' },
+    });
+    const submitButton = document.getElementById('dialog-submit');
+
+    // Act: Leave required fields empty and submit the form
+    if (submitButton) {
+      fireEvent.click(submitButton);
+    }
+
+    expect(
+      screen.getByText('Please enter a valid email address'),
+    ).toBeInTheDocument();
+    warnSpy.mockRestore();
+  });
 });
