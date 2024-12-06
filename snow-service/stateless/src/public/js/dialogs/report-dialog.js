@@ -44,7 +44,7 @@ const reportFormHTML = `
             </div>
 
             <div class='aui-group aui-group-split'>
-              <div class='aui-item ltn-frequency-select'>
+              <div class='aui-item ltn-align-left'>
                 <div class='field-group'>
                   <label for='reportFrequency'>
                     Report Frequency
@@ -79,7 +79,7 @@ const reportFormHTML = `
                     min='{{dateToday}}'
                     required
                   />
-                  <div class="description ltn-frequency-select" id="instant-report-help">
+                  <div class="description ltn-align-left" id="instant-report-help">
                     <button class="aui-button aui-button-compact aui-button-primary" type="button" id="instant-report-btn">Instant Report</button>
                   </div>
                   <input type='hidden' name='reminderDateCron' id='reminderDateCron' />
@@ -126,7 +126,7 @@ const reportFormHTML = `
                 {{/if}}
               </div>
               <div>
-                <button id="dialog-cancel" class="aui-button" >Cancel</button>
+                <button id="dialog-cancel" class="aui-button">Cancel</button>
                 <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
                   {{buttonLabel}}
                 </button>
@@ -171,22 +171,29 @@ const deleteReportDialogHTML = `
 `;
 
 function populateForm(data) {
-  const inferredCron = inferFrequencyFromCron(data.reminderDateCron);
-  AJS.$('#reportFrequency').val(inferredCron).trigger('change');
+  try {
+    const inferredCron = inferFrequencyFromCron(data.reminderDateCron);
+    AJS.$('#reportFrequency').val(inferredCron).trigger('change');
 
-  // Populate simple input fields
-  document.getElementById('emailSubject').value = data.emailSubject || '';
-  if (data.reminderDate) {
-    document.getElementById('reminderDate').value = data.reminderDate
-      ? new Date(data.reminderDate).toISOString().slice(0, 16)
-      : '';
+    // Populate simple input fields
+    document.getElementById('emailSubject').value = data.emailSubject || '';
+    if (data.reminderDate) {
+      document.getElementById('reminderDate').value = data.reminderDate
+        ? new Date(data.reminderDate).toISOString().slice(0, 16)
+        : '';
+    }
+
+    // Populate multi-select field
+    AJS.$('#projectIds').val(data.projectIds).trigger('change');
+    AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
+    AJS.$('#userId').val(data.userId).trigger('change');
+    AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
+  } catch (e) {
+    AJS.flag({
+      type: 'error',
+      body: `Problem loading report: ${e.message}`,
+    });
   }
-
-  // Populate multi-select field
-  AJS.$('#projectIds').val(data.projectIds).trigger('change');
-  AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
-  AJS.$('#userId').val(data.userId).trigger('change');
-  AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
 }
 
 function inferFrequencyFromCron(cronString) {
@@ -200,7 +207,10 @@ function inferFrequencyFromCron(cronString) {
     if (cronString.trim() === '') {
       return 'specific-one-time';
     }
-    throw new Error('Invalid AWS cron expression');
+    AJS.flag({
+      type: 'error',
+      body: `Problem loading report: invalid cron ${cronString}`,
+    });
   }
 
   const [, minutes, hours, dayOfMonth, dayOfWeek] = match;
@@ -210,7 +220,10 @@ function inferFrequencyFromCron(cronString) {
   } else if (dayOfWeek !== '?' && dayOfMonth === '?') {
     return 'weekly'; // Day-of-Week specified
   } else {
-    throw new Error('Cannot infer frequency from cron string alone.');
+    AJS.flag({
+      type: 'error',
+      body: `Problem loading report: Cannot infer frequency from cron string '${cronString}'`,
+    });
   }
 }
 
@@ -421,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Add error message below the field
             const errorMessage = document.createElement('div');
-            errorMessage.classList.add('error');
+            errorMessage.classList.add('error', 'ltn-align-left');
             errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
             field.parentNode.appendChild(errorMessage);
           }
@@ -728,7 +741,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $tbody.append(`
           <tr>
             <td class="report-title">${report.emailSubject}</td>
-            <td class="report-frequency">${report.reminderDateCron ? report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1) : new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
+            <td class="report-frequency">${new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
             <td class="report-role">
               <label class='aui-label ltn-label ltn-role-label'>  
                 ${report.rolesLabel}
@@ -849,8 +862,6 @@ document.addEventListener('DOMContentLoaded', function () {
         option.textContent = project.key;
         return option;
       };
-
-      projectOptions.push(makeEmptyOption());
 
       projects.forEach((item) => {
         const option = projectsOptionBuilder(item);
