@@ -68,4 +68,53 @@ describe('Recipient Dialog', () => {
       expect.stringContaining('#recipient-dialog'),
     );
   });
+
+  test('should close the recipient creation dialog when clicking cancel', () => {
+    const button = document.getElementById('open-create-recipient-dialog');
+    if (button) {
+      button.click();
+    }
+
+    const cancelButton = document.getElementById('dialog-cancel');
+    if (cancelButton) {
+      cancelButton.click();
+    }
+    const dialog = document.getElementById('recipient-dialog');
+    expect(dialog).not.toBeInTheDocument();
+  });
+
+  it('should validate required fields when submitting the form', async () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    // Arrange: Open the dialog
+    const openDialogButton = document.createElement('button');
+    openDialogButton.id = 'open-create-recipient-dialog';
+    document.body.appendChild(openDialogButton);
+
+    // Act: Simulate button click to open the dialog
+    openDialogButton.addEventListener('click', () => openRecipientDialog());
+    fireEvent.click(openDialogButton);
+
+    // Ensure the dialog is visible (removing aria-hidden="true")
+    await waitFor(() => {
+      const dialog = document.getElementById('recipient-dialog');
+      expect(dialog).toBeInTheDocument();
+    });
+
+    // Find form and submit button
+    const submitButton = document.getElementById('dialog-submit');
+
+    // Act: Leave required fields empty and submit the form
+    if (submitButton) {
+      fireEvent.click(submitButton);
+    }
+
+    // Assert: Check if validation messages are displayed
+    expect(screen.getByText('Email is required')).toBeInTheDocument();
+    expect(screen.getByText('First name is required')).toBeInTheDocument();
+    expect(screen.getByText('Surname is required')).toBeInTheDocument();
+    expect(
+      screen.getByText('Communication preferences is required'),
+    ).toBeInTheDocument();
+    warnSpy.mockRestore();
+  });
 });
