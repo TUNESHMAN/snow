@@ -41,9 +41,6 @@ beforeEach(() => {
 });
 
 describe('Role Dialog', () => {
-    
-
-
   it('should close the role creation dialog when clicking cancel', () => {
     const button = document.getElementById('open-create-role-dialog');
     if (button) {
@@ -57,33 +54,4 @@ describe('Role Dialog', () => {
     const dialog = document.getElementById('role-dialog');
     expect(dialog).not.toBeInTheDocument();
   });
-
-//   it('should validate required fields when submitting the form', async () => {
-//     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-//     // Arrange
-//     const openDialogButton = document.createElement('button');
-//     openDialogButton.id = 'open-create-role-dialog';
-//     document.body.appendChild(openDialogButton);
-
-//     // Act
-//     openDialogButton.addEventListener('click', () => openRoleDialog());
-//     fireEvent.click(openDialogButton);
-
-//     await waitFor(() => {
-//       const dialog = document.getElementById('role-dialog');
-//       expect(dialog).toBeInTheDocument();
-//     });
-
-//     const submitButton = document.getElementById('dialog-submit');
-
-//     // Act
-//     if (submitButton) {
-//       fireEvent.click(submitButton);
-//     }
-
-//     // Assert
-//     expect(screen.findByText('Name is required')).toBeInTheDocument();
-//     expect(screen.getByText('Role content is required')).toBeInTheDocument();
-//     warnSpy.mockRestore();
-//   });
 });
