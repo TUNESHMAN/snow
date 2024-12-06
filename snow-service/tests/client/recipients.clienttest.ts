@@ -5,7 +5,7 @@ import Handlebars from 'handlebars';
 // @ts-ignore
 const {
   openRecipientDialog,
-} = require('../../../stateless/src/public/js/dialogs/recipients-dialog.js'); // Assume the function is exported
+} = require('../../../snow-service/stateless/src/public/js/dialogs/recipients-dialog.js'); // Assume the function is exported
 
 declare global {
   var AP: any;
