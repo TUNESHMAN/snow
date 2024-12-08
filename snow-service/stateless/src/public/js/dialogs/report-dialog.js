@@ -56,7 +56,7 @@ const reportFormHTML = `
                     <option value=''>Choose an option...</option>
                     <option value='specific-one-time'>Specific/One time</option>
                     <option value='weekly'>Weekly</option>
-                    <option value='fortnightly'>Fornightly</option>
+                    <option value='fortnightly'>Fortnightly</option>
                     <option value='monthly'>Monthly</option>
                   </select>
                  </div>
@@ -181,28 +181,35 @@ function populateForm(data, makeCopy = false) {
   try {
     const inferredCron = inferFrequencyFromCron(data.reminderDateCron);
     AJS.$('#reportFrequency').val(inferredCron).trigger('change');
-    if (makeCopy === false) {
-      // Populate simple input fields
-      document.getElementById('emailSubject').value = data.emailSubject || '';
-      if (data.reminderDate) {
-        document.getElementById('reminderDate').value = data.reminderDate
-          ? new Date(data.reminderDate).toISOString().slice(0, 16)
-          : '';
+
+    const setValue = (selector, value) => {
+      if (value) {
+        document.querySelector(selector).value = value;
+        AJS.$(selector).trigger('change');
       }
+    };
 
-      // Populate multi-select fields
-      AJS.$('#projectIds').val(data.projectIds).trigger('change');
-      AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
-      AJS.$('#userId').val(data.userId).trigger('change');
-      AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
+    if (!makeCopy) {
+      setValue('#emailSubject', data.emailSubject);
+      setValue(
+        '#reminderDate',
+        data.reminderDate
+          ? new Date(data.reminderDate).toISOString().slice(0, 16)
+          : '',
+      );
+      setValue('#projectIds', data.projectIds);
+      setValue('#reminderDateCron', data.reminderDateCron);
+      setValue('#userId', data.userId);
+      setValue('#roleTypeId', data.roleTypeId);
     } else {
-      // Populate simple input fields
-      document.getElementById('reminderDate').value = data.reminderDate || '';
-
-      // Populate multi-select fields
-      AJS.$('#projectIds').val(data.projectIds).trigger('change');
-      AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
-      AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
+      setValue(
+        '#reminderDate',
+        data.reminderDate
+          ? new Date(data.reminderDate).toISOString().slice(0, 16)
+          : '',
+      );
+      setValue('#projectIds', data.projectIds);
+      setValue('#roleTypeId', data.roleTypeId);
     }
   } catch (e) {
     AJS.flag({
