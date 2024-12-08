@@ -57,7 +57,8 @@
 }
 
 .no-reports,
-.no-recipient {
+.no-recipient,
+.no-roles {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -175,6 +176,6 @@ td {
   border-bottom: 0 !important;
 }
 
-.ltn-frequency-select {
+.ltn-align-left {
   text-align: left !important;
 }

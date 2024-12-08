@@ -1,3 +1,5 @@
+let roles = [];
+
 const roleFormHtml = `
 <section id="role-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
    <header class="aui-dialog2-header">
@@ -291,10 +293,11 @@ document.addEventListener('DOMContentLoaded', function () {
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
 
-          form.reset();
-          AJS.$('#roleContent').auiSelect2();
-
           submitForm(data, roleData?.id);
+
+          form.reset();
+
+          AJS.$('#roleContent').auiSelect2();
 
           if (!createAnother) {
             roleDialog.hide();
@@ -314,35 +317,64 @@ document.addEventListener('DOMContentLoaded', function () {
       await openRoleDialog();
     });
 
-  let roles = [];
-
   function updateRoles(newRoles) {
     roles = newRoles;
     renderRoles();
   }
 
   function renderRoles() {
-    const $table = $('#roles-table');
-    $table.empty();
-    roles.forEach((role) => {
-      const content = role.content
-        .map((c) => `<span>${c.charAt(0).toUpperCase() + c.slice(1)}</span>`)
-        .join('');
-      $table.append(`<tr>
-        <td class="role-name"><img src='/images/role-icon.svg' alt='role icon' /> ${role.name}</td>
-        <td class="role-content">${content}</td>
-        <td class="role-action">
-            <button class="ltn-icon-btn" data-role-id='${role.id}'>
-              <img src='/images/edit-icon.svg' alt='edit icon' />
-            </button>
-            <button class="ltn-icon-btn" data-delete-role-id='${role.id}'>
-              <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
-            </button>
-        </td>
-        </tr>`);
-    });
-    attachRoleIdClickHandler();
-    attachDeleteRoleIdClickHandler();
+    const $container = $('#roles-container');
+    if (roles.length === 0) {
+      $container.empty();
+      $container.append(`
+          <div class='no-roles'>
+            <img
+              src='/images/no-reports-logo.svg'
+              alt='logo showing there are no roles to display'
+            />
+            <h3>No roles available!</h3>
+            <p>
+              Create a role to get started.
+            </p>
+          </div>
+          `);
+    } else {
+      $container.empty();
+      $container.append(`
+        <table class="aui aui-table roles-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Content</th>
+              <th class='role-action-heading'>Action</th>
+            </tr>
+          </thead>
+          <tbody id='roles-table'>
+          </tbody>
+        </table>
+        `);
+
+      const $tbody = $container.find('tbody');
+      roles.forEach((role) => {
+        const content = role.content
+          .map((c) => `<span>${c.charAt(0).toUpperCase() + c.slice(1)}</span>`)
+          .join('');
+        $tbody.append(`<tr>
+          <td class="role-name"><img src='/images/role-icon.svg' alt='role icon' /> ${role.name}</td>
+          <td class="role-content">${content}</td>
+          <td class="role-action">
+              <button class="ltn-icon-btn" data-role-id='${role.id}'>
+                <img src='/images/edit-icon.svg' alt='edit icon' />
+              </button>
+              <button class="ltn-icon-btn" data-delete-role-id='${role.id}'>
+                <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+              </button>
+          </td>
+          </tr>`);
+      });
+      attachRoleIdClickHandler();
+      attachDeleteRoleIdClickHandler();
+    }
   }
 
   function attachRoleIdClickHandler(selector = '[data-role-id]') {
@@ -409,6 +441,7 @@ document.addEventListener('DOMContentLoaded', function () {
         deleteDialog.hide();
         document.getElementById('delete-role-dialog').remove();
         AJS.dialog2('#role-dialog').hide();
+        document.getElementById('role-dialog').remove();
       });
   }
 

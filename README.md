@@ -22,7 +22,7 @@ An AI-powered JIRA extension that delivers personalised project progress summari
 
 The following diagram shows the proposed architecture for the solution:
 
-![Architecture Diagram](./docs/images/architecture.png)
+![Architecture Diagram](./docs/images/architecture.jpg)
 
 ### Description
 
@@ -33,9 +33,9 @@ The following diagram shows the proposed architecture for the solution:
 5. We have a stream processor Lambda function which listens to the stream of data changes and schedules the reports (or amends/deletes). There is a DLQ for any reason that the stream processor has issues.
 6. We use the Amazon EventBridge Scheduling service to schedule the message to push to our queue processor at the correct time. There is a DLQ on the EventBridge Scheduler for any reason it is unable to interact with SQS.
 7. The queue processor Lambda function takes the message from SQS which has all of the relevant information. It gets additional data that it needs from the DynamoDB table and from Jira by calling back on to the service (_this is done through impersonating the user via access token which is discussed in the Authentication & Authorization section of the document_). **Note** - using the queue to read from means we can also throttle any requests to the Jira API if needed.
-8. The queue processor uses Amazon Bedrock to get personalised insights for the report, and puts the entire message on an email queue for async processing.
+8. The queue processor uses Amazon Bedrock to get personalised insights for the report, and puts the message on an email queue for async processing with a key/path to the content; whilst writing the generated email content into an S3 bucket for the given key.
 9. The email SQS queue is used to ensure that we never lose any messages which are scheduled to be published following personalisation.
-10. The email processor Lambda function reads from the queue and uses SES to send the email. If there are any issues we have a DLQ so we never lose the messages.
+10. The email processor Lambda function reads from the queue, grabs the email content from the S3 bucket using the key, and uses SES to send the email. If there are any issues we have a DLQ so we never lose the messages.
 11. The ELT member receives their AI personalised reports.
 
 ## Deployment
