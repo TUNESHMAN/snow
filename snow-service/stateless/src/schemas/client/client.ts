@@ -52,6 +52,17 @@ export const schema = {
       format: 'date-time',
       description: 'ISO 8601 Date/Time for when the client was last updated',
     },
+    softwareKey: {
+      type: 'string',
+      pattern:
+        '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+      description: 'The Software Key in UUID format',
+    },
+    activated: {
+      type: 'boolean',
+      description:
+        'Whether or not the software has been activated using the key',
+    },
   },
   required: [
     'id',
@@ -63,8 +74,10 @@ export const schema = {
     'created',
     'updated',
     'type',
+    'activated',
+    'softwareKey',
   ],
   additionalProperties: false,
-  minProperties: 10,
-  maxProperties: 10,
+  minProperties: 12,
+  maxProperties: 12,
 };

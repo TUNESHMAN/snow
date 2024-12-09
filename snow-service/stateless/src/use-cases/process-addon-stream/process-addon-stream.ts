@@ -8,6 +8,7 @@ import { BaseRoleType, baseRoleTypes, RoleType } from '@dto/role-type';
 import { schema as clientSchema } from '@schemas/client';
 import { schema as roleTypeSchema } from '@schemas/role-type';
 import { getISOString, logger, schemaValidator } from '@shared';
+import { v4 as uuid } from 'uuid';
 
 const serviceTableName = config.get('serviceTableName');
 
@@ -45,6 +46,8 @@ export async function processAddonStreamUseCase(
     sharedSecret: await encryptField(values.sharedSecret),
     baseUrl: values.baseUrl,
     key: values.key,
+    activated: false,
+    softwareKey: uuid(),
   };
 
   schemaValidator(clientSchema, createdClientRecord);

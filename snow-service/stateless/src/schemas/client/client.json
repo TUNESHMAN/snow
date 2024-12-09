@@ -4,5 +4,11 @@
   "sk": "#CLIENT",
   "created": "2024-10-21T10:00:00Z",
   "updated": "2024-10-21T12:00:00Z",
-  "type": "CLIENT"
+  "type": "CLIENT",
+  "activated": true,
+  "softwareKey": "d8ee668b-220f-4207-96bb-e5baaa6319ef",
+  "baseUrl": "https://snow-develop.atlassian.net",
+  "oauthClientId": "oauthClientId",
+  "sharedSecret": "sharedSecret",
+  "key": "SNOW-develop"
 }

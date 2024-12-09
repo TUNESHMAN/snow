@@ -11,4 +11,6 @@ export type Client = {
   updated: string;
   type: Entity;
   key: string;
+  activated: boolean;
+  softwareKey: string;
 };
