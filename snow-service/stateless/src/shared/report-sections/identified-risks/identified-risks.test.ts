@@ -3,9 +3,7 @@ import { createIdentifiedRisksRules } from './identified-risks';
 describe('identified-risks', () => {
   describe('create-rules', () => {
     it('should create the correct rules', () => {
-      // arrange
-
-      // act
+      // arrange // act
       const result = createIdentifiedRisksRules();
 
       // assert

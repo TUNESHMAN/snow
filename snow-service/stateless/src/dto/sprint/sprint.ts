@@ -1,7 +1,9 @@
+import { Issue } from '@dto/jira';
+
 export type SprintDataResponse = {
   sprintInformation: SprintInformation;
-  sprintIssues: SprintIssue[];
-  epicData: SprintIssue[];
+  sprintIssues: Issue[];
+  epicData: Issue[];
 };
 
 export type SprintInformation = {
@@ -14,13 +16,6 @@ export type SprintInformation = {
   createdDate: string;
   originBoardId: number;
   goal: string;
-};
-
-export type SprintIssue = {
-  id: string;
-  self: string;
-  key: string;
-  fields: SprintIssueFields;
 };
 
 export type SprintIssueFields = {

@@ -18,14 +18,17 @@ import { User } from '@dto/user';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
 import { getISOString, schemaValidator } from '@shared';
 import { filterEpicData } from '@shared/filters/filter-epics';
+import { filterIssueData } from '@shared/filters/filter-issues';
 import { logger } from '@shared/index';
-import { projectStatus } from '@shared/report-sections';
+import { createProjectStatusRules } from '@shared/report-sections';
 import { createBlockersRules } from '@shared/report-sections/blockers';
 import { commentsReports } from '@shared/report-sections/comments-reports';
 import { createDependenciesRules } from '@shared/report-sections/dependencies';
 import { createIdentifiedRisksRules } from '@shared/report-sections/identified-risks';
+import { createKeyMilestonesRules } from '@shared/report-sections/key-milestones';
 import { createSentimentRules } from '@shared/report-sections/sentiment';
 import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
+import { sprintStatus } from '@shared/report-sections/sprint-status';
 import { reportTemplate } from '@shared/templates/report-template';
 import { SQSRecord } from 'aws-lambda';
 import { v4 as uuid } from 'uuid';
@@ -72,32 +75,45 @@ export async function queueProcessorUseCase(
 
     for (const projectId of report.projectIds) {
       reportFragments.push(`<h3>${projectId}</h3>`);
-      const epicData = await getEpics(
-        oauthToken,
-        client,
-        projectId,
-        jiraUserId,
-      );
-      let rules = '';
+      let epicData;
+      let filteredEpicData;
+      let sprintRules = '';
+      let epicRules = '';
       let sprintData: SprintDataResponse | undefined;
-      if ([ContentTag.Risks].some((tag: ContentTag) => tags.includes(tag))) {
+      let filteredIssueData;
+      if (
+        [ContentTag.Status, ContentTag.Milestones].some((tag: ContentTag) =>
+          tags.includes(tag),
+        )
+      ) {
+        epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
+        filteredEpicData = filterEpicData(epicData);
+      }
+      if (
+        [
+          ContentTag.Risks,
+          ContentTag.SprintStatus,
+          ContentTag.Dependencies,
+          ContentTag.Blockers,
+          ContentTag.Sentiment,
+        ].some((tag: ContentTag) => tags.includes(tag))
+      ) {
         sprintData = await getPreviousSprintIssues(
           oauthToken,
           client,
           projectId,
           jiraUserId,
         );
+        filteredIssueData = filterIssueData(sprintData.sprintIssues);
       }
       for (const reportContent of tags) {
         let reportContentOutput = '';
         switch (reportContent) {
           case ContentTag.Status:
-            const filteredEpicData = filterEpicData(epicData);
-            reportContentOutput += await projectStatus(
-              filteredEpicData,
-              role.name,
-              user.communicationPreferences,
-            );
+            epicRules += createProjectStatusRules();
+            break;
+          case ContentTag.Milestones:
+            epicRules += createKeyMilestonesRules();
             break;
           case ContentTag.SprintGoal:
             const sprintGoal = await getPreviousSprintGoal(
@@ -106,21 +122,34 @@ export async function queueProcessorUseCase(
               projectId,
               jiraUserId,
             );
-            rules += createSprintGoalRules(
+            sprintRules += createSprintGoalRules(
               `Sprint Goal: ` + (sprintGoal ? sprintGoal : 'None'),
             );
             break;
+          case ContentTag.SprintStatus:
+            reportContentOutput += await sprintStatus(
+              {
+                issues: filteredIssueData?.map((issue) => ({
+                  summary: issue.summary,
+                  status: issue.status,
+                })),
+              },
+              role.name,
+              user.communicationPreferences,
+            );
+            break;
+            break;
           case ContentTag.Risks:
-            rules += createIdentifiedRisksRules();
+            sprintRules += createIdentifiedRisksRules();
             break;
           case ContentTag.Dependencies:
-            rules += createDependenciesRules();
+            sprintRules += createDependenciesRules();
             break;
           case ContentTag.Blockers:
-            rules += createBlockersRules();
+            sprintRules += createBlockersRules();
             break;
           case ContentTag.Sentiment:
-            rules += createSentimentRules();
+            sprintRules += createSentimentRules();
             break;
           default:
             reportContentOutput = '';
@@ -128,12 +157,12 @@ export async function queueProcessorUseCase(
         }
         reportFragments.push(reportContentOutput);
       }
-      if (sprintData?.sprintIssues.length) {
+      if (filteredEpicData) {
         try {
           reportFragments.push(
             await commentsReports(
-              sprintData as SprintDataResponse,
-              rules,
+              filteredEpicData,
+              epicRules,
               role.name,
               user.communicationPreferences,
             ),
@@ -143,8 +172,22 @@ export async function queueProcessorUseCase(
             `error creating report from comments using Bedrock: ${error}`,
           );
         }
-      } else {
-        reportFragments.push('No previous sprint data found');
+      }
+      if (filteredIssueData) {
+        try {
+          reportFragments.push(
+            await commentsReports(
+              filteredIssueData,
+              sprintRules,
+              role.name,
+              user.communicationPreferences,
+            ),
+          );
+        } catch (error) {
+          logger.error(
+            `error creating report from comments using Bedrock: ${error}`,
+          );
+        }
       }
     }
 

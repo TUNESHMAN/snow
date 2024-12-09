@@ -172,8 +172,7 @@ const deleteReportDialogHTML = `
 
 function populateForm(data) {
   try {
-    const inferredCron = inferFrequencyFromCron(data.reminderDateCron);
-    AJS.$('#reportFrequency').val(inferredCron).trigger('change');
+    AJS.$('#reportFrequency').val(data.reminderDateCron).trigger('change');
 
     // Populate simple input fields
     document.getElementById('emailSubject').value = data.emailSubject || '';
@@ -193,65 +192,6 @@ function populateForm(data) {
       type: 'error',
       body: `Problem loading report: ${e.message}`,
     });
-  }
-}
-
-function inferFrequencyFromCron(cronString) {
-  const cronRegex = /^(\d{1,2}) (\d{1,2}) (\?|\d{1,2}) \* (\?|\w{3}) \*$/;
-
-  const match = cronString.match(cronRegex);
-  if (!match) {
-    if (cronString.trim() === '14 days') {
-      return 'fortnightly'; // Special case for 14 days
-    }
-    if (cronString.trim() === '') {
-      return 'specific-one-time';
-    }
-    AJS.flag({
-      type: 'error',
-      body: `Problem loading report: invalid cron ${cronString}`,
-    });
-  }
-
-  const [, minutes, hours, dayOfMonth, dayOfWeek] = match;
-
-  if (dayOfMonth !== '?' && dayOfWeek === '?') {
-    return 'monthly'; // Day-of-Month specified
-  } else if (dayOfWeek !== '?' && dayOfMonth === '?') {
-    return 'weekly'; // Day-of-Week specified
-  } else {
-    AJS.flag({
-      type: 'error',
-      body: `Problem loading report: Cannot infer frequency from cron string '${cronString}'`,
-    });
-  }
-}
-
-function generateCron(date, frequency) {
-  const parsedDate = new Date(date);
-  if (isNaN(parsedDate.getTime())) {
-    throw new Error('Invalid date format, ISO date required.');
-  }
-
-  const dayOfWeek = parsedDate.getUTCDay();
-  const dayOfMonth = parsedDate.getUTCMonth();
-  const hours = parsedDate.getUTCHours();
-  const minutes = '0';
-
-  const weekdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-
-  switch (frequency) {
-    case 'weekly':
-      return `${minutes} ${hours} ? * ${weekdays[dayOfWeek]} *`;
-
-    case 'fortnightly':
-      return `14 days`;
-
-    case 'monthly':
-      return `${minutes} ${hours} ${dayOfMonth} * ? *`;
-
-    default:
-      break;
   }
 }
 
@@ -285,19 +225,19 @@ document.addEventListener('DOMContentLoaded', function () {
     // Set template props based on whether we are editing or creating
     const dialogTemplateProps = reportData
       ? {
-          title: 'Edit Report',
-          buttonLabel: 'Update Report',
-          editMode: true,
-          reportId: reportData.id,
-          deleteLabel: 'Delete Report',
-          dateToday,
-        }
+        title: 'Edit Report',
+        buttonLabel: 'Update Report',
+        editMode: true,
+        reportId: reportData.id,
+        deleteLabel: 'Delete Report',
+        dateToday,
+      }
       : {
-          title: 'Create Report',
-          buttonLabel: 'Submit Report',
-          editMode: false,
-          dateToday,
-        };
+        title: 'Create Report',
+        buttonLabel: 'Submit Report',
+        editMode: false,
+        dateToday,
+      };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
@@ -456,21 +396,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
           switch (data.reportFrequency) {
             case 'weekly':
-              data.reminderDateCron = generateCron(data.reminderDate, 'weekly');
-              break;
-
             case 'fortnightly':
-              data.reminderDateCron = generateCron(
-                data.reminderDate,
-                'fortnightly',
-              );
-              break;
-
             case 'monthly':
-              data.reminderDateCron = generateCron(
-                data.reminderDate,
-                'monthly',
-              );
+              data.reminderDateCron = data.reportFrequency
               break;
 
             default:
