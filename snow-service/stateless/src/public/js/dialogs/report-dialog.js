@@ -46,22 +46,18 @@ const reportFormHTML = `
             <div class='aui-group aui-group-split'>
               <div class='aui-item ltn-align-left'>
                 <div class='field-group'>
-                  <label for='reportFrequency'>
+                  <label for='reminderDateCron'>
                     Report Frequency
-                    <span class='aui-icon icon-required'>
-                      required
-                    </span>
                   </label>
-                  <select id='reportFrequency' name='reportFrequency' required>
+                  <select id='reminderDateCron' name='reminderDateCron'>
                     <option value=''>Choose an option...</option>
-                    <option value='specific-one-time'>Specific/One time</option>
                     <option value='weekly'>Weekly</option>
                     <option value='fortnightly'>Fortnightly</option>
                     <option value='monthly'>Monthly</option>
                   </select>
                  </div>
               </div>
-              <div class='aui-item' id='report-frequency-container' style='display:none;'>
+              <div class='aui-item' id='report-frequency-container'>
                 <div class='field-group'>
                   <label for='reminderDate'>
                     Report Date
@@ -82,7 +78,6 @@ const reportFormHTML = `
                   <div class="description ltn-align-left" id="instant-report-help">
                     <button class="aui-button aui-button-compact aui-button-primary" type="button" id="instant-report-btn">Instant Report</button>
                   </div>
-                  <input type='hidden' name='reminderDateCron' id='reminderDateCron' />
                 </div>
               </div>
             </div>
@@ -180,9 +175,6 @@ function populateForm(data, makeCopy = false) {
     return;
   }
   try {
-    const inferredCron = inferFrequencyFromCron(data.reminderDateCron);
-    AJS.$('#reportFrequency').val(inferredCron).trigger('change');
-
     const setValue = (selector, value) => {
       if (value) {
         document.querySelector(selector).value = value;
@@ -192,90 +184,31 @@ function populateForm(data, makeCopy = false) {
 
     if (!makeCopy) {
       setValue('#emailSubject', data.emailSubject);
-      setValue(
-        '#reminderDate',
-        data.reminderDate
-          ? new Date(data.reminderDate).toISOString().slice(0, 16)
-          : '',
-      );
-      setValue('#projectIds', data.projectIds);
-      setValue('#reminderDateCron', data.reminderDateCron);
+      // setValue(
+      //   '#reminderDate',
+      //   data.reminderDate
+      //     ? new Date(data.reminderDate).toISOString().slice(0, 16)
+      //     : '',
+      // );
+      // setValue('#projectIds', data.projectIds);
+      // setValue('#reminderDateCron', data.reminderDateCron);
       setValue('#userId', data.userId);
-      setValue('#roleTypeId', data.roleTypeId);
-    } else {
-      setValue(
-        '#reminderDate',
-        data.reminderDate
-          ? new Date(data.reminderDate).toISOString().slice(0, 16)
-          : '',
-      );
-      setValue('#projectIds', data.projectIds);
-      setValue('#roleTypeId', data.roleTypeId);
+      // setValue('#roleTypeId', data.roleTypeId);
     }
+    setValue(
+      '#reminderDate',
+      data.reminderDate
+        ? new Date(data.reminderDate).toISOString().slice(0, 16)
+        : '',
+    );
+    setValue('#reminderDateCron', data.reminderDateCron);
+    setValue('#projectIds', data.projectIds);
+    setValue('#roleTypeId', data.roleTypeId);
   } catch (e) {
     AJS.flag({
       type: 'error',
       body: `Problem loading report: ${e.message}`,
     });
-  }
-}
-
-function inferFrequencyFromCron(cronString) {
-  const cronRegex = /^(\d{1,2}) (\d{1,2}) (\?|\d{1,2}) \* (\?|\w{3}) \*$/;
-
-  const match = cronString.match(cronRegex);
-  if (!match) {
-    if (cronString.trim() === '14 days') {
-      return 'fortnightly'; // Special case for 14 days
-    }
-    if (cronString.trim() === '') {
-      return 'specific-one-time';
-    }
-    AJS.flag({
-      type: 'error',
-      body: `Problem loading report: invalid cron ${cronString}`,
-    });
-  }
-
-  const [, minutes, hours, dayOfMonth, dayOfWeek] = match;
-
-  if (dayOfMonth !== '?' && dayOfWeek === '?') {
-    return 'monthly'; // Day-of-Month specified
-  } else if (dayOfWeek !== '?' && dayOfMonth === '?') {
-    return 'weekly'; // Day-of-Week specified
-  } else {
-    AJS.flag({
-      type: 'error',
-      body: `Problem loading report: Cannot infer frequency from cron string '${cronString}'`,
-    });
-  }
-}
-
-function generateCron(date, frequency) {
-  const parsedDate = new Date(date);
-  if (isNaN(parsedDate.getTime())) {
-    throw new Error('Invalid date format, ISO date required.');
-  }
-
-  const dayOfWeek = parsedDate.getUTCDay();
-  const dayOfMonth = parsedDate.getUTCMonth();
-  const hours = parsedDate.getUTCHours();
-  const minutes = '0';
-
-  const weekdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-
-  switch (frequency) {
-    case 'weekly':
-      return `${minutes} ${hours} ? * ${weekdays[dayOfWeek]} *`;
-
-    case 'fortnightly':
-      return `14 days`;
-
-    case 'monthly':
-      return `${minutes} ${hours} ${dayOfMonth} * ? *`;
-
-    default:
-      break;
   }
 }
 
@@ -342,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
     AJS.$('#projectIds').auiSelect2();
     projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
 
-    AJS.$('#reportFrequency').auiSelect2();
+    AJS.$('#reminderDateCron').auiSelect2();
 
     AJS.$('#roleTypeId').auiSelect2();
     roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
@@ -350,38 +283,6 @@ document.addEventListener('DOMContentLoaded', function () {
     AJS.$('#edit-report').tooltip();
     AJS.$('#copy-report').tooltip();
     AJS.$('#delete-report').tooltip();
-
-    AJS.$('#reportFrequency').on('change', function (e) {
-      const selectedOption = e.target.value;
-
-      const reportFrequencyContainer = $('#report-frequency-container');
-      const instantReportHelp = $('#instant-report-help');
-
-      switch (selectedOption) {
-        case 'specific-one-time':
-          reportFrequencyContainer.css({ display: 'block' });
-          instantReportHelp.css({ display: 'block' });
-          break;
-
-        case 'weekly':
-          reportFrequencyContainer.css({ display: 'block' });
-          instantReportHelp.css({ display: 'none' });
-          break;
-
-        case 'fortnightly':
-          reportFrequencyContainer.css({ display: 'block' });
-          instantReportHelp.css({ display: 'none' });
-          break;
-
-        case 'monthly':
-          reportFrequencyContainer.css({ display: 'block' });
-          instantReportHelp.css({ display: 'none' });
-          break;
-
-        default:
-          break;
-      }
-    });
 
     // Populate form if reportData is provided
     if (reportData) {
@@ -505,43 +406,13 @@ document.addEventListener('DOMContentLoaded', function () {
           // convert the date from datetime-local to ISO so it satisfies the BE schema
           data.reminderDate = new Date(data.reminderDate).toISOString();
 
-          switch (data.reportFrequency) {
-            case 'weekly':
-              data.reminderDateCron = generateCron(data.reminderDate, 'weekly');
-              break;
-
-            case 'fortnightly':
-              data.reminderDateCron = generateCron(
-                data.reminderDate,
-                'fortnightly',
-              );
-              break;
-
-            case 'monthly':
-              data.reminderDateCron = generateCron(
-                data.reminderDate,
-                'monthly',
-              );
-              break;
-
-            default:
-              break;
-          }
-
-          if (
-            data.reportFrequency === 'instant' ||
-            data.reportFrequency === 'specific-one-time'
-          ) {
-            data.reportFrequency = '';
-          }
-
           if (data.reminderDate) {
             data.reminderDate = new Date(data.reminderDate).toISOString();
           }
 
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
-          delete data.reportFrequency;
+          // delete data.reportFrequency;
 
           submitForm(data, reportData?.id);
 
@@ -549,7 +420,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
           AJS.$('#userId').auiSelect2('val', '');
           AJS.$('#projectIds').auiSelect2('val', []);
-          AJS.$('#reportFrequency').auiSelect2('val', '');
+          AJS.$('#reminderDateCron').auiSelect2('val', '');
           AJS.$('#roleTypeId').auiSelect2('val', '');
 
           if (!createAnother) {
@@ -807,7 +678,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $tbody.append(`
           <tr>
             <td class="report-title">${report.emailSubject}</td>
-            <td class="report-frequency">${new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
+            <td class="report-frequency">${report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1)}</td>
             <td class="report-role">
               <label class='aui-label ltn-label ltn-role-label'>  
                 ${report.rolesLabel}
