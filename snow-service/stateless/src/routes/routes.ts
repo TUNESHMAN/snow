@@ -1,4 +1,6 @@
+import { getById } from '@adapters/secondary/database-adapter';
 import { config } from '@config';
+import { Client } from '@dto/client';
 import { Project } from '@dto/jira';
 import { Report, ReportResult } from '@dto/report';
 import { RoleType, RoleTypeResult } from '@dto/role-type';
@@ -40,21 +42,33 @@ interface JiraRequest extends Request {
 
 const lambdaTaskRoot = config.get('lambdaTaskRoot');
 const developmentMode = config.get('developmentMode');
+const serviceTableName = config.get('serviceTableName');
 
 function validateApiSoftwareKey(devMode: boolean): RequestHandler {
-  return (req: JiraRequest, res: Response, next: NextFunction) => {
+  return async (req: JiraRequest, res: Response, next: NextFunction) => {
     const { clientId } = req.params;
+
+    if (!clientId) {
+      return next(new ForbiddenError('Missing clientId'));
+    }
 
     if (devMode) {
       logger.debug(`Development mode: no software key check`);
+      return next();
+    }
+
+    try {
+      const clientRecord = await getById<Client>(
+        { pk: `CLIENT#${clientId}`, sk: '#CLIENT' },
+        serviceTableName,
+      );
+
+      if (!clientRecord || clientRecord.activated === false) {
+        return next(new ForbiddenError('Software key not validated'));
+      }
       next();
-    } else {
-      // TODO - get the activated value for the client record based on clientId
-      //  if not activated throw error i.e.
-      //    return next(new ForbiddenError('Sotfware key not validated'));
-      //  else,
-      //    next();
-      next();
+    } catch (error) {
+      next(error);
     }
   };
 }
