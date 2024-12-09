@@ -1,14 +1,18 @@
 export const reportTemplate = (name: string, content: string): string => {
   return `<html>
+  <head><style>
+  p,ul{font-size: 16px; font-family: Inter, sans-serif;}
+  h4{font-size: 16px; padding-top: 9px; font-family: Inter, sans-serif;}
+  </style></head>
   <body style="font-family: Inter;">
-  <p style="font-size: 16px; font-family: Inter, sans-serif;">Dear <span><strong>${name}</strong>,</span></p>
+  <p>Dear <span><strong>${name}</strong>,</span></p>
 
-  <p style="font-size: 16px; font-family: Inter, sans-serif;">${content}</p>
+  <p>${content}</p>
 
-  <hr style="margin: 45px 0; border: none; border-top: 1px solid #000; width: 75px;" />
+  <hr style="margin:45px0;border:none;border-top:1px solid #000;width:75px;" />
 
   <!-- Add a hyperlink here -->
-  <p style="font-size: 16px; font-family: Inter, sans-serif;">
+  <p>
     <a href="https://www.google.com" style="color: #1A6ECE; text-decoration: underline;">
       Share your feedback >
     </a>

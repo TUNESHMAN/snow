@@ -61,3 +61,16 @@ export function formatISODatetimeForScheduler(isoString: string): string {
 
   return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
 }
+
+export const generateMonthlyCron = (date: string) => {
+  const parsedDate = new Date(date);
+  if (isNaN(parsedDate.getTime())) {
+    throw new Error('Invalid date format, ISO date required.');
+  }
+
+  const dayOfMonth = parsedDate.getUTCDate();
+  const hours = parsedDate.getUTCHours();
+  const minutes = '0';
+
+  return `${minutes} ${hours} ${dayOfMonth} * ? *`;
+};
