@@ -344,6 +344,10 @@ document.addEventListener('DOMContentLoaded', function () {
     AJS.$('#roleTypeId').auiSelect2();
     roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
 
+    AJS.$('#edit-report').tooltip();
+    AJS.$('#copy-report').tooltip();
+    AJS.$('#delete-report').tooltip();
+
     AJS.$('#reportFrequency').on('change', function (e) {
       const selectedOption = e.target.value;
 
@@ -428,8 +432,8 @@ document.addEventListener('DOMContentLoaded', function () {
       .getElementById('dialog-cancel')
       .addEventListener('click', function () {
         resetForm();
-        reportDialog.hide();
         document.getElementById('report-dialog').remove();
+        reportDialog.hide();
       });
 
     // Submit handler
@@ -815,13 +819,13 @@ document.addEventListener('DOMContentLoaded', function () {
               </aui-avatar-group>
             </td>
             <td class="report-action">
-              <button class="ltn-icon-btn" data-report-id='${report.id}'>
+              <button class="ltn-icon-btn" data-report-id='${report.id}' title='Edit Report' id='edit-report'>
                 <img src='/images/edit-icon.svg' alt='edit report icon' />
               </button>
-              <button class="ltn-icon-btn" data-copy-report-id='${report.id}'>
+              <button class="ltn-icon-btn" data-copy-report-id='${report.id}' title='Copy Report' id='copy-report'>
                 <img src='/images/copy-logo.svg' alt='copy report icon' />
               </button>
-              <button class="ltn-icon-btn" data-delete-report-id='${report.id}'>
+              <button class="ltn-icon-btn" data-delete-report-id='${report.id}' title='Delete Report' id='delete-report'>
                 <img class="delete-icon" src='/images/delete-icon.svg' alt='delete report icon' />
               </button>
             </td>
