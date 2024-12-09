@@ -1,10 +1,10 @@
 name: Deploy Pull Request
 
 on:
-    pull_request:
-      branches:
-        - main
-        - develop
+  pull_request:
+    branches:
+      - main
+      - develop
 
 concurrency:
   group: merge-${{ github.ref }}
@@ -45,6 +45,14 @@ jobs:
       - name: Unit Tests
         run: npm run test
         working-directory: ./snow-service
+
+      - name: Run Newman Tests
+        env:
+          STAGE: ${{env.STAGE}}
+          API_ENDPOINT: "https://api-${{ env.STAGE }}.develop.snow.leightonlabs.com"
+        run: npm run newman run ./postman/snow-service.postman_collection.json --env-var url=$API_ENDPOINT
+        working-directory: ./snow-service
+        if: inputs.github-env-name != 'develop' || inputs.github-env-name != 'staging' || inputs.github-env-name != 'prod'
 
       - name: Deploy Stack
         env:

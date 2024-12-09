@@ -1,457 +1,566 @@
 {
-  "info": {
-    "_postman_id": "6ef7be9b-4e82-4f99-9da8-47ff720133a5",
-    "name": "snow-service",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "752706"
-  },
-  "item": [
-    {
-      "name": "health",
-      "item": [
-        {
-          "name": "Check Health",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/health",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "health"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "roles",
-      "item": [
-        {
-          "name": "Create Role",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"PD\",\n  \"content\": [\"status\", \"risks\"]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "roles"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "List Roles",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "roles"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Patch Role",
-          "protocolProfileBehavior": {
-            "disabledSystemHeaders": {}
-          },
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"name\": \"PD\",\r\n  \"content\": [\"status\", \"risks\"]\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/c7445fa1-f8a9-45a4-bbbc-73ec06a23ca0",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "roles",
-                "c7445fa1-f8a9-45a4-bbbc-73ec06a23ca0"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Role",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/4a27d3df-7115-4760-bdeb-878cf07eda9d",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "roles",
-                "4a27d3df-7115-4760-bdeb-878cf07eda9d"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "users",
-      "item": [
-        {
-          "name": "Create User",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"firstName\": \"test\",\n  \"surname\": \"test\",\n  \"email\": \"test@test.com\",\n  \"jiraUserId\": \"123abc:4f5e6d7c-8a9b-4c12-b14d-6e7f8a9b0c1d\",\n  \"communicationPreferences\": [\n    \"concise\"\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "users"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "List Users",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "users"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete User",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "users",
-                "72bf7cfc-413f-4161-bd01-d10b84e38dc7"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Patch User",
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"firstName\": \"test\",\n  \"surname\": \"test\",\n  \"email\": \"test@test.com\",\n  \"communicationPreferences\": [\n    \"concise\"\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "users",
-                "72bf7cfc-413f-4161-bd01-d10b84e38dc7"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "reports",
-      "item": [
-        {
-          "name": "List Reports",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "reports"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create Report",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "reports"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Patch Report",
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 7 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "reports",
-                "7072df10-f116-4806-99e0-6d0006640a8e"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Report",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "reports",
-                "7072df10-f116-4806-99e0-6d0006640a8e"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get Report by ID",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/8b41ce5e-b485-4d0d-9988-27653359c495",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "reports",
-                "8b41ce5e-b485-4d0d-9988-27653359c495"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "projects",
-      "item": [
-        {
-          "name": "List Projects",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/projects",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "projects"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "comms-preferences",
-      "item": [
-        {
-          "name": "List Comms Preferences",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/communication-preferences",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "communication-preferences"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "feedback",
-      "item": []
-    },
-    {
-      "name": "clients",
-      "item": []
-    }
-  ],
-  "event": [
-    {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "exec": [
-          ""
-        ]
-      }
-    },
-    {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "exec": [
-          ""
-        ]
-      }
-    }
-  ],
-  "variable": [
-    {
-      "key": "url",
-      "value": "api-snow-137.develop.snow.leightonlabs.com"
-    }
-  ]
+	"info": {
+		"_postman_id": "7b14163f-a275-4c30-a3b3-93692b8c415c",
+		"name": "snow-service",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "9050563",
+		"_collection_link": "https://tanu-kandpal-1992.postman.co/workspace/c2aeceea-d0fb-40c0-b99e-084a19df0c5b/collection/9050563-7b14163f-a275-4c30-a3b3-93692b8c415c?action=share&source=collection_link&creator=9050563"
+	},
+	"item": [
+		{
+			"name": "health",
+			"item": [
+				{
+					"name": "Check Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/health",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "roles",
+			"item": [
+				{
+					"name": "Create Role",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.collectionVariables.set(\"roleId\", jsonData.id);\r",
+									"\r",
+									"pm.test('success', function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"\r",
+									"    pm.expect(jsonData.id).to.be.a('string');\r",
+									"    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.content).to.be.an(\"array\");\r",
+									"    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.name).to.be.a(\"string\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"PD\",\n  \"content\": [\"status\", \"risks\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"roles"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Roles",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.test('success', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"    \r",
+									"    pm.expect(jsonData).to.be.an('array');\r",
+									"    \r",
+									"    jsonData.forEach((item) => {\r",
+									"      pm.expect(item.id).to.be.a(\"string\");\r",
+									"      pm.expect(item.clientId).to.be.a(\"string\");\r",
+									"      pm.expect(item.content).to.be.an(\"array\");\r",
+									"      pm.expect(item.created).to.be.a(\"string\");\r",
+									"      pm.expect(item.updated).to.be.a(\"string\"); \r",
+									"      pm.expect(item.name).to.be.a(\"string\");\r",
+									"    });\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"roles"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch Role",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.test('success', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"\r",
+									"    var roleId = pm.collectionVariables.get(\"roleId\");\r",
+									"\r",
+									"    pm.expect(roleId).equals(jsonData.id);\r",
+									"    pm.expect(jsonData.id).to.be.a('string');\r",
+									"    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.content).to.be.an(\"array\");\r",
+									"    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.name).to.be.a(\"string\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {}
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"name\": \"PD\",\r\n  \"content\": [\"status\", \"risks\"]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/{{roleId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"roles",
+								"{{roleId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Role",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('success', function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    \r",
+									"    pm.expect(pm.environment.get(\"roleId\")).to.be.undefined;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/{{roleId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"roles",
+								"{{roleId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "users",
+			"item": [
+				{
+					"name": "Create User",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"test\",\n  \"surname\": \"test\",\n  \"email\": \"test@test.com\",\n  \"jiraUserId\": \"123abc:4f5e6d7c-8a9b-4c12-b14d-6e7f8a9b0c1d\",\n  \"communicationPreferences\": [\n    \"concise\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete User",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"users",
+								"72bf7cfc-413f-4161-bd01-d10b84e38dc7"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch User",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"test\",\n  \"surname\": \"test\",\n  \"email\": \"test@test.com\",\n  \"communicationPreferences\": [\n    \"concise\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"users",
+								"72bf7cfc-413f-4161-bd01-d10b84e38dc7"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "reports",
+			"item": [
+				{
+					"name": "List Reports",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"reports"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Report",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"reports"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch Report",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 7 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"reports",
+								"7072df10-f116-4806-99e0-6d0006640a8e"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Report",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"reports",
+								"7072df10-f116-4806-99e0-6d0006640a8e"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Report by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/8b41ce5e-b485-4d0d-9988-27653359c495",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"reports",
+								"8b41ce5e-b485-4d0d-9988-27653359c495"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "projects",
+			"item": [
+				{
+					"name": "List Projects",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/projects",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"projects"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "comms-preferences",
+			"item": [
+				{
+					"name": "List Comms Preferences",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/communication-preferences",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"v1",
+								"clients",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"communication-preferences"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "feedback",
+			"item": []
+		},
+		{
+			"name": "clients",
+			"item": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "url",
+			"value": "api-snow-137.develop.snow.leightonlabs.com"
+		},
+		{
+			"key": "roleId",
+			"value": ""
+		}
+	]
 }
