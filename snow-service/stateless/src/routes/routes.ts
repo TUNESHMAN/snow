@@ -41,6 +41,24 @@ interface JiraRequest extends Request {
 const lambdaTaskRoot = config.get('lambdaTaskRoot');
 const developmentMode = config.get('developmentMode');
 
+function validateApiSoftwareKey(devMode: boolean): RequestHandler {
+  return (req: JiraRequest, res: Response, next: NextFunction) => {
+    const { clientId } = req.params;
+
+    if (devMode) {
+      logger.debug(`Development mode: no software key check`);
+      next();
+    } else {
+      // TODO - get the activated value for the client record based on clientId
+      //  if not activated throw error i.e.
+      //    return next(new ForbiddenError('Sotfware key not validated'));
+      //  else,
+      //    next();
+      next();
+    }
+  };
+}
+
 function addTokenCheck(addon: AddOn, devMode: boolean = false): RequestHandler {
   if (!devMode) {
     return addon.checkValidToken();
@@ -140,6 +158,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/reports',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -179,6 +198,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/reports',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId } = req.params;
@@ -215,6 +235,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/reports/:reportId',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId, reportId } = req.params;
@@ -253,6 +274,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/reports/:reportId',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -295,6 +317,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/reports/:reportId',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId, reportId } = req.params;
@@ -320,6 +343,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/roles',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -355,6 +379,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/roles/:roleId',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -393,6 +418,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/roles',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId } = req.params;
@@ -425,6 +451,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/roles/:roleId',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { roleId } = req.params;
@@ -452,6 +479,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/users',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId } = req.params;
@@ -487,6 +515,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/users',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -526,6 +555,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/users/:userId',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { userId } = req.params;
@@ -552,6 +582,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/users/:userId',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -595,6 +626,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/communication-preferences',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId } = req.params;
@@ -616,6 +648,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId/projects',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    validateApiSoftwareKey(developmentMode),
     (req: JiraRequest, res: Response) => {
       const { clientId } = req.params;
 
