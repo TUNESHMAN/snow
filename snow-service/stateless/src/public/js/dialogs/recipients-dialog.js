@@ -19,7 +19,7 @@ const recipientFormHTML = `
                 </span>
               </label>
               <input  class='text full-width-field'
-              type='text' id='jiraUserId' name='jiraUserId'  {{#if editMode}}disabled{{/if}}></input>
+              type='text' id='jiraUserId' name='jiraUserId' required {{#if editMode}}disabled{{/if}}></input>
             </div>
             <div class='field-group'>
               <label for='email'>
@@ -75,7 +75,9 @@ const recipientFormHTML = `
           />
         </div>
         <div class="field-group">
-        <label for="communicationPreferences">Communication Preferences</label>
+        <label for="communicationPreferences">Communication Preferences <span class='aui-icon icon-required'>
+          required
+        </span></label>
         <select id="communicationPreferences" name="communicationPreferences" multiple required>
         <option value='high-level'>High-level</option>
         <option value= 'detailed'>Detailed</option>
@@ -183,17 +185,17 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     const dialogTemplateProps = recipientData
       ? {
-          title: 'Edit Recipient',
-          buttonLabel: 'Update Recipient',
-          editMode: true,
-          recipientId: recipientData.id,
-          deleteLabel: 'Delete Recipient',
-        }
+        title: 'Edit Recipient',
+        buttonLabel: 'Update Recipient',
+        editMode: true,
+        recipientId: recipientData.id,
+        deleteLabel: 'Delete Recipient',
+      }
       : {
-          title: 'Create Recipient',
-          buttonLabel: 'Submit Recipient',
-          editMode: false,
-        };
+        title: 'Create Recipient',
+        buttonLabel: 'Submit Recipient',
+        editMode: false,
+      };
 
     const dialogHtml = dialogTemplate(dialogTemplateProps);
     document.body.insertAdjacentHTML('beforeend', dialogHtml);
@@ -281,6 +283,18 @@ document.addEventListener('DOMContentLoaded', async function () {
           emailError.textContent = 'Please enter a valid email address';
           emailField.parentNode.appendChild(emailError);
         }
+
+        const jiraUserIdField = document.getElementById('jiraUserId');
+        const jiraUserId = jiraUserIdField.value.trim();
+        const jiraUserIdRegex = /^([0-9a-fA-F]{6}:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|([0-9a-fA-F]{24})$/;
+        if (jiraUserId && !jiraUserIdRegex.test(jiraUserId)) {
+          isValid = false;
+          const jiraUserIdError = document.createElement('div');
+          jiraUserIdError.classList.add('error');
+          jiraUserIdError.textContent = 'Please enter a Jira User ID';
+          jiraUserIdField.parentNode.appendChild(jiraUserIdError);
+        }
+
         if (isValid) {
           const formData = new FormData(form);
           const data = {};
@@ -298,6 +312,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           submitForm(data, recipientData?.id);
 
           form.reset();
+          AJS.$('#communicationPreferences').auiSelect2('val', []);
 
           if (!createAnother) {
             recipientDialog.hide();
