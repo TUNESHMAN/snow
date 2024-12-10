@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`filter issues should filter the data correcly 1`] = `
+[
+  {
+    "comments": [
+      {
+        "body": "*Blockers and impediments*
+
+Blocker: API response delay - The API is not responding as expected.
+
+Impact: This is causing a delay in data retrieval for the user authentication feature
+
+Steps taken to Unblock: The Team continue to investigate the issue.
+
+Required Assistance: Not currently
+
+Next Steps: If Blocker is not removed in XX days, the team will escalate this issue to _Joe Bloggs_",
+        "updated": "2024-11-14T16:51:33.838+0000",
+      },
+    ],
+    "status": {
+      "name": "In Progress",
+    },
+    "summary": "Create Prompt 1",
+  },
+]
+`;

@@ -3,7 +3,6 @@ import {
   Tone,
   responseAssertions,
 } from '@packages/aws-async-test-library/ai-assertions';
-import { projectStatus } from '@shared/report-sections';
 import { commentsReports } from '@shared/report-sections/comments-reports';
 
 describe('ai-prompts', () => {
@@ -53,7 +52,7 @@ describe('ai-prompts', () => {
       ];
 
       // arrange - we dont use the api test harness in this test - but we ensure the summary is neutral in tone
-      const text = await projectStatus(epicData);
+      const text = await commentsReports(epicData, '');
 
       // act / assert - we test the response is correct
       const assertionPrompt = `

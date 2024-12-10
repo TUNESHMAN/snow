@@ -12,8 +12,13 @@ import {
   UpdateScheduleCommand,
   UpdateScheduleCommandOutput,
 } from '@aws-sdk/client-scheduler';
+import { RateExpressions } from '@dto/rate-expressions';
+import { ValidationError } from '@errors/validation-error';
 
-import { formatISODatetimeForScheduler } from '@shared/date-utils';
+import {
+  formatISODatetimeForScheduler,
+  generateMonthlyCron,
+} from '@shared/date-utils';
 import { logger } from '@shared/logger';
 
 const client = new SchedulerClient({});
@@ -43,9 +48,7 @@ export async function scheduleEvent({
   reportDateCron,
   endDate,
 }: ScheduleEventInput): Promise<CreateScheduleCommandOutput> {
-  let scheduleExpression = reportDateCron
-    ? `cron(${reportDateCron})`
-    : `at(${formatISODatetimeForScheduler(reportDate)})`;
+  let scheduleExpression = getScheduleExpression(reportDate, reportDateCron);
 
   const result = await client.send(
     new CreateScheduleCommand({
@@ -71,6 +74,35 @@ export async function scheduleEvent({
 
   return result;
 }
+
+const getScheduleExpression = (
+  reportDate: string,
+  reportDateCron: string | undefined,
+): string => {
+  let rateExpression: RateExpressions;
+
+  let scheduleExpression = `at(${formatISODatetimeForScheduler(reportDate)})`;
+
+  if (reportDateCron) {
+    const rateExpressionKey = Object.keys(RateExpressions).find(
+      (key) => key === reportDateCron.toLowerCase(),
+    );
+
+    if (rateExpressionKey) {
+      rateExpression =
+        RateExpressions[rateExpressionKey as keyof typeof RateExpressions];
+      scheduleExpression = `rate(${rateExpression})`;
+      if (rateExpressionKey === 'monthly') {
+        scheduleExpression = `cron(${generateMonthlyCron(reportDate)})`;
+      }
+    } else {
+      throw new ValidationError(
+        `tag '${reportDateCron}' is not one of the allowed rate expression values`,
+      );
+    }
+  }
+  return scheduleExpression;
+};
 
 export async function deleteScheduledEvent(
   eventId: string,
@@ -115,9 +147,7 @@ export async function updateScheduledEvent({
   reportDateCron,
   endDate,
 }: ScheduleEventInput): Promise<UpdateScheduleCommandOutput> {
-  let scheduleExpression = reportDateCron
-    ? `cron(${reportDateCron})`
-    : `at(${formatISODatetimeForScheduler(reportDate)})`;
+  let scheduleExpression = getScheduleExpression(reportDate, reportDateCron);
 
   const result = await client.send(
     new UpdateScheduleCommand({

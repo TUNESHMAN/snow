@@ -34,19 +34,33 @@ export type Issue = {
 };
 
 type Fields = {
-  timetracking: TimeTracking;
-  project: Project;
-  epic: Epic;
-  updated: number;
-  description: string;
-  flagged: boolean;
-  sprint: Sprint;
+  timetracking?: TimeTracking;
+  project?: Project;
+  epic?: Epic;
+  updated?: number;
+  description?: string;
+  flagged?: boolean;
+  sprint?: Sprint;
   comment: {
     comments: Comment[];
   };
-  closedSprints: ClosedSprint[];
-  worklog: Worklog[];
+  closedSprints?: ClosedSprint[];
+  worklog?: Worklog[];
   [key: string]: any;
+  summary?: string;
+  status?: {
+    self: string;
+    description: string;
+    name: string;
+    id: string;
+    statusCategory: {
+      self: string;
+      id: number;
+      key: string;
+      colorName: string;
+      name: string;
+    };
+  };
 };
 
 type TimeTracking = {
