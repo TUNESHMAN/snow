@@ -184,16 +184,7 @@ function populateForm(data, makeCopy = false) {
 
     if (!makeCopy) {
       setValue('#emailSubject', data.emailSubject);
-      // setValue(
-      //   '#reminderDate',
-      //   data.reminderDate
-      //     ? new Date(data.reminderDate).toISOString().slice(0, 16)
-      //     : '',
-      // );
-      // setValue('#projectIds', data.projectIds);
-      // setValue('#reminderDateCron', data.reminderDateCron);
       setValue('#userId', data.userId);
-      // setValue('#roleTypeId', data.roleTypeId);
     }
     setValue(
       '#reminderDate',
