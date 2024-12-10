@@ -53,7 +53,7 @@ jobs:
           SKIP_EMAIL: "true"
         run: npm run newman run ./postman/snow-service.postman_collection.json --env-var url=$API_ENDPOINT --env-var skipEmail = $SKIP_EMAIL
         working-directory: ./snow-service
-        if: inputs.github-env-name != 'develop' && inputs.github-env-name != 'staging' && inputs.github-env-name != 'prod'
+        if: inputs.github-env-name != 'develop' && inputs.github-env-name != 'staging' && inputs.github-env-name != 'prod' && inputs.github-env-name != 'test'
 
       - name: Deploy Stack
         env:
