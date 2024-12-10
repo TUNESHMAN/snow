@@ -1,11 +1,10 @@
 {
 	"info": {
-		"_postman_id": "7b14163f-a275-4c30-a3b3-93692b8c415c",
-		"name": "snow-service",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "9050563",
-		"_collection_link": "https://tanu-kandpal-1992.postman.co/workspace/c2aeceea-d0fb-40c0-b99e-084a19df0c5b/collection/9050563-7b14163f-a275-4c30-a3b3-93692b8c415c?action=share&source=collection_link&creator=9050563"
-	},
+    "_postman_id": "6ef7be9b-4e82-4f99-9da8-47ff720133a5",
+    "name": "snow-service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "752706"
+  },
 	"item": [
 		{
 			"name": "health",
