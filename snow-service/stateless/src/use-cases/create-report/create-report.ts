@@ -19,7 +19,12 @@ export const createReport = async (report: Report, clientId: string) => {
 
   const stage = getStage(process.env.STAGE as Stage) as Stage;
 
-  const skipEmail = process.env.skipEmail && process.env.skipEmail === 'true' && ![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage) ? true : false;
+  const skipEmail =
+    process.env.skipEmail &&
+    process.env.skipEmail === 'true' &&
+    ![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage)
+      ? true
+      : false;
 
   if (!report.projectIds.length) {
     throw new ValidationError(`there must be at least 1 project id provided`);

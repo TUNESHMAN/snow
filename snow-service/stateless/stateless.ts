@@ -267,7 +267,14 @@ export class SnowStatelessStack extends CustomStack {
           SERVICE_TABLE_NAME: this.serviceTable.tableName,
           ACCOUNT_ID: account,
           REGION: region,
-          DEVELOPMENT_MODE: [Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage) ? 'false' : 'true',
+          DEVELOPMENT_MODE: [
+            Stage.staging,
+            Stage.prod,
+            Stage.test,
+            Stage.develop,
+          ].includes(stage)
+            ? 'false'
+            : 'true',
         },
         stageName: stage,
         application: snowServiceLambdaApplication,
