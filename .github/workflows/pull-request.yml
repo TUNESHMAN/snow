@@ -51,7 +51,7 @@ jobs:
           STAGE: ${{env.STAGE}}
           API_ENDPOINT: "https://api-${{ env.STAGE }}.develop.snow.leightonlabs.com"
           SKIP_EMAIL: "true"
-        run: npm run newman run ./postman/snow-service.postman_collection.json --env-var url=$API_ENDPOINT --env-var skipEmail = $SKIP_EMAIL
+        run: npm run test:newman
         working-directory: ./snow-service
         if: inputs.github-env-name != 'develop' && inputs.github-env-name != 'staging' && inputs.github-env-name != 'prod' && inputs.github-env-name != 'test'
 
