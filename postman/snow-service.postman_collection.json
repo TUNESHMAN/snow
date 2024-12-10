@@ -1,16 +1,31 @@
 {
 	"info": {
-    "_postman_id": "6ef7be9b-4e82-4f99-9da8-47ff720133a5",
-    "name": "snow-service",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "752706"
-  },
+	  "_postman_id": "6ef7be9b-4e82-4f99-9da8-47ff720133a5",
+		"name": "snow-service",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+	  "_exporter_id": "752706"
+	},
 	"item": [
 		{
 			"name": "health",
 			"item": [
 				{
 					"name": "Check Health",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('success', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.expect(pm.response.text()).to.eql('healthy service');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -42,7 +57,7 @@
 									"\r",
 									"pm.collectionVariables.set(\"roleId\", jsonData.id);\r",
 									"\r",
-									"pm.test('success', function () {\r",
+									"pm.test('Role Creation Successful', function () {\r",
 									"    pm.response.to.have.status(201);\r",
 									"    pm.response.to.not.be.error;\r",
 									"    pm.response.to.be.withBody;\r",
@@ -74,14 +89,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
+				"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"v1",
 								"clients",
-								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+				  "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"roles"
 							]
 						}
@@ -97,7 +112,7 @@
 								"exec": [
 									"var jsonData = pm.response.json();\r",
 									"\r",
-									"pm.test('success', function () {\r",
+									"pm.test('List Roles Successful', function () {\r",
 									"    pm.response.to.have.status(200);\r",
 									"    pm.response.to.not.be.error;\r",
 									"    pm.response.to.be.withBody;\r",
@@ -147,7 +162,7 @@
 								"exec": [
 									"var jsonData = pm.response.json();\r",
 									"\r",
-									"pm.test('success', function () {\r",
+									"pm.test('Role Update Successful', function () {\r",
 									"    pm.response.to.have.status(200);\r",
 									"    pm.response.to.not.be.error;\r",
 									"    pm.response.to.be.withBody;\r",
@@ -207,11 +222,11 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('success', function () {\r",
+									"pm.test('Role Deletion Successful', function () {\r",
 									"    pm.response.to.have.status(204);\r",
 									"    pm.response.to.not.be.error;\r",
-									"    \r",
-									"    pm.expect(pm.environment.get(\"roleId\")).to.be.undefined;\r",
+									"    pm.collectionVariables.unset(\"roleId\");\r",
+									"    pm.expect(pm.collectionVariables.get(\"roleId\")).to.be.undefined;\r",
 									"});"
 								],
 								"type": "text/javascript",
@@ -245,6 +260,37 @@
 			"item": [
 				{
 					"name": "Create User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.collectionVariables.set(\"userId\", jsonData.id);\r",
+									"\r",
+									"pm.test('User Creation Successful', function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"\r",
+									"    pm.expect(jsonData.id).to.be.a('string');\r",
+									"    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.communicationPreferences).to.be.an(\"array\");\r",
+									"    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.email).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.firstName).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.jiraUserId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.surname).to.be.a(\"string\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "POST",
 						"header": [],
@@ -274,6 +320,39 @@
 				},
 				{
 					"name": "List Users",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.test('List Users Successful', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"    \r",
+									"    pm.expect(jsonData).to.be.an('array');\r",
+									"    \r",
+									"    jsonData.forEach((item) => {\r",
+									"      pm.expect(item.id).to.be.a(\"string\");\r",
+									"      pm.expect(item.clientId).to.be.a(\"string\");\r",
+									"      pm.expect(item.communicationPreferences).to.be.an(\"array\");\r",
+									"      pm.expect(item.created).to.be.a(\"string\");\r",
+									"      pm.expect(item.updated).to.be.a(\"string\"); \r",
+									"      pm.expect(item.email).to.be.a(\"string\");\r",
+									"      pm.expect(item.firstName).to.be.a(\"string\");\r",
+									"      pm.expect(item.jiraUserId).to.be.a(\"string\");\r",
+									"      pm.expect(item.surname).to.be.a(\"string\");\r",
+									"    });\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -294,11 +373,28 @@
 				},
 				{
 					"name": "Delete User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('User Deletion Successful', function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.collectionVariables.unset(\"userId\");\r",
+									"    pm.expect(pm.collectionVariables.get(\"userId\")).to.be.undefined;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/{{userId}}",
 							"host": [
 								"{{url}}"
 							],
@@ -307,7 +403,7 @@
 								"clients",
 								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"users",
-								"72bf7cfc-413f-4161-bd01-d10b84e38dc7"
+								"{{userId}}"
 							]
 						}
 					},
@@ -315,6 +411,39 @@
 				},
 				{
 					"name": "Patch User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.test('User Update Successful', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"\r",
+									"    var userId = pm.collectionVariables.get(\"userId\");\r",
+									"\r",
+									"    pm.expect(userId).equals(jsonData.id);\r",
+									"    pm.expect(jsonData.id).to.be.a('string');\r",
+									"    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.email).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.firstName).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.jiraUserId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.surname).to.be.a(\"string\");\r",
+									"    \r",
+									"    \r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "PATCH",
 						"header": [],
@@ -328,7 +457,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/{{userId}}",
 							"host": [
 								"{{url}}"
 							],
@@ -337,7 +466,7 @@
 								"clients",
 								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"users",
-								"72bf7cfc-413f-4161-bd01-d10b84e38dc7"
+								"{{userId}}"
 							]
 						}
 					},
@@ -350,6 +479,40 @@
 			"item": [
 				{
 					"name": "List Reports",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.test('List Reports Successful', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"    \r",
+									"    pm.expect(jsonData).to.be.an('array');\r",
+									"    \r",
+									"    jsonData.forEach((item) => {\r",
+									"      pm.expect(item.id).to.be.a(\"string\");\r",
+									"      pm.expect(item.clientId).to.be.a(\"string\");\r",
+									"      pm.expect(item.created).to.be.a(\"string\");\r",
+									"      pm.expect(item.updated).to.be.a(\"string\");\r",
+									"      pm.expect(item.emailSubject).to.be.a(\"string\");\r",
+									"      pm.expect(item.projectIds).to.be.an(\"array\"); \r",
+									"      pm.expect(item.reminderDate).to.be.a(\"string\");\r",
+									"      pm.expect(item.reminderDateCron).to.be.a(\"string\");\r",
+									"      pm.expect(item.roleTypeId).to.be.a(\"string\");\r",
+									"      pm.expect(item.userId).to.be.a(\"string\");\r",
+									"    });\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -370,6 +533,37 @@
 				},
 				{
 					"name": "Create Report",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.collectionVariables.set(\"reportId\", jsonData.id);\r",
+									"\r",
+									"pm.test('Report Creation Successful', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"\r",
+									"    pm.expect(jsonData.id).to.be.a('string');\r",
+									"    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.emailSubject).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.projectIds).to.be.an(\"array\");\r",
+									"    pm.expect(jsonData.reminderDateCron).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.roleTypeId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.userId).to.be.a(\"string\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "POST",
 						"header": [],
@@ -399,6 +593,39 @@
 				},
 				{
 					"name": "Patch Report",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.test('Report Update Successful', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"\r",
+									"    var reportId = pm.collectionVariables.get(\"reportId\");\r",
+									"    \r",
+									"    pm.expect(reportId).equals(jsonData.id);\r",
+									"    pm.expect(jsonData.id).to.be.a('string');\r",
+									"    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.emailSubject).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.projectIds).to.be.an(\"array\");\r",
+									"    pm.expect(jsonData.reminderDateCron).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.roleTypeId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.userId).to.be.a(\"string\");\r",
+									"    \r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "PATCH",
 						"header": [],
@@ -412,7 +639,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/{{reportId}}",
 							"host": [
 								"{{url}}"
 							],
@@ -421,7 +648,7 @@
 								"clients",
 								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"reports",
-								"7072df10-f116-4806-99e0-6d0006640a8e"
+								"{{reportId}}"
 							]
 						}
 					},
@@ -429,11 +656,28 @@
 				},
 				{
 					"name": "Delete Report",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Report Deletion Successful', function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.collectionVariables.unset(\"reportId\");\r",
+									"    pm.expect(pm.collectionVariables.get(\"reportId\")).to.be.undefined;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/{{reportId}}",
 							"host": [
 								"{{url}}"
 							],
@@ -442,7 +686,7 @@
 								"clients",
 								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"reports",
-								"7072df10-f116-4806-99e0-6d0006640a8e"
+								"{{reportId}}"
 							]
 						}
 					},
@@ -450,11 +694,42 @@
 				},
 				{
 					"name": "Get Report by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"pm.collectionVariables.set(\"reportId\", jsonData.id);\r",
+									"\r",
+									"pm.test('Get Report By ID Successful', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    pm.response.to.be.json;\r",
+									"\r",
+									"    pm.expect(jsonData.id).to.be.a('string');\r",
+									"    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.emailSubject).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.projectIds).to.be.an(\"array\");\r",
+									"    pm.expect(jsonData.reminderDateCron).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.roleTypeId).to.be.a(\"string\");\r",
+									"    pm.expect(jsonData.userId).to.be.a(\"string\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/8b41ce5e-b485-4d0d-9988-27653359c495",
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/{{reportId}}",
 							"host": [
 								"{{url}}"
 							],
@@ -463,7 +738,7 @@
 								"clients",
 								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"reports",
-								"8b41ce5e-b485-4d0d-9988-27653359c495"
+								"{{reportId}}"
 							]
 						}
 					},
@@ -501,6 +776,39 @@
 			"item": [
 				{
 					"name": "List Comms Preferences",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var responseArray = pm.response.json();\r",
+									"\r",
+									"pm.test('List Communication Prefrences Successful', function () {\r",
+									"    const expectedArray = [\r",
+									"        \"high-level\",\r",
+									"        \"detailed\",\r",
+									"        \"formal\",\r",
+									"        \"concise\",\r",
+									"        \"bullet points\",\r",
+									"        \"paragraphs\"\r",
+									"    ];\r",
+									"\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.not.be.error;\r",
+									"    pm.response.to.be.withBody;\r",
+									"    \r",
+									"    pm.expect(responseArray).to.be.an('array');\r",
+									"    pm.expect(responseArray.length).to.eql(expectedArray.length);\r",
+									"    responseArray.forEach((item, index) => {\r",
+									"        pm.expect(item).to.eql(expectedArray[index]);\r",
+									"    });\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -555,11 +863,26 @@
 	"variable": [
 		{
 			"key": "url",
-			"value": "api-snow-137.develop.snow.leightonlabs.com"
+			"value": "https://api-snow-148-test-cases.develop.snow.leightonlabs.com",
+			"type": "string"
+		},
+		{
+			"key": "skipEmail",
+			"value": "true",
+			"type": "string"
 		},
 		{
 			"key": "roleId",
 			"value": ""
+		},
+		{
+			"key": "reportId",
+			"value": ""
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "default"
 		}
 	]
 }

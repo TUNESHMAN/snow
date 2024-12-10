@@ -7,6 +7,8 @@ import { schema as reportSchema } from '@schemas/report';
 import { getISOString } from '@shared/date-utils';
 import { logger } from '@shared/logger';
 import { schemaValidator } from '@shared/schema-validator';
+import { Stage } from 'types';
+import { getStage } from 'utils';
 import { v4 as uuid } from 'uuid';
 
 const serviceTableName = config.get('serviceTableName');
@@ -14,6 +16,10 @@ const serviceTableName = config.get('serviceTableName');
 export const createReport = async (report: Report, clientId: string) => {
   const reportId = uuid();
   const createdDate = getISOString();
+
+  const stage = getStage(process.env.STAGE as Stage) as Stage;
+
+  const skipEmail = process.env.skipEmail && (![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage)) ? process.env.skipEmail : undefined;
 
   if (!report.projectIds.length) {
     throw new ValidationError(`there must be at least 1 project id provided`);
@@ -42,7 +48,7 @@ export const createReport = async (report: Report, clientId: string) => {
     type: Entity.Report,
     created: createdDate,
     updated: createdDate,
-    sendEmail: true,
+    sendEmail: skipEmail ? false : true,
     roleTypeId: report.roleTypeId,
     userId: report.userId,
     clientId: clientId,
