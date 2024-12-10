@@ -7,7 +7,7 @@ let recipientOptions = [];
 let projectOptions = [];
 
 const reportFormHTML = `
-  <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+  <section id="report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true" data-aui-remove-on-hide="true">
     <header class="aui-dialog2-header">
       <h2 class="aui-dialog2-header-main">{{title}}</h2>
     </header>
@@ -46,22 +46,18 @@ const reportFormHTML = `
             <div class='aui-group aui-group-split'>
               <div class='aui-item ltn-align-left'>
                 <div class='field-group'>
-                  <label for='reportFrequency'>
+                  <label for='reminderDateCron'>
                     Report Frequency
-                    <span class='aui-icon icon-required'>
-                      required
-                    </span>
                   </label>
-                  <select id='reportFrequency' name='reportFrequency' required>
+                  <select id='reminderDateCron' name='reminderDateCron'>
                     <option value=''>Choose an option...</option>
-                    <option value='specific-one-time'>Specific/One time</option>
                     <option value='weekly'>Weekly</option>
-                    <option value='fortnightly'>Fornightly</option>
+                    <option value='fortnightly'>Fortnightly</option>
                     <option value='monthly'>Monthly</option>
                   </select>
                  </div>
               </div>
-              <div class='aui-item' id='report-frequency-container' style='display:none;'>
+              <div class='aui-item' id='report-frequency-container'>
                 <div class='field-group'>
                   <label for='reminderDate'>
                     Report Date
@@ -82,7 +78,6 @@ const reportFormHTML = `
                   <div class="description ltn-align-left" id="instant-report-help">
                     <button class="aui-button aui-button-compact aui-button-primary" type="button" id="instant-report-btn">Instant Report</button>
                   </div>
-                  <input type='hidden' name='reminderDateCron' id='reminderDateCron' />
                 </div>
               </div>
             </div>
@@ -141,7 +136,7 @@ const reportFormHTML = `
 `;
 
 const deleteReportDialogHTML = ` 
-  <section id="delete-report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true">
+  <section id="delete-report-dialog" role="dialog" class="aui-dialog2 aui-dialog2-medium" aria-hidden="true" data-aui-remove-on-hide="true">
     <header class="aui-dialog2-header">
       <h2 class="aui-dialog2-header-main">Delete Report</h2>
     </header>
@@ -170,23 +165,36 @@ const deleteReportDialogHTML = `
   </section>
 `;
 
-function populateForm(data) {
+function resetForm() {
+  document.getElementById('reportform').reset();
+}
+
+function populateForm(data, makeCopy = false) {
+  if (!data) {
+    resetForm();
+    return;
+  }
   try {
-    AJS.$('#reportFrequency').val(data.reminderDateCron).trigger('change');
+    const setValue = (selector, value) => {
+      if (value) {
+        document.querySelector(selector).value = value;
+        AJS.$(selector).trigger('change');
+      }
+    };
 
-    // Populate simple input fields
-    document.getElementById('emailSubject').value = data.emailSubject || '';
-    if (data.reminderDate) {
-      document.getElementById('reminderDate').value = data.reminderDate
-        ? new Date(data.reminderDate).toISOString().slice(0, 16)
-        : '';
+    if (!makeCopy) {
+      setValue('#emailSubject', data.emailSubject);
+      setValue('#userId', data.userId);
     }
-
-    // Populate multi-select field
-    AJS.$('#projectIds').val(data.projectIds).trigger('change');
-    AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
-    AJS.$('#userId').val(data.userId).trigger('change');
-    AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
+    setValue(
+      '#reminderDate',
+      data.reminderDate
+        ? new Date(data.reminderDate).toISOString().slice(0, 16)
+        : '',
+    );
+    setValue('#reminderDateCron', data.reminderDateCron);
+    setValue('#projectIds', data.projectIds);
+    setValue('#roleTypeId', data.roleTypeId);
   } catch (e) {
     AJS.flag({
       type: 'error',
@@ -218,26 +226,31 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function openReportDialog(reportData = null) {
+  function openReportDialog(reportData = null, makeCopy = false) {
     const dialogTemplate = Handlebars.compile(reportFormHTML);
     const dateToday = new Date().toISOString().slice(0, 10);
-
     // Set template props based on whether we are editing or creating
-    const dialogTemplateProps = reportData
+    const dialogTemplateProps = !reportData
       ? {
-        title: 'Edit Report',
-        buttonLabel: 'Update Report',
-        editMode: true,
-        reportId: reportData.id,
-        deleteLabel: 'Delete Report',
-        dateToday,
-      }
-      : {
-        title: 'Create Report',
-        buttonLabel: 'Submit Report',
-        editMode: false,
-        dateToday,
-      };
+          title: 'Create Report',
+          buttonLabel: 'Submit Report',
+          editMode: false,
+          dateToday,
+        }
+      : makeCopy
+        ? {
+            title: 'Copy Report',
+            buttonLabel: 'Submit Report',
+            editMode: false,
+          }
+        : {
+            title: 'Edit Report',
+            buttonLabel: 'Update Report',
+            editMode: true,
+            reportId: reportData.id,
+            deleteLabel: 'Delete Report',
+            dateToday,
+          };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
@@ -253,58 +266,47 @@ document.addEventListener('DOMContentLoaded', function () {
     AJS.$('#projectIds').auiSelect2();
     projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
 
-    AJS.$('#reportFrequency').auiSelect2();
+    AJS.$('#reminderDateCron').auiSelect2();
 
     AJS.$('#roleTypeId').auiSelect2();
     roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
 
-    AJS.$('#reportFrequency').on('change', function (e) {
-      const selectedOption = e.target.value;
-
-      const reportFrequencyContainer = $('#report-frequency-container');
-      const instantReportHelp = $('#instant-report-help');
-
-      switch (selectedOption) {
-        case 'specific-one-time':
-          reportFrequencyContainer.css({ display: 'block' });
-          instantReportHelp.css({ display: 'block' });
-          break;
-
-        case 'weekly':
-          reportFrequencyContainer.css({ display: 'block' });
-          instantReportHelp.css({ display: 'none' });
-          break;
-
-        case 'fortnightly':
-          reportFrequencyContainer.css({ display: 'block' });
-          instantReportHelp.css({ display: 'none' });
-          break;
-
-        case 'monthly':
-          reportFrequencyContainer.css({ display: 'block' });
-          instantReportHelp.css({ display: 'none' });
-          break;
-
-        default:
-          break;
-      }
-    });
+    AJS.$('#edit-report').tooltip();
+    AJS.$('#copy-report').tooltip();
+    AJS.$('#delete-report').tooltip();
 
     // Populate form if reportData is provided
     if (reportData) {
-      populateForm(reportData);
+      populateForm(reportData, makeCopy);
 
-      document
-        .getElementById('dialog-delete')
-        .addEventListener('click', function (event) {
-          event.preventDefault();
-          const reportId = this.getAttribute('data-delete-report-id');
-          if (reportId) {
-            const reportData = reports.find((r) => r.id === reportId);
-            openDeleteReportDialog(reportData);
-          }
-        });
+      // Check if delete dialog exists
+      if (document.getElementById('dialog-delete')) {
+        document
+          .getElementById('dialog-delete')
+          .addEventListener('click', function (event) {
+            event.preventDefault();
+            const reportId = this.getAttribute('data-delete-report-id');
+            if (reportId) {
+              const reportData = reports.find((r) => r.id === reportId);
+              openDeleteReportDialog(reportData);
+            }
+          });
+      }
     }
+
+    // set date to now for instant report
+    document
+      .getElementById('instant-report-btn')
+      .addEventListener('click', function (e) {
+        const now = new Date();
+
+        const formattedNow = new Date(
+          now.getTime() - now.getTimezoneOffset() * 60000,
+        )
+          .toISOString()
+          .slice(0, 16);
+        $('#reminderDate').val(formattedNow);
+      });
 
     // set date to now for instant report
     document
@@ -324,8 +326,9 @@ document.addEventListener('DOMContentLoaded', function () {
     document
       .getElementById('dialog-cancel')
       .addEventListener('click', function () {
-        reportDialog.hide();
+        resetForm();
         document.getElementById('report-dialog').remove();
+        reportDialog.hide();
       });
 
     // Submit handler
@@ -394,31 +397,12 @@ document.addEventListener('DOMContentLoaded', function () {
           // convert the date from datetime-local to ISO so it satisfies the BE schema
           data.reminderDate = new Date(data.reminderDate).toISOString();
 
-          switch (data.reportFrequency) {
-            case 'weekly':
-            case 'fortnightly':
-            case 'monthly':
-              data.reminderDateCron = data.reportFrequency
-              break;
-
-            default:
-              break;
-          }
-
-          if (
-            data.reportFrequency === 'instant' ||
-            data.reportFrequency === 'specific-one-time'
-          ) {
-            data.reportFrequency = '';
-          }
-
           if (data.reminderDate) {
             data.reminderDate = new Date(data.reminderDate).toISOString();
           }
 
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
-          delete data.reportFrequency;
 
           submitForm(data, reportData?.id);
 
@@ -426,7 +410,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
           AJS.$('#userId').auiSelect2('val', '');
           AJS.$('#projectIds').auiSelect2('val', []);
-          AJS.$('#reportFrequency').auiSelect2('val', '');
+          AJS.$('#reminderDateCron').auiSelect2('val', '');
           AJS.$('#roleTypeId').auiSelect2('val', '');
 
           if (!createAnother) {
@@ -505,13 +489,28 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   function attachReportIdClickHandler() {
-    document.querySelectorAll('[data-report-id]').forEach((element) => {
-      element.addEventListener('click', function () {
-        const reportId = this.getAttribute('data-report-id');
-        const reportData = reports.find((r) => r.id === reportId);
-        openReportDialog(reportData);
+    document
+      .querySelectorAll('[data-report-id], [data-copy-report-id]')
+      .forEach((element) => {
+        element.addEventListener('click', async function () {
+          const reportId =
+            this.getAttribute('data-report-id') ||
+            this.getAttribute('data-copy-report-id');
+          const reportData = reports.find((r) => r.id === reportId);
+          if (this.hasAttribute('data-copy-report-id')) {
+            const copyReportData = {
+              ...reportData,
+              id: '',
+              userId: '',
+              userLabel: '',
+              emailSubject: '',
+            };
+            await openReportDialog(copyReportData, true);
+          } else {
+            await openReportDialog(reportData);
+          }
+        });
       });
-    });
   }
 
   function openDeleteReportDialog(reportData) {
@@ -651,7 +650,7 @@ document.addEventListener('DOMContentLoaded', function () {
               <th>Report Date/Frequency</th>
               <th>Role</th>
               <th>Project(s)</th>
-              <th>Recipient(s)</th>
+              <th>Recipient</th>
               <th class='report-action-heading'>Action</th>
             </tr>
           </thead>
@@ -669,7 +668,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $tbody.append(`
           <tr>
             <td class="report-title">${report.emailSubject}</td>
-            <td class="report-frequency">${new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
+            <td class="report-frequency">${report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1)}</td>
             <td class="report-role">
               <label class='aui-label ltn-label ltn-role-label'>  
                 ${report.rolesLabel}
@@ -684,11 +683,14 @@ document.addEventListener('DOMContentLoaded', function () {
               </aui-avatar-group>
             </td>
             <td class="report-action">
-              <button class="ltn-icon-btn" data-report-id='${report.id}'>
-                <img src='/images/edit-icon.svg' alt='edit icon' />
+              <button class="ltn-icon-btn" data-report-id='${report.id}' title='Edit Report' id='edit-report'>
+                <img src='/images/edit-icon.svg' alt='edit report icon' />
               </button>
-              <button class="ltn-icon-btn" data-delete-report-id='${report.id}'>
-                <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+              <button class="ltn-icon-btn" data-copy-report-id='${report.id}' title='Copy Report' id='copy-report'>
+                <img src='/images/copy-logo.svg' alt='copy report icon' />
+              </button>
+              <button class="ltn-icon-btn" data-delete-report-id='${report.id}' title='Delete Report' id='delete-report'>
+                <img class="delete-icon" src='/images/delete-icon.svg' alt='delete report icon' />
               </button>
             </td>
           </tr>
