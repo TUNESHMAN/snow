@@ -403,7 +403,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
           const createAnother = data.createAnother === 'on';
           delete data.createAnother;
-          // delete data.reportFrequency;
 
           submitForm(data, reportData?.id);
 
