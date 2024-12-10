@@ -215,30 +215,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Commenting temporarily, we might require this if this data will be dynamic, Also need to consider the value of options to match with enum ContentTag
-    // populateSelectElement(
-    //   'roleContent',
-    //   '',
-    //   (content) => {
-    //     const option = document.createElement('option');
-    //     option.value = content;
-    //     option.textContent = content;
-    //     return option;
-    //   },
-    //   'Choose content...',
-    //   [
-    //     'Status',
-    //     'Risks',
-    //     'Blockers',
-    //     'Dependencies',
-    //     'Sentiment',
-    //     'Milestones',
-    //     'Budget',
-    //     'Sprint Status',
-    //     'Sprint Goal',
-    //   ],
-    // );
-
     $('#dialog-cancel').click(() => {
       roleDialog.hide();
       document.getElementById('role-dialog').remove();
