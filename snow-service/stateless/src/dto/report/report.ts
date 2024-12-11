@@ -29,4 +29,5 @@ export type ReportResult = {
   projectIds: string[];
   reminderDate: string;
   reminderDateCron?: string;
+  testSendEmail?: boolean;
 };
