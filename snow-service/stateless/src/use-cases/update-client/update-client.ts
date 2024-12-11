@@ -41,7 +41,7 @@ export const updateClient = async (
     activated: activatedSoftware,
   };
 
-  schemaValidator(clientSchema, updatedClient);
+  schemaValidator(clientSchema, clientToUpdate);
 
   await upsert<Client>(clientToUpdate, serviceTableName, clientId);
 
