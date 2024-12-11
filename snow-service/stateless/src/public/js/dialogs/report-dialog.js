@@ -668,7 +668,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $tbody.append(`
           <tr>
             <td class="report-title">${report.emailSubject}</td>
-            <td class="report-frequency">${report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1)}</td>
+            <td class="report-frequency">${report.reminderDateCron ? report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1) : new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
             <td class="report-role">
               <label class='aui-label ltn-label ltn-role-label'>  
                 ${report.rolesLabel}
@@ -820,3 +820,6 @@ document.addEventListener('DOMContentLoaded', function () {
   };
   initialiseArrays();
 });
+
+module.exports = {openDeleteReportDialog};
+

@@ -3,6 +3,7 @@
 !jest.config.e2e.js
 !jest.config.int.js
 !jest.config.integration.js
+!jest.config.client.js
 !stateless/src/public/**/*.js
 !stories/**/*.js
 *.d.ts
