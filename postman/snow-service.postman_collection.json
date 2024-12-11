@@ -747,31 +747,6 @@
 			]
 		},
 		{
-			"name": "projects",
-			"item": [
-				{
-					"name": "List Projects",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/projects",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"v1",
-								"clients",
-								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-								"projects"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
 			"name": "comms-preferences",
 			"item": [
 				{
