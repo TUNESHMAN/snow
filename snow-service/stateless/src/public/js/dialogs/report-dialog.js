@@ -192,9 +192,9 @@ function populateForm(data, makeCopy = false) {
         ? new Date(data.reminderDate).toISOString().slice(0, 16)
         : '',
     );
-    setValue('#reminderDateCron', data.reminderDateCron);
-    setValue('#projectIds', data.projectIds);
-    setValue('#roleTypeId', data.roleTypeId);
+    AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
+    AJS.$('#projectIds').val(data.projectIds).trigger('change');
+    AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
   } catch (e) {
     AJS.flag({
       type: 'error',
@@ -267,6 +267,24 @@ document.addEventListener('DOMContentLoaded', function () {
     projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
 
     AJS.$('#reminderDateCron').auiSelect2();
+
+    AJS.$('#reminderDateCron').on('change', function (e) {
+      const selectedOption = e.target.value;
+
+      const instantReportHelp = $('#instant-report-help');
+
+      switch (selectedOption) {
+        case 'weekly':
+        case 'fortnightly':
+        case 'monthly':
+          instantReportHelp.css({ display: 'none' });
+          break;
+
+        default:
+          instantReportHelp.css({ display: 'block' });
+          break;
+      }
+    });
 
     AJS.$('#roleTypeId').auiSelect2();
     roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
@@ -366,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Add error message below the field
             const errorMessage = document.createElement('div');
-            errorMessage.classList.add('error');
+            errorMessage.classList.add('error', 'ltn-align-left');
             errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
             field.parentNode.appendChild(errorMessage);
           }
