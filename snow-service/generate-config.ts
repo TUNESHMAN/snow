@@ -34,6 +34,7 @@ const atlassianConnectConfig = {
       },
       {
         key: 'recipients-page-jira',
+        location: 'none',
         name: {
           value: 'Recipients',
         },
@@ -46,6 +47,7 @@ const atlassianConnectConfig = {
       },
       {
         key: 'roles-page-jira',
+        location: 'none',
         name: {
           value: 'Roles',
         },
