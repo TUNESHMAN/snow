@@ -810,8 +810,31 @@
 		},
 		{
 			"name": "clients",
-			"item": []
-		}
+			"item": [
+			  {
+				"name": "Update Client",
+				"request": {
+				  "method": "PATCH",
+				  "header": [],
+				  "body": {
+					"mode": "raw",
+					"raw": "{\n    \"softwareKey\" : \"92fbdcaa-0667-4021-abc8-bfdccaa5f00a\"\n}",
+					"options": {
+					  "raw": {
+						"language": "json"
+					  }
+					}
+				  },
+				  "url": {
+					"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+					"host": ["{{url}}"],
+					"path": ["v1", "clients", "d7c6269c-ce8e-35c3-8860-9b5dccf82f15"]
+				  }
+				},
+				"response": []
+			  }
+			]
+		  }
 	],
 	"event": [
 		{

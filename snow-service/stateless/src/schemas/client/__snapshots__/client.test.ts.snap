@@ -1,5 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`client-schema should throw an error if the activated property is not in the correct format 1`] = `"[{"instancePath":"/activated","schemaPath":"#/properties/activated/type","keyword":"type","params":{"type":"boolean"},"message":"must be boolean"}]"`;
+
 exports[`client-schema should throw an error if the baseUrl is not in the correct format 1`] = `"[{"instancePath":"/baseUrl","schemaPath":"#/properties/baseUrl/pattern","keyword":"pattern","params":{"pattern":"^https?://[a-z0-9]+(?:[-.][a-z0-9]+)*(?::[0-9]{1,5})?(?:/[^/\\r\\n]+)*.[a-z]{2,5}(?:[?#]S*)?$"},"message":"must match pattern \\"^https?://[a-z0-9]+(?:[-.][a-z0-9]+)*(?::[0-9]{1,5})?(?:/[^/\\r\\n]+)*.[a-z]{2,5}(?:[?#]S*)?$\\""}]"`;
 
 exports[`client-schema should throw an error if the created date is not in the correct format 1`] = `"[{"instancePath":"/created","schemaPath":"#/properties/created/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
@@ -10,8 +12,10 @@ exports[`client-schema should throw an error if the pk is not in the correct for
 
 exports[`client-schema should throw an error if the sk is not in the correct format 1`] = `"[{"instancePath":"/sk","schemaPath":"#/properties/sk/enum","keyword":"enum","params":{"allowedValues":["#CLIENT"]},"message":"must be equal to one of the allowed values"}]"`;
 
+exports[`client-schema should throw an error if the softwareKey is not in the correct format 1`] = `"[{"instancePath":"/softwareKey","schemaPath":"#/properties/softwareKey/pattern","keyword":"pattern","params":{"pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},"message":"must match pattern \\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\""}]"`;
+
 exports[`client-schema should throw an error if the type is not in the correct format 1`] = `"[{"instancePath":"/type","schemaPath":"#/properties/type/enum","keyword":"enum","params":{"allowedValues":["CLIENT"]},"message":"must be equal to one of the allowed values"}]"`;
 
 exports[`client-schema should throw an error if the updated date is not in the correct format 1`] = `"[{"instancePath":"/updated","schemaPath":"#/properties/updated/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
 
-exports[`client-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":10},"message":"must NOT have more than 10 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;
+exports[`client-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":12},"message":"must NOT have more than 12 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;
