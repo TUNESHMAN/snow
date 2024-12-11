@@ -802,6 +802,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
 
+      const projects = await getProjects();
+
       const projectsOptionBuilder = (project) => {
         const option = document.createElement('option');
         option.value = project.key;
@@ -824,17 +826,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  const getProjects = () => {
-    AP.request('/rest/api/3/project', {
+  async function getProjects() {
+    const response = await AP.request({
+      url: '/rest/api/3/project',
       type: 'GET',
       contentType: 'application/json',
-      success: (response) => {
-        console.log(response)
-        projects = JSON.parse(response);
-      }
-    })
-  };
+    });
+    return JSON.parse(response.body);
+  }
 
-  getProjects();
   initialiseArrays();
 });

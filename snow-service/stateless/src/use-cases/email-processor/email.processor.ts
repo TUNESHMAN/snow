@@ -26,40 +26,33 @@ export async function emailProcessorUseCase(
   logger.info(`emailing scheduled report: ${report.id}`);
 
   if (report.sendEmail) {
-    // TODO change this to be an array of userIds using Recipients
-    const reportUserIds = [report.userId];
+    const userId = report.userId;
 
-    for (const userId of reportUserIds) {
-      const emailBody = await getObject(
-        reportBucketName,
-        `${report.clientId}/${userId}/${report.id}.txt`,
-      );
+    const emailBody = await getObject(
+      reportBucketName,
+      `${report.clientId}/${userId}/${report.id}.txt`,
+    );
 
-      await deleteObject(
-        reportBucketName,
-        `${report.clientId}/${userId}/${report.id}.txt`,
-      );
+    await deleteObject(
+      reportBucketName,
+      `${report.clientId}/${userId}/${report.id}.txt`,
+    );
 
-      const emailSubject = report.emailSubject;
-      if (!emailBody) {
-        throw new ValidationError('no email body');
-      }
-
-      logger.debug(
-        `sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
-      );
-
-      if (!emailBody) {
-        throw new ValidationError('no email body');
-      }
-
-      const user = await getById<User>(
-        { pk: `CLIENT#${report.clientId}`, sk: `USER#${userId}` },
-        serviceTableName,
-      );
-
-      await sendEmail(fromEmailAddress, [user.email], emailSubject, emailBody);
+    const emailSubject = report.emailSubject;
+    if (!emailBody) {
+      throw new ValidationError('no email body');
     }
+
+    logger.debug(
+      `sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
+    );
+
+    const user = await getById<User>(
+      { pk: `CLIENT#${report.clientId}`, sk: `USER#${userId}` },
+      serviceTableName,
+    );
+
+    await sendEmail(fromEmailAddress, [user.email], emailSubject, emailBody);
   } else {
     logger.debug(
       `not sending email as sendEmail prop is ${report.sendEmail} for report ${report.id}`,
