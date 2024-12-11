@@ -362,6 +362,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Client'
+    patch:
+      summary: Update Client Details
+      tags: ['clients']
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchClient'
+      responses:
+        '200':
+          description: Client details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
 
   # feedback
   /v1/clients/{clientId}/users/{userId}/feedback/:
@@ -448,6 +470,13 @@ components:
           type: string
         type:
           type: string
+        activated:
+          type: boolean
+    PatchClient:
+      type: object
+      properties:
+        softwareKey:
+          type: string
 
     CreateReport:
       type: object
@@ -508,31 +537,6 @@ components:
           items:
             type: string
         reminderDateCron:
-          type: string
-
-    ReportAudit:
-      type: object
-      properties:
-        id:
-          type: string
-        reportId:
-          type: string
-        status:
-          type: string
-          enum:
-            - CREATED
-            - SCHEDULED
-            - PROCESSED
-            - EMAILED
-            - AMENDED
-            - DELETED
-        created:
-          type: string
-          format: date-time
-        updated:
-          type: string
-          format: date-time
-        type:
           type: string
 
     PatchUser:
