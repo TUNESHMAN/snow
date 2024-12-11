@@ -8,26 +8,6 @@ servers:
   - url: https://api.develop.snow.leightonlabs.com/
 
 paths:
-  # projects
-  /v1/clients/{clientId}/projects/:
-    get:
-      summary: List Projects
-      tags: ['projects']
-      parameters:
-        - in: path
-          name: clientId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: List of projects
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Project'
 
   # reports
   /v1/clients/{clientId}/reports/:
@@ -441,21 +421,6 @@ paths:
 
 components:
   schemas:
-    Project:
-      type: object
-      properties:
-        id:
-          type: string
-        key:
-          type: string
-        name:
-          type: string
-        self:
-          type: string
-        avatarUrls:
-          type: array
-          items:
-            type: string
 
     Client:
       type: object
