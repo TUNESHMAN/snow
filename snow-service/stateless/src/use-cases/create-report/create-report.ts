@@ -62,6 +62,11 @@ export const createReport = async (report: Report, clientId: string) => {
     TTL: ttl,
   };
 
+
+  logger.debug(`test skip email value ${skipEmail}`,);
+  logger.debug(`test stage ${stage}`,);
+  logger.debug(`test skip email value ${process.env?.skipEmail ?? 'undefined'}`,);
+
   logger.debug(
     `test response ${JSON.stringify(newReport)}`,
   );
