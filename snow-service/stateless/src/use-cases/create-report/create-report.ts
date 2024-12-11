@@ -63,7 +63,7 @@ export const createReport = async (report: Report, clientId: string) => {
   };
 
   logger.debug(
-    `test response ${newReport}`,
+    `test response ${JSON.stringify(newReport)}`,
   );
 
   schemaValidator(reportSchema, newReport);
