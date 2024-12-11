@@ -1,9 +1,23 @@
 {{!< main}}
-<div class="aui-page-panel main-panel ltn-page">
-  <div class="aui-page-panel-inner">
-    <section class="aui-page-panel-item">
-      <div class="aui-group">
-       <p>Placeholder</p>
+<div class='aui-page-panel main-panel ltn-page'>
+  <div class='aui-page-panel-inner'>
+    <section class='aui-page-panel-item'>
+      <div class='aui-group'>
+        <div class='no-reports'>
+          <img
+            src='/images/no-validation-logo.svg'
+            alt='logo showing access denied without entering software key'
+          />
+          <h2 class='ltn-margin-1p5-0-2-0'>Looks like you don't have access to
+            this page yet!</h2>
+          <p class='ltn-margin-0-0-2-0'>
+            Please speak to your admin if you think this is incorrect.
+          </p>
+          <button
+            class='aui-button aui-button-primary'
+            id='open-software-key-dialog'
+          >Enter software key</button>
+        </div>
       </div>
     </section>
   </div>
