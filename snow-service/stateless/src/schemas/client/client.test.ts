@@ -14,6 +14,8 @@ let client: Client = {
   updated: '2024-10-21T12:00:00Z',
   type: Entity.Client,
   key: 'TESTPROJECT',
+  activated: true,
+  softwareKey: 'd8ee668b-220f-4207-96bb-e5baaa6319ef',
 };
 
 describe('client-schema', () => {
@@ -117,6 +119,32 @@ describe('client-schema', () => {
     const badBody = {
       ...client,
       type: 'SOMETHING',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the softwareKey is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...client,
+      softwareKey: 'test',
+    };
+
+    // act / assert
+    expect(() =>
+      schemaValidator(schema, badBody),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  it('should throw an error if the activated property is not in the correct format', () => {
+    // arrange
+    const badBody = {
+      ...client,
+      activated: 'test',
     };
 
     // act / assert

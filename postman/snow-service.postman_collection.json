@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "6ef7be9b-4e82-4f99-9da8-47ff720133a5",
+    "_postman_id": "f201938d-4228-4d81-8dd8-0386f68b615b",
     "name": "snow-service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "752706"
@@ -16,12 +16,8 @@
             "header": [],
             "url": {
               "raw": "{{url}}/health",
-              "host": [
-                "{{url}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{url}}"],
+              "path": ["health"]
             }
           },
           "response": []
@@ -47,9 +43,7 @@
             },
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -67,9 +61,7 @@
             "header": [],
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -99,9 +91,7 @@
             },
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/c7445fa1-f8a9-45a4-bbbc-73ec06a23ca0",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -120,9 +110,7 @@
             "header": [],
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/4a27d3df-7115-4760-bdeb-878cf07eda9d",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -155,9 +143,7 @@
             },
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -175,9 +161,7 @@
             "header": [],
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -195,9 +179,7 @@
             "header": [],
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -225,9 +207,7 @@
             },
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -251,9 +231,7 @@
             "header": [],
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -280,9 +258,7 @@
             },
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -309,9 +285,7 @@
             },
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -330,9 +304,7 @@
             "header": [],
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -351,9 +323,7 @@
             "header": [],
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/8b41ce5e-b485-4d0d-9988-27653359c495",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -377,9 +347,7 @@
             "header": [],
             "url": {
               "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/communication-preferences",
-              "host": [
-                "{{url}}"
-              ],
+              "host": ["{{url}}"],
               "path": [
                 "v1",
                 "clients",
@@ -398,7 +366,30 @@
     },
     {
       "name": "clients",
-      "item": []
+      "item": [
+        {
+          "name": "Update Client",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"softwareKey\" : \"92fbdcaa-0667-4021-abc8-bfdccaa5f00a\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+              "host": ["{{url}}"],
+              "path": ["v1", "clients", "d7c6269c-ce8e-35c3-8860-9b5dccf82f15"]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
@@ -407,9 +398,7 @@
       "script": {
         "type": "text/javascript",
         "packages": {},
-        "exec": [
-          ""
-        ]
+        "exec": [""]
       }
     },
     {
@@ -417,9 +406,7 @@
       "script": {
         "type": "text/javascript",
         "packages": {},
-        "exec": [
-          ""
-        ]
+        "exec": [""]
       }
     }
   ],
