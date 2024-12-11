@@ -52,6 +52,8 @@ function validateApiSoftwareKey(devMode: boolean): RequestHandler {
       return next(new ForbiddenError('Missing clientId'));
     }
 
+    logger.debug(`ClientId for validateApiSoftwareKey: ${clientId}`);
+
     if (devMode) {
       logger.debug(`Development mode: no software key check`);
       return next();
@@ -63,8 +65,10 @@ function validateApiSoftwareKey(devMode: boolean): RequestHandler {
         serviceTableName,
       );
 
-      if (!clientRecord || clientRecord.activated === false) {
-        return next(new ForbiddenError('Software key not validated'));
+      if (clientRecord.activated === false) {
+        return next(
+          new ForbiddenError('Software key not validated for API request'),
+        );
       }
 
       logger.debug(
@@ -91,14 +95,19 @@ function validateClientSoftwareKey(
       return next();
     }
 
+    logger.debug(`ClientId for validateClientSoftwareKey: ${clientId}`);
+
     try {
       const clientRecord = await getById<Client>(
         { pk: `CLIENT#${clientId}`, sk: '#CLIENT' },
         serviceTableName,
       );
 
-      if (!clientRecord || clientRecord.activated === false) {
-        res.redirect('/validate-software');
+      if (clientRecord.activated === false) {
+        logger.debug(
+          `Client: ${JSON.stringify(clientRecord)} software not validated for client`,
+        );
+        return res.redirect('/validate-software');
       }
 
       logger.debug(
@@ -172,8 +181,14 @@ export default function routes(app: Express, addon: AddOn) {
   app.get(
     '/reports',
     addon.authenticate(),
+    (req: JiraRequest, res: Response, next: NextFunction) => {
+      validateClientSoftwareKey(developmentMode, req.context?.clientKey)(
+        req,
+        res,
+        next,
+      );
+    },
     (req: JiraRequest, res: Response) => {
-      validateClientSoftwareKey(developmentMode, req.context?.clientKey);
       res.render('reports.hbs', {
         title: 'Reports',
         reportsActive: true,
@@ -184,8 +199,14 @@ export default function routes(app: Express, addon: AddOn) {
   app.get(
     '/recipients',
     addon.authenticate(),
+    (req: JiraRequest, res: Response, next: NextFunction) => {
+      validateClientSoftwareKey(developmentMode, req.context?.clientKey)(
+        req,
+        res,
+        next,
+      );
+    },
     (req: JiraRequest, res: Response) => {
-      validateClientSoftwareKey(developmentMode, req.context?.clientKey);
       res.render('recipients.hbs', {
         title: 'Recipients',
         recipientsActive: true,
@@ -193,19 +214,42 @@ export default function routes(app: Express, addon: AddOn) {
     },
   );
 
-  app.get('/roles', addon.authenticate(), (req: JiraRequest, res: Response) => {
-    validateClientSoftwareKey(developmentMode, req.context?.clientKey);
-    res.render('roles.hbs', {
-      title: 'Roles',
-      rolesActive: true,
+  app.get('/validate-software', (req: JiraRequest, res: Response) => {
+    res.render('validate-software.hbs', {
+      title: 'Software License',
+      validateSoftwareActive: true,
     });
   });
 
   app.get(
+    '/roles',
+    addon.authenticate(),
+    (req: JiraRequest, res: Response, next: NextFunction) => {
+      validateClientSoftwareKey(developmentMode, req.context?.clientKey)(
+        req,
+        res,
+        next,
+      );
+    },
+    (req: JiraRequest, res: Response) => {
+      res.render('roles.hbs', {
+        title: 'Roles',
+        rolesActive: true,
+      });
+    },
+  );
+
+  app.get(
     '/reports/create',
     addon.authenticate(),
+    (req: JiraRequest, res: Response, next: NextFunction) => {
+      validateClientSoftwareKey(developmentMode, req.context?.clientKey)(
+        req,
+        res,
+        next,
+      );
+    },
     (req: JiraRequest, res: Response) => {
-      validateClientSoftwareKey(developmentMode, req.context?.clientKey);
       res.render('report.hbs');
     },
   );
