@@ -21,8 +21,8 @@ export const createReport = async (report: Report, clientId: string) => {
 
   const skipEmail =
     process.env.skipEmail &&
-    process.env.skipEmail === 'true' &&
-    ![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage)
+      process.env.skipEmail === 'true' &&
+      ![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage)
       ? true
       : false;
 
@@ -61,6 +61,10 @@ export const createReport = async (report: Report, clientId: string) => {
     projectIds: report.projectIds,
     TTL: ttl,
   };
+
+  logger.debug(
+    `test response ${newReport}`,
+  );
 
   schemaValidator(reportSchema, newReport);
 
