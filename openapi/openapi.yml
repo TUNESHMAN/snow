@@ -468,8 +468,6 @@ components:
           type: string
         updated:
           type: string
-        type:
-          type: string
         activated:
           type: boolean
     PatchClient:
