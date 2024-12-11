@@ -1,9 +1,10 @@
 {
 	"info": {
-	  "_postman_id": "6ef7be9b-4e82-4f99-9da8-47ff720133a5",
-		"name": "snow-service",
+		"_postman_id": "8fe1db0d-0a46-49a6-bf8a-3c1fe543e703",
+		"name": "snow-service Copy",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-	  "_exporter_id": "752706"
+		"_exporter_id": "9050563",
+		"_collection_link": "https://tanu-kandpal-1992.postman.co/workspace/c2aeceea-d0fb-40c0-b99e-084a19df0c5b/collection/9050563-8fe1db0d-0a46-49a6-bf8a-3c1fe543e703?action=share&source=collection_link&creator=9050563"
 	},
 	"item": [
 		{
@@ -89,14 +90,14 @@
 							}
 						},
 						"url": {
-				"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
+							"raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"v1",
 								"clients",
-				  "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+								"d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
 								"roles"
 							]
 						}
@@ -569,7 +570,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"],\n  \"sendEmail\": \"false\"\n}",
+							"raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"],\n  \"sendEmail\": false\n}",
 							"options": {
 								"raw": {
 									"language": "json"

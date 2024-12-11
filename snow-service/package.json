@@ -24,7 +24,7 @@
     "test:pipeline:int": "REGION=eu-west-2 POWERTOOLS_DEV=true jest --config ./jest.config.int.js --silent --detectOpenHandles --runInBand",
     "test:pipeline:integration": "REGION=eu-west-2 POWERTOOLS_DEV=true jest --config ./jest.config.integration.js --silent --detectOpenHandles --runInBand",
     "test:pipeline:e2e": "REGION=eu-west-2 POWERTOOLS_DEV=true jest --config ./jest.config.e2e.js --silent --detectOpenHandles --runInBand --passWithNoTests",
-    "test:newman": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') && newman run ../postman/snow-service.postman_collection.json --env-var url=https://api-${STAGE}.develop.snow.leightonlabs.com --env-var skipEmail=true",
+    "test:newman": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') && newman run ../postman/snow-service.postman_collection.json --env-var url=https://api-${STAGE}.develop.snow.leightonlabs.com",
     "test:newman:pipeline": "newman run ../postman/snow-service.postman_collection.json --env-var url=${API_ENDPOINT}",
     "test:client": "jest --config ./jest.config.client.js",
     "test:client:watch": "jest --config ./jest.config.client.js --watch",
