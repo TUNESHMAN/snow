@@ -820,3 +820,6 @@ document.addEventListener('DOMContentLoaded', function () {
   };
   initialiseArrays();
 });
+
+module.exports = {openDeleteReportDialog};
+
