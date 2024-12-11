@@ -1,6 +1,6 @@
 import { getById } from '@adapters/secondary/database-adapter';
 import { config } from '@config';
-import { Client } from '@dto/client';
+import { Client, ClientResult, PatchClient } from '@dto/client';
 import { Project } from '@dto/jira';
 import { Report, ReportResult } from '@dto/report';
 import { RoleType, RoleTypeResult } from '@dto/role-type';
@@ -19,6 +19,7 @@ import { getReport } from '@use-cases/get-report';
 import { listReports } from '@use-cases/list-reports';
 import { listRoles } from '@use-cases/list-roles';
 import { listUsers } from '@use-cases/list-users';
+import { updateClient } from '@use-cases/update-client';
 import { updateReport } from '@use-cases/update-report';
 import { updateRole } from '@use-cases/update-role';
 import { updateUser } from '@use-cases/update-user';
@@ -767,6 +768,41 @@ export default function routes(app: Express, addon: AddOn) {
           }
         },
       );
+    },
+  );
+
+  app.patch(
+    '/v1/clients/:clientId',
+    addTokenCheck(addon, developmentMode),
+    validateClientId(developmentMode),
+    async (req: JiraRequest, res: Response) => {
+      try {
+        if (!req.body) {
+          throw new ValidationError('Invalid payload');
+        }
+
+        const { clientId } = req.params;
+
+        if (!clientId) {
+          throw new ValidationError('Missing clientId');
+        }
+
+        const updatedClient = req.body as PatchClient;
+
+        const updated = await updateClient(clientId, updatedClient);
+
+        const result: ClientResult = {
+          id: updated.id,
+          created: updated.created,
+          updated: updated.updated,
+          activated: updated.activated,
+          baseUrl: updated.baseUrl,
+        };
+
+        res.status(200).send(result);
+      } catch (error) {
+        serviceErrorHandler(error, res);
+      }
     },
   );
 }
