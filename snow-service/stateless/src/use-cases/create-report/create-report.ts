@@ -15,8 +15,6 @@ export const createReport = async (report: Report, clientId: string) => {
   const reportId = uuid();
   const createdDate = getISOString();
 
-  const skipEmail = process.env.SKIP_EMAIL && process.env.SKIP_EMAIL === 'true' ? true : false;
-
   if (!report.projectIds.length) {
     throw new ValidationError(`there must be at least 1 project id provided`);
   }
@@ -44,7 +42,7 @@ export const createReport = async (report: Report, clientId: string) => {
     type: Entity.Report,
     created: createdDate,
     updated: createdDate,
-    sendEmail: skipEmail ? false : true,
+    sendEmail: report.sendEmail ?? true,
     roleTypeId: report.roleTypeId,
     userId: report.userId,
     clientId: clientId,
@@ -52,14 +50,6 @@ export const createReport = async (report: Report, clientId: string) => {
     projectIds: report.projectIds,
     TTL: ttl,
   };
-
-
-  logger.debug(`skip email value ${skipEmail}`,);
-  logger.debug(`test skip email value ${process.env.SKIP_EMAIL ?? 'undefined'}`,);
-
-  logger.debug(
-    `test response ${JSON.stringify(newReport)}`,
-  );
 
   schemaValidator(reportSchema, newReport);
 

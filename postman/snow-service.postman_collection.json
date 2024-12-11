@@ -569,7 +569,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"]\n}",
+							"raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"],\n  \"sendEmail\": \"false\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
