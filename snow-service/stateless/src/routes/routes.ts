@@ -164,7 +164,7 @@ export default function routes(app: Express, addon: AddOn) {
           reminderDate: report.reminderDate,
           reminderDateCron: report.reminderDateCron,
           roleTypeId: report.roleTypeId,
-          userId: report.userId
+          userId: report.userId,
         };
 
         res.send(result);
