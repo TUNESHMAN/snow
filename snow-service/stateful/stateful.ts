@@ -131,6 +131,15 @@ export class SnowStatefulStack extends cdk.Stack {
       stream: dynamodb.StreamViewType.NEW_AND_OLD_IMAGES,
     });
 
+    if (![
+      Stage.staging,
+      Stage.prod,
+      Stage.test,
+      Stage.develop,
+    ].includes(stage)) {
+      this.addonTable.node.addDependency(deployment as s3Deploy.BucketDeployment);
+    }
+
     this.forgeTable = new dynamodb.Table(this, 'ForgeTable', {
       tableName: forgeTableName,
       partitionKey: {
@@ -143,6 +152,7 @@ export class SnowStatefulStack extends cdk.Stack {
       removalPolicy: getRemovalPolicyFromStage(stage),
       pointInTimeRecovery: true,
     });
+
 
     this.installationTable = new dynamodb.Table(this, 'InstallationTable', {
       tableName: installationTableName,
