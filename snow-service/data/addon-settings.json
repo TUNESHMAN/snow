@@ -1,0 +1,16 @@
+{
+  "Item": {
+    "clientKey": {
+      "S": "c4d6269c-ce8e-23c3-8860-8c6dccf82f26"
+    },
+    "key": {
+      "S": "clientInfo"
+    },
+    "createdAt": {
+      "N": "1733984703676"
+    },
+    "val": {
+      "S": "{\"key\":\"SNOW-tests\",\"clientKey\":\"c4d6269c-ce8e-23c3-8860-8c6dccf82f26\",\"oauthClientId\":\"test\",\"publicKey\":\"test\",\"sharedSecret\":\"test\",\"serverVersion\":\"100277\",\"pluginsVersion\":\"1001.0.0-SNAPSHOT\",\"baseUrl\":\"https://snow-test.atlassian.net\",\"displayUrl\":\"https://snow-test.atlassian.net\",\"productType\":\"jira\",\"description\":\"Atlassian JIRA at https://snow-test.atlassian.net \",\"eventType\":\"installed\",\"displayUrlServicedeskHelpCenter\":\"https://snow-test.atlassian.net\"}"
+    }
+  }
+}

@@ -3,10 +3,11 @@ import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 
 import { Aspects } from 'aws-cdk-lib';
+import * as s3Deploy from 'aws-cdk-lib/aws-s3-deployment';
 import { AwsSolutionsChecks } from 'cdk-nag';
 import { Construct } from 'constructs';
 import { addTagsToStack, RequiredTagsChecker, Tags } from '../aspects';
-import { requiredTags } from '../types';
+import { requiredTags, Stage } from '../types';
 import { getRemovalPolicyFromStage } from '../utils';
 
 export interface SnowStatefulStackProps extends cdk.StackProps {
@@ -18,7 +19,8 @@ export interface SnowStatefulStackProps extends cdk.StackProps {
     reportBucketName: string;
   };
   shared: {
-    stage: string;
+    stage: Stage;
+    dataPath?: string
   };
 }
 
@@ -33,7 +35,7 @@ export class SnowStatefulStack extends cdk.Stack {
     super(scope, id, props);
 
     const {
-      shared: { stage },
+      shared: { stage, dataPath },
       stateful: {
         addonTableName,
         forgeTableName,
@@ -76,8 +78,47 @@ export class SnowStatefulStack extends cdk.Stack {
       enabled: true,
       expiration: cdk.Duration.days(7),
     });
+    let importSource;
+    let deployment;
+
+    if (![
+      Stage.staging,
+      Stage.prod,
+      Stage.test,
+      Stage.develop,
+    ].includes(stage)) {
+      if (!dataPath) {
+        throw new Error('dataPath is required when son ephemeral environment');
+      }
+
+      const bucket = new s3.Bucket(this, 'Bucket', {
+        bucketName: `${reportBucketName}-deployment`,
+        autoDeleteObjects: true,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      });
+
+      // create the deployment of the local json files into s3 for the table import
+      deployment = new s3Deploy.BucketDeployment(this, 'BucketDeployment', {
+        sources: [s3Deploy.Source.asset(dataPath)],
+        destinationBucket: bucket,
+      });
+
+      importSource = {
+        bucket,
+        inputFormat: dynamodb.InputFormat.dynamoDBJson(),
+        compressionType: dynamodb.InputCompressionType.NONE,
+      };
+
+      deployment.node.addDependency(bucket);
+    }
 
     this.addonTable = new dynamodb.Table(this, 'TenantTable', {
+      importSource: ![
+        Stage.staging,
+        Stage.prod,
+        Stage.test,
+        Stage.develop,
+      ].includes(stage) ? importSource : undefined,
       tableName: addonTableName,
       partitionKey: { name: 'clientKey', type: dynamodb.AttributeType.STRING },
       sortKey: { name: 'key', type: dynamodb.AttributeType.STRING },

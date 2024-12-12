@@ -1,3 +1,4 @@
+import path from 'path';
 import { Region, Stage } from '../types';
 
 export interface EnvironmentConfig {
@@ -15,6 +16,7 @@ export interface EnvironmentConfig {
       fromEmailAddress: string;
     };
     atlassianAuthorizationUrl: string;
+    dataPath?: string;
   };
   env: {
     account: string;
@@ -202,6 +204,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
+          dataPath: path.join(__dirname, '../data/'),
         },
         stateless: {
           api: {
