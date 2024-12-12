@@ -9,7 +9,7 @@ const enterSoftwareKeyDialogHTML = `
       >
         <form id='software-key-form' class='aui top-label' style='flex: 1' novalidate>
           <div class="ltn-software-key">
-            <label for="software-key" clas="ltn-software-label">Software key</label>
+            <label for="software-key" class="ltn-software-label">Software key</label>
             <input type="text" id="software-key" name="software-key" class="text full-width-field" required>
           </div>
           <div class="ltn-software-btn-grp">
@@ -34,29 +34,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const dialog = AJS.dialog2('#software-key-dialog');
     dialog.show();
 
-    document
-      .getElementById('software-key-cancel')
-      .addEventListener('click', function () {
-        dialog.remove();
-        dialog.hide();
-      });
-
-    document
-      .getElementById('software-key-form')
-      .addEventListener('submit', function (event) {
-        event.preventDefault();
-        const form = this;
-        const softwareKey = document.getElementById('software-key').value;
-        if (softwareKey) {
-          console.log('Software key:', softwareKey);
-          form.reset();
-          submitSoftwareKey(softwareKey);
+    if (document.getElementById('software-key-cancel')) {
+      document
+        .getElementById('software-key-cancel')
+        .addEventListener('click', function () {
           dialog.remove();
           dialog.hide();
-        } else {
-          alert('Software key is required');
-        }
-      });
+        });
+    }
+
+    if (document.getElementById('software-key-form')) {
+      document
+        .getElementById('software-key-form')
+        .addEventListener('submit', function (event) {
+          event.preventDefault();
+          const form = this;
+          const softwareKey = document.getElementById('software-key').value;
+          if (softwareKey) {
+            console.log('Software key:', softwareKey);
+            form.reset();
+            submitSoftwareKey(softwareKey);
+            dialog.remove();
+            dialog.hide();
+          } else {
+            AJS.flag({
+              type: 'error',
+              body: 'No software key provided',
+              close: 'auto',
+              duration: 5000,
+            });
+            form.reset();
+            dialog.remove();
+            dialog.hide();
+          }
+        });
+    }
   }
 
   function jwtDecode(t) {
@@ -84,9 +96,18 @@ document.addEventListener('DOMContentLoaded', () => {
           softwareKey: softwareKey,
         }),
         dataType: 'json',
-      }).done(() => {
-        AP.navigator.reload();
-      });
+      })
+        .done(() => {
+          AP.navigator.reload();
+        })
+        .fail(() => {
+          AJS.flag({
+            type: 'error',
+            body: 'Failed to validate software key',
+            close: 'auto',
+            duration: 5000,
+          });
+        });
     });
   }
   document
