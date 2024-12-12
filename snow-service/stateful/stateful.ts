@@ -20,7 +20,7 @@ export interface SnowStatefulStackProps extends cdk.StackProps {
   };
   shared: {
     stage: Stage;
-    dataPath?: string
+    dataPath?: string;
   };
 }
 
@@ -105,7 +105,6 @@ export class SnowStatefulStack extends cdk.Stack {
       pointInTimeRecovery: true,
     });
 
-
     this.installationTable = new dynamodb.Table(this, 'InstallationTable', {
       tableName: installationTableName,
       partitionKey: {
@@ -118,13 +117,9 @@ export class SnowStatefulStack extends cdk.Stack {
       pointInTimeRecovery: true,
     });
 
-
-    if (![
-      Stage.staging,
-      Stage.prod,
-      Stage.test,
-      Stage.develop,
-    ].includes(stage)) {
+    if (
+      ![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage)
+    ) {
       if (!dataPath) {
         throw new Error('dataPath is required when son ephemeral environment');
       }
@@ -158,7 +153,9 @@ export class SnowStatefulStack extends cdk.Stack {
         Stage.prod,
         Stage.test,
         Stage.develop,
-      ].includes(stage) ? importSource : undefined,
+      ].includes(stage)
+        ? importSource
+        : undefined,
       tableName: serviceTableName,
       partitionKey: {
         name: 'pk',
@@ -189,44 +186,36 @@ export class SnowStatefulStack extends cdk.Stack {
       projectionType: dynamodb.ProjectionType.ALL,
     });
 
-    if (![
-      Stage.staging,
-      Stage.prod,
-      Stage.test,
-      Stage.develop,
-    ].includes(stage)) {
-      this.serviceTable.node.addDependency(deployment as s3Deploy.BucketDeployment);
+    if (
+      ![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage)
+    ) {
+      this.serviceTable.node.addDependency(
+        deployment as s3Deploy.BucketDeployment,
+      );
     }
-
 
     addTagsToStack(this, tags);
 
     Aspects.of(this).add(new AwsSolutionsChecks({ verbose: true }));
     cdk.Aspects.of(this).add(new RequiredTagsChecker(requiredTags));
 
-    if (![
-      Stage.staging,
-      Stage.prod,
-      Stage.test,
-      Stage.develop,
-    ].includes(stage)) {
+    if (
+      ![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage)
+    ) {
       NagSuppressions.addStackSuppressions(this, [
         {
           id: 'AwsSolutions-IAM5',
-          reason:
-            'Dont check on s3 deployment bucket installation role',
+          reason: 'Dont check on s3 deployment bucket installation role',
         },
         {
           id: 'AwsSolutions-IAM4',
-          reason:
-            'Dont check on s3 deployment bucket installation role',
+          reason: 'Dont check on s3 deployment bucket installation role',
         },
         {
           id: 'AwsSolutions-L1',
-          reason:
-            'Dont check on s3 deployment bucket installation role',
+          reason: 'Dont check on s3 deployment bucket installation role',
         },
-      ])
+      ]);
     }
   }
 }
