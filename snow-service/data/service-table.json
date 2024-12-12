@@ -7,7 +7,7 @@
       "S": "#CLIENT"
     },
     "baseUrl": {
-      "S": "https://snow-develop.atlassian.net"
+      "S": "https://snow-test.atlassian.net"
     },
     "created": {
       "S": "2024-12-06T10:14:13.971Z"
@@ -26,6 +26,12 @@
     },
     "type": {
       "S": "CLIENT"
+    },
+    "softwareKey": {
+      "S": "2cb7b91a-5e4f-4552-bc1a-bd5332e8bcd3"
+    },
+    "activated": {
+      "B": true
     },
     "updated": {
       "S": "2024-12-06T10:14:13.971Z"

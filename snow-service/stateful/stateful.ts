@@ -4,7 +4,7 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 
 import { Aspects } from 'aws-cdk-lib';
 import * as s3Deploy from 'aws-cdk-lib/aws-s3-deployment';
-import { AwsSolutionsChecks } from 'cdk-nag';
+import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
 import { addTagsToStack, RequiredTagsChecker, Tags } from '../aspects';
 import { requiredTags, Stage } from '../types';
@@ -200,14 +200,33 @@ export class SnowStatefulStack extends cdk.Stack {
 
 
     addTagsToStack(this, tags);
-    if ([
+
+    Aspects.of(this).add(new AwsSolutionsChecks({ verbose: true }));
+    cdk.Aspects.of(this).add(new RequiredTagsChecker(requiredTags));
+
+    if (![
       Stage.staging,
       Stage.prod,
       Stage.test,
       Stage.develop,
     ].includes(stage)) {
-      Aspects.of(this).add(new AwsSolutionsChecks({ verbose: true }));
+      NagSuppressions.addStackSuppressions(this, [
+        {
+          id: 'AwsSolutions-IAM5',
+          reason:
+            'Dont check on s3 deployment bucket installation role',
+        },
+        {
+          id: 'AwsSolutions-IAM4',
+          reason:
+            'Dont check on s3 deployment bucket installation role',
+        },
+        {
+          id: 'AwsSolutions-L1',
+          reason:
+            'Dont check on s3 deployment bucket installation role',
+        },
+      ])
     }
-    cdk.Aspects.of(this).add(new RequiredTagsChecker(requiredTags));
   }
 }
