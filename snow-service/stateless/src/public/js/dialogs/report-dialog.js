@@ -122,7 +122,7 @@ const reportFormHTML = `
               </div>
               <div>
                 <button id="dialog-cancel" class="aui-button">Cancel</button>
-                <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
+                <button id="dialog-submit" class="aui-button aui-button-primary" type="submit" disabled>
                   {{buttonLabel}}
                 </button>
               </div>
@@ -232,25 +232,25 @@ document.addEventListener('DOMContentLoaded', function () {
     // Set template props based on whether we are editing or creating
     const dialogTemplateProps = !reportData
       ? {
-        title: 'Create Report',
-        buttonLabel: 'Submit Report',
-        editMode: false,
-        dateToday,
-      }
-      : makeCopy
-        ? {
-          title: 'Copy Report',
+          title: 'Create Report',
           buttonLabel: 'Submit Report',
           editMode: false,
-        }
-        : {
-          title: 'Edit Report',
-          buttonLabel: 'Update Report',
-          editMode: true,
-          reportId: reportData.id,
-          deleteLabel: 'Delete Report',
           dateToday,
-        };
+        }
+      : makeCopy
+        ? {
+            title: 'Copy Report',
+            buttonLabel: 'Submit Report',
+            editMode: false,
+          }
+        : {
+            title: 'Edit Report',
+            buttonLabel: 'Update Report',
+            editMode: true,
+            reportId: reportData.id,
+            deleteLabel: 'Delete Report',
+            dateToday,
+          };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
@@ -784,6 +784,13 @@ document.addEventListener('DOMContentLoaded', function () {
         `/v1/clients/${decodedToken.payload.iss}/users`,
         token,
       );
+      const submitButton = document.getElementById('open-create-report-dialog');
+      if (recipients.length > 0) {
+        submitButton.disabled = false;
+      } else {
+        submitButton.disabled = true;
+      }
+
       const recipientsOptionBuilder = (recipient) => {
         const option = document.createElement('option');
         option.value = recipient.id;
