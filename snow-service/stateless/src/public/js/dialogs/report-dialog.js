@@ -122,7 +122,7 @@ const reportFormHTML = `
               </div>
               <div>
                 <button id="dialog-cancel" class="aui-button">Cancel</button>
-                <button id="dialog-submit" class="aui-button aui-button-primary" type="submit" disabled>
+                <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
                   {{buttonLabel}}
                 </button>
               </div>
@@ -790,7 +790,6 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         submitButton.disabled = true;
       }
-
       const recipientsOptionBuilder = (recipient) => {
         const option = document.createElement('option');
         option.value = recipient.id;
