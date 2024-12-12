@@ -34,40 +34,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const dialog = AJS.dialog2('#software-key-dialog');
     dialog.show();
 
-    if (document.getElementById('software-key-cancel')) {
-      document
-        .getElementById('software-key-cancel')
-        .addEventListener('click', function () {
-          dialog.remove();
-          dialog.hide();
-        });
-    }
+    const form = document.getElementById('software-key-form');
+    const softwareKeyInput = document.getElementById('software-key');
+    const submitButton = document.getElementById('software-key-submit');
+    const updateSubmitButtonState = () => {
+      submitButton.disabled = softwareKeyInput.value.length === 0;
+    };
 
-    if (document.getElementById('software-key-form')) {
-      document
-        .getElementById('software-key-form')
-        .addEventListener('submit', function (event) {
-          event.preventDefault();
-          const form = this;
-          const softwareKey = document.getElementById('software-key').value;
-          if (softwareKey) {
-            form.reset();
-            submitSoftwareKey(softwareKey);
-            dialog.remove();
-            dialog.hide();
-          } else {
-            AJS.flag({
-              type: 'error',
-              body: 'No software key provided',
-              close: 'auto',
-              duration: 5000,
-            });
-            form.reset();
-            dialog.remove();
-            dialog.hide();
-          }
-        });
-    }
+    updateSubmitButtonState();
+    softwareKeyInput.addEventListener('input', updateSubmitButtonState);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const softwareKey = softwareKeyInput.value;
+      form.reset();
+      submitSoftwareKey(softwareKey, dialog, form);
+      updateSubmitButtonState();
+    });
+
+    document
+      .getElementById('software-key-cancel')
+      .addEventListener('click', () => {
+        form.reset();
+        dialog.hide();
+        dialog.remove();
+      });
   }
 
   function jwtDecode(t) {
@@ -79,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return token;
   }
 
-  function submitSoftwareKey(softwareKey) {
+  function submitSoftwareKey(softwareKey, dialog, form) {
     AP.context.getToken().then((token) => {
       const decodedToken = jwtDecode(token);
       const url = `/v1/clients/${decodedToken.payload.iss}`;
@@ -99,6 +90,8 @@ document.addEventListener('DOMContentLoaded', () => {
           AP.navigator.reload();
         })
         .fail(() => {
+          form.reset();
+          AJS.$('#software-key').focus();
           AJS.flag({
             type: 'error',
             body: 'Failed to validate software key',
