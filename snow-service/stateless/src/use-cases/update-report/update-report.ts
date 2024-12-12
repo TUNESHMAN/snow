@@ -1,4 +1,9 @@
-import { getById, upsert } from '@adapters/secondary/database-adapter';
+import {
+  checkClientExists,
+  checkUserAssociatedWithClient,
+  getById,
+  upsert,
+} from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { Report } from '@dto/report';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
@@ -14,6 +19,8 @@ export const updateReport = async (
   reportId: string,
   updatedReportData: Partial<Report>,
 ): Promise<Report> => {
+  await checkClientExists(clientId, serviceTableName);
+
   const report = await getById<Report>(
     {
       pk: `CLIENT#${clientId}`,
@@ -25,6 +32,12 @@ export const updateReport = async (
   if (!report) {
     throw new ResourceNotFoundError(`Report not found for id ${reportId}`);
   }
+
+  await checkUserAssociatedWithClient(
+    clientId,
+    report.userId,
+    serviceTableName,
+  );
 
   const updatedReport = { ...report, ...updatedReportData };
 

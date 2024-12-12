@@ -1,4 +1,8 @@
-import { upsert } from '@adapters/secondary/database-adapter';
+import {
+  checkClientExists,
+  checkUserAssociatedWithClient,
+  upsert,
+} from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
@@ -18,6 +22,14 @@ export const createReport = async (report: Report, clientId: string) => {
   if (!report.projectIds.length) {
     throw new ValidationError(`there must be at least 1 project id provided`);
   }
+
+  await checkClientExists(clientId, serviceTableName);
+
+  await checkUserAssociatedWithClient(
+    clientId,
+    report.userId,
+    serviceTableName,
+  );
 
   const ttl = !report.reminderDateCron
     ? Math.floor((new Date(report.reminderDate).getTime() + 60 * 1000) / 1000)

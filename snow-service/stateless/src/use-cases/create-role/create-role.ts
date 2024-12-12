@@ -1,4 +1,7 @@
-import { upsert } from '@adapters/secondary/database-adapter';
+import {
+  checkClientExists,
+  upsert,
+} from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { Entity } from '@dto/entity';
 import { ContentTag, RoleType } from '@dto/role-type';
@@ -17,6 +20,8 @@ export const createRole = async (
   const roleId = uuid();
   const createdDate = getISOString();
   const contentTags: ContentTag[] = [];
+
+  await checkClientExists(clientKey, serviceTableName);
 
   for (const contentString of role.content) {
     const contentTagKey = Object.keys(ContentTag).find(

@@ -1,4 +1,8 @@
-import { deleteItem, getById } from '@adapters/secondary/database-adapter';
+import {
+  checkClientExists,
+  deleteItem,
+  getById,
+} from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { RoleType } from '@dto/role-type';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
@@ -9,6 +13,8 @@ export const deleteRole = async (
   clientId: string,
   roleId: string,
 ): Promise<void> => {
+  await checkClientExists(clientId, serviceTableName);
+
   const role = await getById<RoleType>(
     {
       pk: `CLIENT#${clientId}`,

@@ -1,8 +1,11 @@
-import { getById, upsert } from '@adapters/secondary/database-adapter';
+import {
+  checkClientExists,
+  checkUserAssociatedWithClient,
+  upsert,
+} from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { CommsPreferences } from '@dto/communication-preferences';
 import { User } from '@dto/user';
-import { ResourceNotFoundError } from '@errors/resource-not-found';
 import { ValidationError } from '@errors/validation-error';
 import { schema as userSchema } from '@schemas/user';
 import { getISOString } from '@shared/date-utils';
@@ -14,17 +17,13 @@ export const updateUser = async (
   userId: string,
   updatedUserData: Partial<User>,
 ): Promise<User> => {
-  const user = await getById<User>(
-    {
-      pk: `CLIENT#${clientId}`,
-      sk: `USER#${userId}`,
-    },
+  await checkClientExists(clientId, serviceTableName);
+
+  const user = await checkUserAssociatedWithClient<User>(
+    clientId,
+    userId,
     serviceTableName,
   );
-
-  if (!user) {
-    throw new ResourceNotFoundError(`User not found for id ${userId}`);
-  }
 
   if (
     updatedUserData.communicationPreferences &&

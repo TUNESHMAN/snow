@@ -1,4 +1,7 @@
-import { getById } from '@adapters/secondary/database-adapter';
+import {
+  checkClientExists,
+  getById,
+} from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { Report } from '@dto/report';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
@@ -9,6 +12,8 @@ export const getReport = async (
   clientId: string,
   reportId: string,
 ): Promise<Report> => {
+  await checkClientExists(clientId, serviceTableName);
+
   const report = await getById<Report>(
     {
       pk: `CLIENT#${clientId}`,

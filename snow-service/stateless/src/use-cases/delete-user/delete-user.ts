@@ -1,4 +1,9 @@
-import { deleteItem, getById } from '@adapters/secondary/database-adapter';
+import {
+  checkClientExists,
+  checkUserAssociatedWithClient,
+  deleteItem,
+  getById,
+} from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { User } from '@dto/user';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
@@ -9,6 +14,10 @@ export const deleteUser = async (
   clientId: string,
   userId: string,
 ): Promise<void> => {
+  await checkClientExists(clientId, serviceTableName);
+
+  await checkUserAssociatedWithClient(clientId, userId, serviceTableName);
+
   const user = await getById<User>(
     {
       pk: `CLIENT#${clientId}`,
