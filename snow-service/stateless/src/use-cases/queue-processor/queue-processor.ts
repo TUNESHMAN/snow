@@ -59,153 +59,146 @@ export async function queueProcessorUseCase(
 
   const tags = role.content;
 
-  // TODO change this to be an array of userIds using Recipients
-  const reportUserIds = [report.userId];
+  const userId = report.userId;
 
-  for (const userId of reportUserIds) {
-    const user = await getById<User>(
-      { pk: `CLIENT#${report.clientId}`, sk: `USER#${userId}` },
-      serviceTableName,
-    );
-    const { jiraUserId } = user;
+  const user = await getById<User>(
+    { pk: `CLIENT#${report.clientId}`, sk: `USER#${userId}` },
+    serviceTableName,
+  );
+  const { jiraUserId } = user;
 
-    const oauthToken = await getOAuthToken(client, jiraUserId);
+  const oauthToken = await getOAuthToken(client, jiraUserId);
 
-    const reportFragments: string[] = [];
+  const reportFragments: string[] = [];
 
-    for (const projectId of report.projectIds) {
-      reportFragments.push(`<h3>${projectId}</h3>`);
-      let epicData;
-      let filteredEpicData;
-      let sprintRules = '';
-      let epicRules = '';
-      let sprintData: SprintDataResponse | undefined;
-      let filteredIssueData;
-      if (
-        [ContentTag.Status, ContentTag.Milestones].some((tag: ContentTag) =>
-          tags.includes(tag),
-        )
-      ) {
-        epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
-        filteredEpicData = filterEpicData(epicData);
+  for (const projectId of report.projectIds) {
+    reportFragments.push(`<h3>${projectId}</h3>`);
+    let epicData;
+    let filteredEpicData;
+    let sprintRules = '';
+    let epicRules = '';
+    let sprintData: SprintDataResponse | undefined;
+    let filteredIssueData;
+    if (
+      [ContentTag.Status, ContentTag.Milestones].some((tag: ContentTag) =>
+        tags.includes(tag),
+      )
+    ) {
+      epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
+      filteredEpicData = filterEpicData(epicData);
+    }
+    if (
+      [
+        ContentTag.Risks,
+        ContentTag.SprintStatus,
+        ContentTag.Dependencies,
+        ContentTag.Blockers,
+        ContentTag.Sentiment,
+      ].some((tag: ContentTag) => tags.includes(tag))
+    ) {
+      sprintData = await getPreviousSprintIssues(
+        oauthToken,
+        client,
+        projectId,
+        jiraUserId,
+      );
+      filteredIssueData = filterIssueData(sprintData.sprintIssues);
+    }
+    for (const reportContent of tags) {
+      let reportContentOutput = '';
+      switch (reportContent) {
+        case ContentTag.Status:
+          epicRules += createProjectStatusRules();
+          break;
+        case ContentTag.Milestones:
+          epicRules += createKeyMilestonesRules();
+          break;
+        case ContentTag.SprintGoal:
+          const sprintGoal = await getPreviousSprintGoal(
+            oauthToken,
+            client,
+            projectId,
+            jiraUserId,
+          );
+          sprintRules += createSprintGoalRules(
+            `Sprint Goal: ` + (sprintGoal ? sprintGoal : 'None'),
+          );
+          break;
+        case ContentTag.SprintStatus:
+          reportContentOutput += await sprintStatus(
+            {
+              issues: filteredIssueData?.map((issue) => ({
+                summary: issue.summary,
+                status: issue.status,
+              })),
+            },
+            role.name,
+            user.communicationPreferences,
+          );
+          break;
+        case ContentTag.Risks:
+          sprintRules += createIdentifiedRisksRules();
+          break;
+        case ContentTag.Dependencies:
+          sprintRules += createDependenciesRules();
+          break;
+        case ContentTag.Blockers:
+          sprintRules += createBlockersRules();
+          break;
+        case ContentTag.Sentiment:
+          sprintRules += createSentimentRules();
+          break;
+        default:
+          reportContentOutput = '';
+          break;
       }
-      if (
-        [
-          ContentTag.Risks,
-          ContentTag.SprintStatus,
-          ContentTag.Dependencies,
-          ContentTag.Blockers,
-          ContentTag.Sentiment,
-        ].some((tag: ContentTag) => tags.includes(tag))
-      ) {
-        sprintData = await getPreviousSprintIssues(
-          oauthToken,
-          client,
-          projectId,
-          jiraUserId,
+      reportFragments.push(reportContentOutput);
+    }
+    if (filteredEpicData) {
+      try {
+        reportFragments.push(
+          await commentsReports(
+            filteredEpicData,
+            epicRules,
+            role.name,
+            user.communicationPreferences,
+          ),
         );
-        filteredIssueData = filterIssueData(sprintData.sprintIssues);
-      }
-      for (const reportContent of tags) {
-        let reportContentOutput = '';
-        switch (reportContent) {
-          case ContentTag.Status:
-            epicRules += createProjectStatusRules();
-            break;
-          case ContentTag.Milestones:
-            epicRules += createKeyMilestonesRules();
-            break;
-          case ContentTag.SprintGoal:
-            const sprintGoal = await getPreviousSprintGoal(
-              oauthToken,
-              client,
-              projectId,
-              jiraUserId,
-            );
-            sprintRules += createSprintGoalRules(
-              `Sprint Goal: ` + (sprintGoal ? sprintGoal : 'None'),
-            );
-            break;
-          case ContentTag.SprintStatus:
-            reportContentOutput += await sprintStatus(
-              {
-                issues: filteredIssueData?.map((issue) => ({
-                  summary: issue.summary,
-                  status: issue.status,
-                })),
-              },
-              role.name,
-              user.communicationPreferences,
-            );
-            break;
-            break;
-          case ContentTag.Risks:
-            sprintRules += createIdentifiedRisksRules();
-            break;
-          case ContentTag.Dependencies:
-            sprintRules += createDependenciesRules();
-            break;
-          case ContentTag.Blockers:
-            sprintRules += createBlockersRules();
-            break;
-          case ContentTag.Sentiment:
-            sprintRules += createSentimentRules();
-            break;
-          default:
-            reportContentOutput = '';
-            break;
-        }
-        reportFragments.push(reportContentOutput);
-      }
-      if (filteredEpicData) {
-        try {
-          reportFragments.push(
-            await commentsReports(
-              filteredEpicData,
-              epicRules,
-              role.name,
-              user.communicationPreferences,
-            ),
-          );
-        } catch (error) {
-          logger.error(
-            `error creating report from comments using Bedrock: ${error}`,
-          );
-        }
-      }
-      if (filteredIssueData) {
-        try {
-          reportFragments.push(
-            await commentsReports(
-              filteredIssueData,
-              sprintRules,
-              role.name,
-              user.communicationPreferences,
-            ),
-          );
-        } catch (error) {
-          logger.error(
-            `error creating report from comments using Bedrock: ${error}`,
-          );
-        }
+      } catch (error) {
+        logger.error(
+          `error creating report from comments using Bedrock: ${error}`,
+        );
       }
     }
-
-    const fragmentsContent = reportFragments.join('');
-
-    const content = reportTemplate(role.name, fragmentsContent);
-
-    await putObject(
-      reportBucketName,
-      `${client.id}/${userId}/${report.id}.txt`,
-      content,
-    );
-
-    logger.info(
-      'Report added to S3:',
-      `${client.id}/${userId}/${report.id}.txt`,
-    );
+    if (filteredIssueData) {
+      try {
+        reportFragments.push(
+          await commentsReports(
+            filteredIssueData,
+            sprintRules,
+            role.name,
+            user.communicationPreferences,
+          ),
+        );
+      } catch (error) {
+        logger.error(
+          `error creating report from comments using Bedrock: ${error}`,
+        );
+      }
+    }
   }
+
+  const fragmentsContent = reportFragments.join('');
+
+  const content = reportTemplate(role.name, fragmentsContent);
+
+  await putObject(
+    reportBucketName,
+    `${client.id}/${userId}/${report.id}.txt`,
+    content,
+  );
+
+  logger.info('Report added to S3:', `${client.id}/${userId}/${report.id}.txt`);
 
   await publishMessage(emailQueueUrl, report);
 

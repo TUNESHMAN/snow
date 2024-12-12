@@ -19,6 +19,37 @@ interface KeySchema {
 
 const dynamoDb = new DynamoDBClient({});
 
+export async function checkClientExists<Client>(
+  clientId: string,
+  serviceTableName: string,
+): Promise<Client> {
+  try {
+    return await getById<Client>(
+      { pk: `CLIENT#${clientId}`, sk: '#CLIENT' }, // TODO - bug: needs to changed in a different PR to 'CLIENT#'
+      serviceTableName,
+    );
+  } catch (error) {
+    throw new ResourceNotFoundError(`Client not found with id ${clientId}`);
+  }
+}
+
+export async function checkUserAssociatedWithClient<User>(
+  clientId: string,
+  userId: string,
+  serviceTableName: string,
+): Promise<User> {
+  try {
+    return await getById<User>(
+      { pk: `CLIENT#${clientId}`, sk: `USER#${userId}` },
+      serviceTableName,
+    );
+  } catch (error) {
+    throw new ResourceNotFoundError(
+      `User ${userId} not associated with id ${clientId}`,
+    );
+  }
+}
+
 // Example usage:
 // const user: User = await getById<User>({ pk: userId, sk: optionalSortKey }, "users");
 export async function getById<T>(

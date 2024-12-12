@@ -12,16 +12,16 @@
   padding-bottom: 20px;
 }
 
-.aui-page-panel-inner {
-  /* height: 100vh !important; */
-}
-
 .main-panel .aui-page-panel-item {
   padding: 20px 40px 20px 0;
 }
 
 .ltn-margin-0-0-2-0 {
   margin: 0 0 2em 0 !important;
+}
+
+.ltn-margin-1p5-0-2-0 {
+  margin: 1.5em 0 2em 0 !important;
 }
 
 .ltn-delete-p {
@@ -175,4 +175,19 @@ td {
 
 .ltn-align-left {
   text-align: left !important;
+}
+
+.ltn-software-key {
+  display: flex;
+  flex-direction: column;
+}
+
+.ltn-software-label {
+  margin: 0 0 0.25rem 0 !important;
+}
+
+.ltn-software-btn-grp {
+  display: flex;
+  justify-content: end;
+  margin-top: 4rem;
 }

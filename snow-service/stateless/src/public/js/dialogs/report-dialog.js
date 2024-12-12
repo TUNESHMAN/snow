@@ -232,25 +232,25 @@ document.addEventListener('DOMContentLoaded', function () {
     // Set template props based on whether we are editing or creating
     const dialogTemplateProps = !reportData
       ? {
-        title: 'Create Report',
-        buttonLabel: 'Submit Report',
-        editMode: false,
-        dateToday,
-      }
-      : makeCopy
-        ? {
-          title: 'Copy Report',
+          title: 'Create Report',
           buttonLabel: 'Submit Report',
           editMode: false,
-        }
-        : {
-          title: 'Edit Report',
-          buttonLabel: 'Update Report',
-          editMode: true,
-          reportId: reportData.id,
-          deleteLabel: 'Delete Report',
           dateToday,
-        };
+        }
+      : makeCopy
+        ? {
+            title: 'Copy Report',
+            buttonLabel: 'Submit Report',
+            editMode: false,
+          }
+        : {
+            title: 'Edit Report',
+            buttonLabel: 'Update Report',
+            editMode: true,
+            reportId: reportData.id,
+            deleteLabel: 'Delete Report',
+            dateToday,
+          };
 
     // Render dialog HTML and append to the body
     const dialogHtml = dialogTemplate(dialogTemplateProps);
@@ -784,6 +784,12 @@ document.addEventListener('DOMContentLoaded', function () {
         `/v1/clients/${decodedToken.payload.iss}/users`,
         token,
       );
+      const submitButton = document.getElementById('open-create-report-dialog');
+      if (recipients.length > 0) {
+        submitButton.disabled = false;
+      } else {
+        submitButton.disabled = true;
+      }
       const recipientsOptionBuilder = (recipient) => {
         const option = document.createElement('option');
         option.value = recipient.id;
@@ -801,6 +807,8 @@ document.addEventListener('DOMContentLoaded', function () {
           console.warn('Option builder did not return an HTMLElement:', option);
         }
       });
+
+      const projects = await getProjects();
 
       const projectsOptionBuilder = (project) => {
         const option = document.createElement('option');
@@ -824,17 +832,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  const getProjects = () => {
-    AP.request('/rest/api/3/project', {
+  async function getProjects() {
+    const response = await AP.request({
+      url: '/rest/api/3/project',
       type: 'GET',
       contentType: 'application/json',
-      success: (response) => {
-        console.log(response)
-        projects = JSON.parse(response);
-      }
-    })
-  };
+    });
+    return JSON.parse(response.body);
+  }
 
-  getProjects();
   initialiseArrays();
 });

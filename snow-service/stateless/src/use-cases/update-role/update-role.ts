@@ -1,4 +1,8 @@
-import { getById, upsert } from '@adapters/secondary/database-adapter';
+import {
+  checkClientExists,
+  getById,
+  upsert,
+} from '@adapters/secondary/database-adapter';
 import { config } from '@config';
 import { ContentTag, RoleType } from '@dto/role-type';
 import { ResourceNotFoundError } from '@errors/resource-not-found';
@@ -14,6 +18,8 @@ export const updateRole = async (
   roleId: string,
   updatedRoleData: Partial<RoleType>,
 ): Promise<RoleType> => {
+  await checkClientExists(clientId, serviceTableName);
+
   const role = await getById<RoleType>(
     {
       pk: `CLIENT#${clientId}`,
