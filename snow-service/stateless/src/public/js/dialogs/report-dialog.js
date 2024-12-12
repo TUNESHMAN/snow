@@ -790,7 +790,6 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         submitButton.disabled = true;
       }
-
       const recipientsOptionBuilder = (recipient) => {
         const option = document.createElement('option');
         option.value = recipient.id;
