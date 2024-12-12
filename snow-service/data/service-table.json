@@ -31,7 +31,7 @@
       "S": "2cb7b91a-5e4f-4552-bc1a-bd5332e8bcd3"
     },
     "activated": {
-      "B": true
+      "BOOL": true
     },
     "updated": {
       "S": "2024-12-06T10:14:13.971Z"
