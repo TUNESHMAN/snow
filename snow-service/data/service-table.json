@@ -1,7 +1,7 @@
 {
   "Item": {
     "pk": {
-      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "sk": {
       "S": "#CLIENT"
@@ -13,7 +13,7 @@
       "S": "2024-12-06T10:14:13.971Z"
     },
     "id": {
-      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "key": {
       "S": "clientInfo"
@@ -41,13 +41,13 @@
 {
   "Item": {
     "pk": {
-      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "sk": {
       "S": "ROLE#2a58b07c-ab03-4199-888d-401cca567467"
     },
     "clientId": {
-      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "content": {
       "L": [
@@ -82,13 +82,13 @@
 {
   "Item": {
     "pk": {
-      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "sk": {
       "S": "ROLE#99d81e02-c751-4019-9b55-ab20c29986fe"
     },
     "clientId": {
-      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "content": {
       "L": [
@@ -120,13 +120,13 @@
 {
   "Item": {
     "pk": {
-      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "sk": {
       "S": "ROLE#ae25979c-f0a1-4162-bed1-2866770f255d"
     },
     "clientId": {
-      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "content": {
       "L": [
@@ -158,13 +158,13 @@
 {
   "Item": {
     "pk": {
-      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "sk": {
       "S": "ROLE#dd4358c4-3d14-4fd0-a89d-80689148d6c1"
     },
     "clientId": {
-      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "content": {
       "L": [
@@ -193,13 +193,13 @@
 {
   "Item": {
     "pk": {
-      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "sk": {
       "S": "ROLE#ff477884-f1a6-4594-a0a7-20c858d0278d"
     },
     "clientId": {
-      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
     },
     "content": {
       "L": [
