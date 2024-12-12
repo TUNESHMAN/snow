@@ -121,11 +121,11 @@ export class SnowStatefulStack extends cdk.Stack {
       ![Stage.staging, Stage.prod, Stage.test, Stage.develop].includes(stage)
     ) {
       if (!dataPath) {
-        throw new Error('dataPath is required when son ephemeral environment');
+        throw new Error('dataPath is required when on ephemeral environments');
       }
 
-      const bucket = new s3.Bucket(this, 'Bucket', {
-        bucketName: `${reportBucketName}-deployment`,
+      const dataBucket = new s3.Bucket(this, 'DataBucket', {
+        bucketName: `${reportBucketName}-data-bucket`,
         autoDeleteObjects: true,
         removalPolicy: cdk.RemovalPolicy.DESTROY,
         objectOwnership: s3.ObjectOwnership.OBJECT_WRITER,
@@ -133,18 +133,18 @@ export class SnowStatefulStack extends cdk.Stack {
         serverAccessLogsBucket: reportsAccessLogsBucket,
       });
 
-      deployment = new s3Deploy.BucketDeployment(this, 'BucketDeployment', {
+      deployment = new s3Deploy.BucketDeployment(this, 'DataBucketDeployment', {
         sources: [s3Deploy.Source.asset(dataPath)],
-        destinationBucket: bucket,
+        destinationBucket: dataBucket,
       });
 
       importSource = {
-        bucket,
+        bucket: dataBucket,
         inputFormat: dynamodb.InputFormat.dynamoDBJson(),
         compressionType: dynamodb.InputCompressionType.NONE,
       };
 
-      deployment.node.addDependency(bucket);
+      deployment.node.addDependency(dataBucket);
     }
 
     this.serviceTable = new dynamodb.Table(this, 'ServiceTable', {
