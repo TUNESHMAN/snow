@@ -225,3 +225,47 @@
     }
   }
 }
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "sk": {
+      "S": "USER#099457eb-cd21-42a9-ae5a-54b66676d86b"
+    },
+    "clientId": {
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "communicationPreferences": {
+      "L": [
+        {
+          "S": "formal"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-10T15:38:14.020Z"
+    },
+    "email": {
+      "S": "test@leighton.com"
+    },
+    "firstName": {
+      "S": "Test"
+    },
+    "id": {
+      "S": "099457eb-cd21-42a9-ae5a-54b66676d86b"
+    },
+    "jiraUserId": {
+      "S": "723020:540ba3ca-0ba6-4f0e-9365-7a40a37b7cdb"
+    },
+    "surname": {
+      "S": "DontDeleteMe"
+    },
+    "type": {
+      "S": "USER"
+    },
+    "updated": {
+      "S": "2024-12-10T15:38:14.020Z"
+    }
+  }
+}
