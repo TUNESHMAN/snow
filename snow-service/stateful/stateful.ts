@@ -95,9 +95,11 @@ export class SnowStatefulStack extends cdk.Stack {
         bucketName: `${reportBucketName}-deployment`,
         autoDeleteObjects: true,
         removalPolicy: cdk.RemovalPolicy.DESTROY,
+        objectOwnership: s3.ObjectOwnership.OBJECT_WRITER,
+        enforceSSL: true,
+        serverAccessLogsBucket: reportsAccessLogsBucket,
       });
 
-      // create the deployment of the local json files into s3 for the table import
       deployment = new s3Deploy.BucketDeployment(this, 'BucketDeployment', {
         sources: [s3Deploy.Source.asset(dataPath)],
         destinationBucket: bucket,
