@@ -54,7 +54,7 @@ export const createReport = async (report: Report, clientId: string) => {
     type: Entity.Report,
     created: createdDate,
     updated: createdDate,
-    sendEmail: true,
+    sendEmail: report.sendEmail ?? true,
     roleTypeId: report.roleTypeId,
     userId: report.userId,
     clientId: clientId,

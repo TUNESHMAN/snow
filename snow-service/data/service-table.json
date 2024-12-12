@@ -1,0 +1,271 @@
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "sk": {
+      "S": "#CLIENT"
+    },
+    "baseUrl": {
+      "S": "https://snow-test.atlassian.net"
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "key": {
+      "S": "clientInfo"
+    },
+    "oauthClientId": {
+      "S": "test"
+    },
+    "sharedSecret": {
+      "S": "test"
+    },
+    "type": {
+      "S": "CLIENT"
+    },
+    "softwareKey": {
+      "S": "2cb7b91a-5e4f-4552-bc1a-bd5332e8bcd3"
+    },
+    "activated": {
+      "BOOL": true
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "sk": {
+      "S": "ROLE#2a58b07c-ab03-4199-888d-401cca567467"
+    },
+    "clientId": {
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "status"
+        },
+        {
+          "S": "budget"
+        },
+        {
+          "S": "sentiment"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "2a58b07c-ab03-4199-888d-401cca567467"
+    },
+    "name": {
+      "S": "CEO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "sk": {
+      "S": "ROLE#99d81e02-c751-4019-9b55-ab20c29986fe"
+    },
+    "clientId": {
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "status"
+        },
+        {
+          "S": "risks"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "99d81e02-c751-4019-9b55-ab20c29986fe"
+    },
+    "name": {
+      "S": "CTO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "sk": {
+      "S": "ROLE#ae25979c-f0a1-4162-bed1-2866770f255d"
+    },
+    "clientId": {
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "budget"
+        },
+        {
+          "S": "risks"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "ae25979c-f0a1-4162-bed1-2866770f255d"
+    },
+    "name": {
+      "S": "CFO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "sk": {
+      "S": "ROLE#dd4358c4-3d14-4fd0-a89d-80689148d6c1"
+    },
+    "clientId": {
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "risks"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "dd4358c4-3d14-4fd0-a89d-80689148d6c1"
+    },
+    "name": {
+      "S": "CBO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "sk": {
+      "S": "ROLE#ff477884-f1a6-4594-a0a7-20c858d0278d"
+    },
+    "clientId": {
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "risks"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "ff477884-f1a6-4594-a0a7-20c858d0278d"
+    },
+    "name": {
+      "S": "CCO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "sk": {
+      "S": "USER#099457eb-cd21-42a9-ae5a-54b66676d86b"
+    },
+    "clientId": {
+      "S": "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+    },
+    "communicationPreferences": {
+      "L": [
+        {
+          "S": "formal"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-10T15:38:14.020Z"
+    },
+    "email": {
+      "S": "test@leighton.com"
+    },
+    "firstName": {
+      "S": "Test"
+    },
+    "id": {
+      "S": "099457eb-cd21-42a9-ae5a-54b66676d86b"
+    },
+    "jiraUserId": {
+      "S": "723020:540ba3ca-0ba6-4f0e-9365-7a40a37b7cdb"
+    },
+    "surname": {
+      "S": "DontDeleteMe"
+    },
+    "type": {
+      "S": "USER"
+    },
+    "updated": {
+      "S": "2024-12-10T15:38:14.020Z"
+    }
+  }
+}

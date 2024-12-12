@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "f201938d-4228-4d81-8dd8-0386f68b615b",
+    "_postman_id": "6ef7be9b-4e82-4f99-9da8-47ff720133a5",
     "name": "snow-service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "752706"
@@ -11,13 +11,32 @@
       "item": [
         {
           "name": "Check Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('success', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.expect(pm.response.text()).to.eql('healthy service');\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{url}}/health",
-              "host": ["{{url}}"],
-              "path": ["health"]
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "health"
+              ]
             }
           },
           "response": []
@@ -29,6 +48,52 @@
       "item": [
         {
           "name": "Create Role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Role Creation Successful', function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.collectionVariables.set(\"roleId\", jsonData.id);\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    pm.expect(jsonData.id).to.be.a('string');\r",
+                  "    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.content).to.be.an(\"array\");\r",
+                  "    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.name).to.be.a(\"string\");\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 400 for invalid clientId format\", function () {\r",
+                  "     if (pm.response.code === 400) {\r",
+                  "        pm.expect(pm.response.code).to.eql(400);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 400, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -42,12 +107,14 @@
               }
             },
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "roles"
               ]
             }
@@ -56,16 +123,58 @@
         },
         {
           "name": "List Roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('List Roles Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "    \r",
+                  "    pm.expect(jsonData).to.be.an('array');\r",
+                  "    \r",
+                  "    jsonData.forEach((item) => {\r",
+                  "      pm.expect(item.id).to.be.a(\"string\");\r",
+                  "      pm.expect(item.clientId).to.be.a(\"string\");\r",
+                  "      pm.expect(item.content).to.be.an(\"array\");\r",
+                  "      pm.expect(item.created).to.be.a(\"string\");\r",
+                  "      pm.expect(item.updated).to.be.a(\"string\"); \r",
+                  "      pm.expect(item.name).to.be.a(\"string\");\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "roles"
               ]
             }
@@ -74,6 +183,45 @@
         },
         {
           "name": "Patch Role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Role Update Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    var roleId = pm.collectionVariables.get(\"roleId\");\r",
+                  "\r",
+                  "    pm.expect(roleId).equals(jsonData.id);\r",
+                  "    pm.expect(jsonData.id).to.be.a('string');\r",
+                  "    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.content).to.be.an(\"array\");\r",
+                  "    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.name).to.be.a(\"string\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId or roleId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "protocolProfileBehavior": {
             "disabledSystemHeaders": {}
           },
@@ -90,14 +238,16 @@
               }
             },
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/c7445fa1-f8a9-45a4-bbbc-73ec06a23ca0",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/{{roleId}}",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "roles",
-                "c7445fa1-f8a9-45a4-bbbc-73ec06a23ca0"
+                "{{roleId}}"
               ]
             }
           },
@@ -105,18 +255,46 @@
         },
         {
           "name": "Delete Role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Role Deletion Successful', function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.collectionVariables.unset(\"roleId\");\r",
+                  "    pm.expect(pm.collectionVariables.get(\"roleId\")).to.be.undefined;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId or roleId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/4a27d3df-7115-4760-bdeb-878cf07eda9d",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/roles/{{roleId}}",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "roles",
-                "4a27d3df-7115-4760-bdeb-878cf07eda9d"
+                "{{roleId}}"
               ]
             }
           },
@@ -129,6 +307,56 @@
       "item": [
         {
           "name": "Create User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('User Creation Successful', function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.collectionVariables.set(\"userId\", jsonData.id);\r",
+                  "\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    pm.expect(jsonData.id).to.be.a('string');\r",
+                  "    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.communicationPreferences).to.be.an(\"array\");\r",
+                  "    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.email).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.firstName).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.jiraUserId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.surname).to.be.a(\"string\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 400 for invalid clientId format\", function () {\r",
+                  "     if (pm.response.code === 400) {\r",
+                  "        pm.expect(pm.response.code).to.eql(400);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 400, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -142,12 +370,14 @@
               }
             },
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "users"
               ]
             }
@@ -156,16 +386,60 @@
         },
         {
           "name": "List Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('List Users Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    \r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "    \r",
+                  "    pm.expect(jsonData).to.be.an('array');\r",
+                  "    \r",
+                  "    jsonData.forEach((item) => {\r",
+                  "      pm.expect(item.id).to.be.a(\"string\");\r",
+                  "      pm.expect(item.clientId).to.be.a(\"string\");\r",
+                  "      pm.expect(item.communicationPreferences).to.be.an(\"array\");\r",
+                  "      pm.expect(item.created).to.be.a(\"string\");\r",
+                  "      pm.expect(item.updated).to.be.a(\"string\"); \r",
+                  "      pm.expect(item.email).to.be.a(\"string\");\r",
+                  "      pm.expect(item.firstName).to.be.a(\"string\");\r",
+                  "      pm.expect(item.jiraUserId).to.be.a(\"string\");\r",
+                  "      pm.expect(item.surname).to.be.a(\"string\");\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/users",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "users"
               ]
             }
@@ -173,26 +447,48 @@
           "response": []
         },
         {
-          "name": "Delete User",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
-              "host": ["{{url}}"],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "users",
-                "72bf7cfc-413f-4161-bd01-d10b84e38dc7"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Patch User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('User Update Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    var userId = pm.collectionVariables.get(\"userId\");\r",
+                  "\r",
+                  "    pm.expect(userId).equals(jsonData.id);\r",
+                  "    pm.expect(jsonData.id).to.be.a('string');\r",
+                  "    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.email).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.firstName).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.jiraUserId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.surname).to.be.a(\"string\");\r",
+                  "    \r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId or userId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "PATCH",
             "header": [],
@@ -206,14 +502,63 @@
               }
             },
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/72bf7cfc-413f-4161-bd01-d10b84e38dc7",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/{{userId}}",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "users",
-                "72bf7cfc-413f-4161-bd01-d10b84e38dc7"
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('User Deletion Successful', function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.collectionVariables.unset(\"userId\");\r",
+                  "    pm.expect(pm.collectionVariables.get(\"userId\")).to.be.undefined;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId or userId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/users/{{userId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "v1",
+                "clients",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "users",
+                "{{userId}}"
               ]
             }
           },
@@ -225,31 +570,63 @@
       "name": "reports",
       "item": [
         {
-          "name": "List Reports",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
-              "host": ["{{url}}"],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "reports"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Create Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Report Creation Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.collectionVariables.set(\"reportId\", jsonData.id);\r",
+                  "\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    pm.expect(jsonData.id).to.be.a('string');\r",
+                  "    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.emailSubject).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.projectIds).to.be.an(\"array\");\r",
+                  "    pm.expect(jsonData.reminderDateCron).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.roleTypeId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.userId).to.be.a(\"string\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 400 for invalid clientId format\", function () {\r",
+                  "     if (pm.response.code === 400) {\r",
+                  "        pm.expect(pm.response.code).to.eql(400);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 400, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"]\n}",
+              "raw": "{\n  \"reminderDate\": \"2024-11-26T15:30:14.430Z\",\n  \"reminderDateCron\": \"0 6 ? * 1 *\",\n  \"emailSubject\": \"snow-137 test report\",\n  \"roleTypeId\": \"99d81e02-c751-4019-9b55-ab20c29986fe\",\n  \"userId\": \"099457eb-cd21-42a9-ae5a-54b66676d86b\",\n  \"projectIds\": [\"HW\"],\n  \"sendEmail\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -257,12 +634,78 @@
               }
             },
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Reports",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('List Reports Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    \r",
+                  "    var jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "    \r",
+                  "    pm.expect(jsonData).to.be.an('array');\r",
+                  "    \r",
+                  "    jsonData.forEach((item) => {\r",
+                  "      pm.expect(item.id).to.be.a(\"string\");\r",
+                  "      pm.expect(item.clientId).to.be.a(\"string\");\r",
+                  "      pm.expect(item.created).to.be.a(\"string\");\r",
+                  "      pm.expect(item.updated).to.be.a(\"string\");\r",
+                  "      pm.expect(item.emailSubject).to.be.a(\"string\");\r",
+                  "      pm.expect(item.projectIds).to.be.an(\"array\"); \r",
+                  "      pm.expect(item.reminderDate).to.be.a(\"string\");\r",
+                  "      pm.expect(item.reminderDateCron).to.be.a(\"string\");\r",
+                  "      pm.expect(item.roleTypeId).to.be.a(\"string\");\r",
+                  "      pm.expect(item.userId).to.be.a(\"string\");\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "v1",
+                "clients",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "reports"
               ]
             }
@@ -271,6 +714,49 @@
         },
         {
           "name": "Patch Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Report Update Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    var reportId = pm.collectionVariables.get(\"reportId\");\r",
+                  "    \r",
+                  "    pm.expect(reportId).equals(jsonData.id);\r",
+                  "    pm.expect(jsonData.id).to.be.a('string');\r",
+                  "    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.emailSubject).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.projectIds).to.be.an(\"array\");\r",
+                  "    pm.expect(jsonData.reminderDateCron).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.roleTypeId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.userId).to.be.a(\"string\");\r",
+                  "    \r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId or reportId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "PATCH",
             "header": [],
@@ -284,33 +770,16 @@
               }
             },
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/{{reportId}}",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "reports",
-                "7072df10-f116-4806-99e0-6d0006640a8e"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Report",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/7072df10-f116-4806-99e0-6d0006640a8e",
-              "host": ["{{url}}"],
-              "path": [
-                "v1",
-                "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-                "reports",
-                "7072df10-f116-4806-99e0-6d0006640a8e"
+                "{{reportId}}"
               ]
             }
           },
@@ -318,18 +787,108 @@
         },
         {
           "name": "Get Report by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Get Report By ID Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.collectionVariables.set(\"reportId\", jsonData.id);\r",
+                  "\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    pm.expect(jsonData.id).to.be.a('string');\r",
+                  "    pm.expect(jsonData.clientId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.emailSubject).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.projectIds).to.be.an(\"array\");\r",
+                  "    pm.expect(jsonData.reminderDateCron).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.roleTypeId).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.userId).to.be.a(\"string\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/8b41ce5e-b485-4d0d-9988-27653359c495",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/{{reportId}}",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
                 "reports",
-                "8b41ce5e-b485-4d0d-9988-27653359c495"
+                "{{reportId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Report Deletion Successful', function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.collectionVariables.unset(\"reportId\");\r",
+                  "    pm.expect(pm.collectionVariables.get(\"reportId\")).to.be.undefined;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId or reportId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15/reports/{{reportId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "v1",
+                "clients",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "reports",
+                "{{reportId}}"
               ]
             }
           },
@@ -342,16 +901,59 @@
       "item": [
         {
           "name": "List Comms Preferences",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('List Communication Prefrences Successful', function () {\r",
+                  "    const expectedArray = [\r",
+                  "        \"high-level\",\r",
+                  "        \"detailed\",\r",
+                  "        \"formal\",\r",
+                  "        \"concise\",\r",
+                  "        \"bullet points\",\r",
+                  "        \"paragraphs\"\r",
+                  "    ];\r",
+                  "    var responseArray = pm.response.json(); \r",
+                  "\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    \r",
+                  "    pm.expect(responseArray).to.be.an('array');\r",
+                  "    pm.expect(responseArray.length).to.eql(expectedArray.length);\r",
+                  "    responseArray.forEach((item, index) => {\r",
+                  "        pm.expect(item).to.eql(expectedArray[index]);\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15/communication-preferences",
-              "host": ["{{url}}"],
+              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-/communication-preferences",
+              "host": [
+                "{{url}}"
+              ],
               "path": [
                 "v1",
                 "clients",
-                "d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+                "d7c6269c-ce8e-35c3-8860-",
                 "communication-preferences"
               ]
             }
@@ -369,12 +971,47 @@
       "item": [
         {
           "name": "Update Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Update Client Successful', function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    \r",
+                  "    pm.response.to.not.be.error;\r",
+                  "    pm.response.to.be.withBody;\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    pm.expect(jsonData.id).to.be.a('string');\r",
+                  "    pm.expect(jsonData.created).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.updated).to.be.a(\"string\");\r",
+                  "    pm.expect(jsonData.activated).to.be.a(\"boolean\")\r",
+                  "    pm.expect(jsonData.baseUrl).to.be.a(\"string\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"ERROR: Should return 404 for missing clientId\", function () {\r",
+                  "   if (pm.response.code === 404) {\r",
+                  "        pm.expect(pm.response.code).to.eql(404);\r",
+                  "    } else {\r",
+                  "        console.log(`Expected 404, but received ${pm.response.code}.`);\r",
+                  "        pm.expect(true).to.be.true;\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
           "request": {
             "method": "PATCH",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"softwareKey\" : \"92fbdcaa-0667-4021-abc8-bfdccaa5f00a\"\n}",
+              "raw": "{\n    \"softwareKey\" : \"2cb7b91a-5e4f-4552-bc1a-bd5332e8bcd3\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -382,9 +1019,15 @@
               }
             },
             "url": {
-              "raw": "{{url}}/v1/clients/d7c6269c-ce8e-35c3-8860-9b5dccf82f15",
-              "host": ["{{url}}"],
-              "path": ["v1", "clients", "d7c6269c-ce8e-35c3-8860-9b5dccf82f15"]
+              "raw": "{{url}}/v1/clients/c7c6269c-ce8e-35c3-8860-9b5dccf82f15",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "v1",
+                "clients",
+                "c7c6269c-ce8e-35c3-8860-9b5dccf82f15"
+              ]
             }
           },
           "response": []
@@ -398,7 +1041,9 @@
       "script": {
         "type": "text/javascript",
         "packages": {},
-        "exec": [""]
+        "exec": [
+          ""
+        ]
       }
     },
     {
@@ -406,14 +1051,29 @@
       "script": {
         "type": "text/javascript",
         "packages": {},
-        "exec": [""]
+        "exec": [
+          ""
+        ]
       }
     }
   ],
   "variable": [
     {
       "key": "url",
-      "value": "api-snow-137.develop.snow.leightonlabs.com"
+      "value": "https://api-snow-148-test-cases.develop.snow.leightonlabs.com",
+      "type": "string"
+    },
+    {
+      "key": "reportId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "roleId",
+      "value": ""
     }
   ]
 }

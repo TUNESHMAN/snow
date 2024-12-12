@@ -1,10 +1,10 @@
 name: Deploy Pull Request
 
 on:
-    pull_request:
-      branches:
-        - main
-        - develop
+  pull_request:
+    branches:
+      - main
+      - develop
 
 concurrency:
   group: merge-${{ github.ref }}
@@ -52,6 +52,14 @@ jobs:
           ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
         run: npm run deploy:pipeline
         working-directory: ./snow-service
+
+      - name: Newman Tests
+        env:
+          STAGE: ${{inputs.github-env-name}}
+          API_ENDPOINT: "https://api-${{ env.STAGE }}.develop.snow.leightonlabs.com"
+        run: npm run test:newman:pipeline
+        working-directory: ./snow-service
+        if: inputs.github-env-name != 'develop' && inputs.github-env-name != 'staging' && inputs.github-env-name != 'prod' && inputs.github-env-name != 'test'
 
       - name: Integration Tests
         env:
