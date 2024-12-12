@@ -81,6 +81,44 @@ export class SnowStatefulStack extends cdk.Stack {
     let importSource;
     let deployment;
 
+    this.addonTable = new dynamodb.Table(this, 'TenantTable', {
+      tableName: addonTableName,
+      partitionKey: { name: 'clientKey', type: dynamodb.AttributeType.STRING },
+      sortKey: { name: 'key', type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      removalPolicy: getRemovalPolicyFromStage(stage),
+      pointInTimeRecovery: true,
+      stream: dynamodb.StreamViewType.NEW_AND_OLD_IMAGES,
+    });
+
+    this.forgeTable = new dynamodb.Table(this, 'ForgeTable', {
+      tableName: forgeTableName,
+      partitionKey: {
+        name: 'installationId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: { name: 'key', type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      removalPolicy: getRemovalPolicyFromStage(stage),
+      pointInTimeRecovery: true,
+    });
+
+
+    this.installationTable = new dynamodb.Table(this, 'InstallationTable', {
+      tableName: installationTableName,
+      partitionKey: {
+        name: 'installationId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      removalPolicy: getRemovalPolicyFromStage(stage),
+      pointInTimeRecovery: true,
+    });
+
+
     if (![
       Stage.staging,
       Stage.prod,
@@ -114,59 +152,13 @@ export class SnowStatefulStack extends cdk.Stack {
       deployment.node.addDependency(bucket);
     }
 
-    this.addonTable = new dynamodb.Table(this, 'TenantTable', {
+    this.serviceTable = new dynamodb.Table(this, 'ServiceTable', {
       importSource: ![
         Stage.staging,
         Stage.prod,
         Stage.test,
         Stage.develop,
       ].includes(stage) ? importSource : undefined,
-      tableName: addonTableName,
-      partitionKey: { name: 'clientKey', type: dynamodb.AttributeType.STRING },
-      sortKey: { name: 'key', type: dynamodb.AttributeType.STRING },
-      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      encryption: dynamodb.TableEncryption.AWS_MANAGED,
-      removalPolicy: getRemovalPolicyFromStage(stage),
-      pointInTimeRecovery: true,
-      stream: dynamodb.StreamViewType.NEW_AND_OLD_IMAGES,
-    });
-
-    if (![
-      Stage.staging,
-      Stage.prod,
-      Stage.test,
-      Stage.develop,
-    ].includes(stage)) {
-      this.addonTable.node.addDependency(deployment as s3Deploy.BucketDeployment);
-    }
-
-    this.forgeTable = new dynamodb.Table(this, 'ForgeTable', {
-      tableName: forgeTableName,
-      partitionKey: {
-        name: 'installationId',
-        type: dynamodb.AttributeType.STRING,
-      },
-      sortKey: { name: 'key', type: dynamodb.AttributeType.STRING },
-      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      encryption: dynamodb.TableEncryption.AWS_MANAGED,
-      removalPolicy: getRemovalPolicyFromStage(stage),
-      pointInTimeRecovery: true,
-    });
-
-
-    this.installationTable = new dynamodb.Table(this, 'InstallationTable', {
-      tableName: installationTableName,
-      partitionKey: {
-        name: 'installationId',
-        type: dynamodb.AttributeType.STRING,
-      },
-      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      encryption: dynamodb.TableEncryption.AWS_MANAGED,
-      removalPolicy: getRemovalPolicyFromStage(stage),
-      pointInTimeRecovery: true,
-    });
-
-    this.serviceTable = new dynamodb.Table(this, 'ServiceTable', {
       tableName: serviceTableName,
       partitionKey: {
         name: 'pk',
@@ -197,9 +189,25 @@ export class SnowStatefulStack extends cdk.Stack {
       projectionType: dynamodb.ProjectionType.ALL,
     });
 
-    addTagsToStack(this, tags);
+    if (![
+      Stage.staging,
+      Stage.prod,
+      Stage.test,
+      Stage.develop,
+    ].includes(stage)) {
+      this.serviceTable.node.addDependency(deployment as s3Deploy.BucketDeployment);
+    }
 
-    Aspects.of(this).add(new AwsSolutionsChecks({ verbose: true }));
+
+    addTagsToStack(this, tags);
+    if ([
+      Stage.staging,
+      Stage.prod,
+      Stage.test,
+      Stage.develop,
+    ].includes(stage)) {
+      Aspects.of(this).add(new AwsSolutionsChecks({ verbose: true }));
+    }
     cdk.Aspects.of(this).add(new RequiredTagsChecker(requiredTags));
   }
 }

@@ -1,0 +1,221 @@
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "sk": {
+      "S": "#CLIENT"
+    },
+    "baseUrl": {
+      "S": "https://snow-develop.atlassian.net"
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "key": {
+      "S": "clientInfo"
+    },
+    "oauthClientId": {
+      "S": "test"
+    },
+    "sharedSecret": {
+      "S": "test"
+    },
+    "type": {
+      "S": "CLIENT"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "sk": {
+      "S": "ROLE#2a58b07c-ab03-4199-888d-401cca567467"
+    },
+    "clientId": {
+      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "status"
+        },
+        {
+          "S": "budget"
+        },
+        {
+          "S": "sentiment"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "2a58b07c-ab03-4199-888d-401cca567467"
+    },
+    "name": {
+      "S": "CEO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "sk": {
+      "S": "ROLE#99d81e02-c751-4019-9b55-ab20c29986fe"
+    },
+    "clientId": {
+      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "status"
+        },
+        {
+          "S": "risks"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "99d81e02-c751-4019-9b55-ab20c29986fe"
+    },
+    "name": {
+      "S": "CTO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "sk": {
+      "S": "ROLE#ae25979c-f0a1-4162-bed1-2866770f255d"
+    },
+    "clientId": {
+      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "budget"
+        },
+        {
+          "S": "risks"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "ae25979c-f0a1-4162-bed1-2866770f255d"
+    },
+    "name": {
+      "S": "CFO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "sk": {
+      "S": "ROLE#dd4358c4-3d14-4fd0-a89d-80689148d6c1"
+    },
+    "clientId": {
+      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "risks"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "dd4358c4-3d14-4fd0-a89d-80689148d6c1"
+    },
+    "name": {
+      "S": "CBO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
+{
+  "Item": {
+    "pk": {
+      "S": "CLIENT#c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "sk": {
+      "S": "ROLE#ff477884-f1a6-4594-a0a7-20c858d0278d"
+    },
+    "clientId": {
+      "S": "c4d6269c-cd9e-35c3-1130-9b5daba82f24"
+    },
+    "content": {
+      "L": [
+        {
+          "S": "risks"
+        }
+      ]
+    },
+    "created": {
+      "S": "2024-12-06T10:14:13.971Z"
+    },
+    "id": {
+      "S": "ff477884-f1a6-4594-a0a7-20c858d0278d"
+    },
+    "name": {
+      "S": "CCO"
+    },
+    "type": {
+      "S": "ROLE"
+    },
+    "updated": {
+      "S": "2024-12-06T10:14:13.971Z"
+    }
+  }
+}
