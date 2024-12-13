@@ -45,6 +45,7 @@ export interface SnowStatelessStackProps extends CustomStackProps {
     atlassianAuthorizationUrl: string;
     dashboardName: string;
     dashboardDescription: string;
+    createDashboard: boolean;
   };
   stateful: {
     addonTableName: string;
@@ -85,6 +86,7 @@ export class SnowStatelessStack extends CustomStack {
         stage,
         email: { fromEmailAddress },
         atlassianAuthorizationUrl,
+        createDashboard,
       },
       stateful: { addonTableName, forgeTableName, installationTableName },
       stateless: {
@@ -314,7 +316,9 @@ export class SnowStatelessStack extends CustomStack {
           },
         },
       });
-    this.addWidgets(snowServiceWidgets);
+
+    createDashboard && this.addWidgets(snowServiceWidgets);
+
     this.serviceTable.grantReadWriteData(snowServiceLambda);
 
     this.serviceTable.grantReadWriteData(snowServiceLambda);
@@ -422,7 +426,8 @@ export class SnowStatelessStack extends CustomStack {
         }),
       ],
     });
-    this.addWidgets(snowStreamProcessorWidgets);
+    createDashboard && this.addWidgets(snowStreamProcessorWidgets);
+
     this.serviceTable.grantReadWriteData(snowStreamProcessorLambda);
 
     snowStreamProcessorLambda.addEventSource(
@@ -644,7 +649,7 @@ export class SnowStatelessStack extends CustomStack {
           ...lambdaConfig,
         },
       });
-    this.addWidgets(queueProcessorWidgets);
+    createDashboard && this.addWidgets(queueProcessorWidgets);
 
     this.reportBucket.grantWrite(queueProcessorLambda);
 
@@ -733,7 +738,8 @@ export class SnowStatelessStack extends CustomStack {
           REPORT_BUCKET_NAME: this.reportBucket.bucketName,
         },
       });
-    this.addWidgets(emailProcessorWidgets);
+    createDashboard && this.addWidgets(emailProcessorWidgets);
+
     this.serviceTable.grantReadWriteData(emailProcessorLambda);
 
     this.serviceTable.grantReadWriteData(emailProcessorLambda);

@@ -8,13 +8,14 @@ export interface CustomStackProps extends cdk.StackProps {
   shared: {
     dashboardName: string;
     dashboardDescription: string;
+    createDashboard: boolean;
   };
 }
 
 export class CustomStack extends cdk.Stack {
   private readonly dashboard: cloudwatch.Dashboard;
   public readonly widgets: cloudwatch.ConcreteWidget[] = [];
-  private readonly createDashboard: boolean;
+  private readonly isDashboardEnabled: boolean;
 
   constructor(scope: Construct, id: string, props?: CustomStackProps) {
     super(scope, id, props);
@@ -23,14 +24,14 @@ export class CustomStack extends cdk.Stack {
       shared: {
         dashboardName,
         dashboardDescription,
+        createDashboard
       }
     } = props as CustomStackProps;
 
-    this.createDashboard =
-      dashboardName && dashboardDescription ? true : false;
+    this.isDashboardEnabled = createDashboard;
 
     // if dashboard properties have been added then create a dashboard
-    if (this.createDashboard) {
+    if (createDashboard) {
       this.dashboard = new CloudwatchDashboard(this, id + 'Dashboard', {
         dashboardName,
         dashboardDescription,
@@ -38,26 +39,27 @@ export class CustomStack extends cdk.Stack {
     }
   }
 
-  public addWidget (widget: cloudwatch.ConcreteWidget): void {
+  public addWidget(widget: cloudwatch.ConcreteWidget): void {
     this.widgets.push(widget);
-    if (this.createDashboard) {
+
+    if (this.isDashboardEnabled) {
       this.dashboard.addWidgets(widget);
     }
   }
 
-  public addWidgets (widgets: cloudwatch.ConcreteWidget[]): void {
+  public addWidgets(widgets: cloudwatch.ConcreteWidget[]): void {
     this.widgets.push(...widgets);
 
-    if (this.createDashboard) {
+    if (this.isDashboardEnabled) {
       this.dashboard.addWidgets(...widgets);
     }
   }
 
-  public getWidgets (): cloudwatch.ConcreteWidget[] {
+  public getWidgets(): cloudwatch.ConcreteWidget[] {
     return this.widgets;
   }
 
-  public getDashboard (): cloudwatch.Dashboard {
+  public getDashboard(): cloudwatch.Dashboard {
     return this.dashboard;
   }
 }
