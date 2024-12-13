@@ -8,6 +8,7 @@ export interface EnvironmentConfig {
     metricNamespace: string;
     dashboardName: string;
     dashboardDescription: string;
+    createDashboard: boolean;
     logging: {
       logLevel: 'DEBUG' | 'INFO' | 'ERROR';
       logEvent: 'true' | 'false';
@@ -50,6 +51,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           metricNamespace: `snow-${Stage.test}`,
           dashboardName: `${Stage.test}-snow-dashboard`,
           dashboardDescription: `Snow Dashboard for ${Stage.test}`,
+          createDashboard: true,
           stage: Stage.test,
           email: {
             fromEmailAddress: 'noreply@test.snow.leightonlabs.com',
@@ -87,6 +89,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           metricNamespace: `snow-${Stage.staging}`,
           dashboardName: `${Stage.staging}-snow-dashboard`,
           dashboardDescription: `Snow Dashboard for ${Stage.staging}`,
+          createDashboard: true,
           stage: Stage.staging,
           email: {
             fromEmailAddress: 'noreply@staging.snow.leightonlabs.com',
@@ -124,6 +127,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           metricNamespace: `snow-${Stage.prod}`,
           dashboardName: `${Stage.prod}-snow-dashboard`,
           dashboardDescription: `Snow Dashboard for ${Stage.prod}`,
+          createDashboard: true,
           stage: Stage.prod,
           email: {
             fromEmailAddress: 'noreply@snow.leightonlabs.com',
@@ -161,6 +165,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           metricNamespace: `snow-${Stage.develop}`,
           dashboardName: `${Stage.develop}-snow-dashboard`,
           dashboardDescription: `Snow Dashboard for ${Stage.develop}`,
+          createDashboard: true,
           stage: Stage.develop,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
@@ -196,8 +201,9 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           },
           serviceName: `snow-service-${stage}`,
           metricNamespace: `snow-${stage}`,
-          dashboardName: `${stage}-snow-dashboard`,
-          dashboardDescription: `Snow Dashboard for ${stage}`,
+          dashboardName: '',
+          dashboardDescription: '',
+          createDashboard: false,
           stage: stage,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
