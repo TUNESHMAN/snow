@@ -86,7 +86,7 @@ export class SnowStatelessStack extends CustomStack {
         stage,
         email: { fromEmailAddress },
         atlassianAuthorizationUrl,
-        createDashboard
+        createDashboard,
       },
       stateful: { addonTableName, forgeTableName, installationTableName },
       stateless: {
