@@ -166,7 +166,9 @@ const deleteReportDialogHTML = `
 `;
 
 function resetForm() {
-  document.getElementById('reportform').reset();
+  if (AJS.$('#report-dialog').length) {
+    AJS.$('#reportform')[0].reset();
+  }
 }
 
 function populateForm(data, makeCopy = false) {
@@ -259,12 +261,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const reportDialog = AJS.dialog2('#report-dialog');
     reportDialog.show();
 
+    resetForm();
+
     // Initialize the AUI selects
     AJS.$('#userId').auiSelect2();
     recipientOptions.forEach((option) => AJS.$('#userId').append(option));
+    AJS.$('#userId').val('');
 
     AJS.$('#projectIds').auiSelect2();
     projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
+    AJS.$('#projectIds').val([]);
 
     AJS.$('#reminderDateCron').auiSelect2();
 
@@ -288,6 +294,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     AJS.$('#roleTypeId').auiSelect2();
     roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
+    AJS.$('#roleTypeId').val('');
 
     AJS.$('#edit-report').tooltip();
     AJS.$('#copy-report').tooltip();
@@ -326,26 +333,11 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#reminderDate').val(formattedNow);
       });
 
-    // set date to now for instant report
-    document
-      .getElementById('instant-report-btn')
-      .addEventListener('click', function (e) {
-        const now = new Date();
-
-        const formattedNow = new Date(
-          now.getTime() - now.getTimezoneOffset() * 60000,
-        )
-          .toISOString()
-          .slice(0, 16);
-        $('#reminderDate').val(formattedNow);
-      });
-
     // Cancel button handler
     document
       .getElementById('dialog-cancel')
       .addEventListener('click', function () {
         resetForm();
-        document.getElementById('report-dialog').remove();
         reportDialog.hide();
       });
 
