@@ -367,6 +367,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function attachRoleIdClickHandler(selector = '[data-role-id]') {
     document.querySelectorAll(selector).forEach((element) => {
       element.addEventListener('click', async function () {
+        scrollToTop();
+
         const roleId = this.getAttribute('data-role-id');
         const roleData = roles.find((r) => r.id === roleId);
         await openRoleDialog(roleData);
@@ -377,6 +379,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function attachDeleteRoleIdClickHandler() {
     document.querySelectorAll('[data-delete-role-id]').forEach((element) => {
       element.addEventListener('click', async function () {
+        scrollToTop();
+
         const roleId = this.getAttribute('data-delete-role-id');
         const roleData = roles.find((r) => r.id === roleId);
         await openDeleteRoleDialog(roleData);

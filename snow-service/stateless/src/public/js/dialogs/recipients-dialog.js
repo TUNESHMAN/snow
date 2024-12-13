@@ -462,6 +462,8 @@ const getRecipients = () => {
 function attachRecipientIdClickHandler() {
   document.querySelectorAll('[data-recipient-id]').forEach((element) => {
     element.addEventListener('click', async function () {
+      scrollToTop();
+
       const recipientId = this.getAttribute('data-recipient-id');
       const recipientData = recipients.find((r) => r.id === recipientId);
       await openRecipientDialog(recipientData);
@@ -521,6 +523,8 @@ function openDeleteRecipientDialog(recipientData) {
 function attachDeleteRecipientIdClickHandler() {
   document.querySelectorAll('[data-delete-recipient-id]').forEach((element) => {
     element.addEventListener('click', function () {
+      scrollToTop();
+
       const recipientId = this.getAttribute('data-delete-recipient-id');
       const recipientData = recipients.find((r) => r.id === recipientId);
       openDeleteRecipientDialog(recipientData);

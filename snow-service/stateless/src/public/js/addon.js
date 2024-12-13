@@ -37,3 +37,9 @@ document
       });
     });
   });
+
+function scrollToTop() {
+  document
+    .getElementById('page')
+    .scrollIntoView({ behavior: 'instant', block: 'start' });
+}
