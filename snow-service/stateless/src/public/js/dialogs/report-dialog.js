@@ -511,6 +511,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .querySelectorAll('[data-report-id], [data-copy-report-id]')
       .forEach((element) => {
         element.addEventListener('click', async function () {
+          scrollToTop();
           const reportId =
             this.getAttribute('data-report-id') ||
             this.getAttribute('data-copy-report-id');
@@ -583,6 +584,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function attachDeleteReportIdClickHandler() {
     document.querySelectorAll('[data-delete-report-id]').forEach((element) => {
       element.addEventListener('click', async function () {
+        scrollToTop();
+
         const reportId = this.getAttribute('data-delete-report-id');
         const reportData = reports.find((r) => r.id === reportId);
         await openDeleteReportDialog(reportData);
