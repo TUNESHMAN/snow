@@ -612,7 +612,7 @@ export class SnowStatelessStack extends CustomStack {
           __dirname,
           '../stateless/src/adapters/primary/queue-processor/queue-processor.adapter.ts',
         ),
-        timeout: cdk.Duration.seconds(20),
+        timeout: cdk.Duration.minutes(1),
         memorySize: 1024,
         handler: 'handler',
         tracing: lambda.Tracing.ACTIVE,
