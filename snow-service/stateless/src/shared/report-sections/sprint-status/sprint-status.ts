@@ -19,14 +19,15 @@ export function createSprintStatusPrompt(
         Using the status field look for an update on the the status, which may look like 'To Do' 'In Progress' 'Testing' 'In Code Review' 'Done' or words to that effect.
         Rules for creating the output. 
         <rules>
-            <rule>Add a heading of 'Sprint Status' on a new line</rule>
-            <rule>Return the results using HTML elements</rule>
-            <rule>If using headings, use h4 tags and style the headings with style="font-size: 16px; padding-top: 9px; font-family: Inter, sans-serif;"</rule>
-            <rule>If using paragraphs, style the paragraphs with style="font-size: 16px; font-family: Inter, sans-serif;"</rule>
-            <rule>Count the total number of issues, and also the number of issues where the status is 'To Do' 'In Progress' 'Testing' 'In Code Review' 'Done' or words to that effect.</rule>
-            <rule>Display the values for 'To Do' 'In Progress' 'Testing' 'In Code Review' 'Done' summarized to match the users communication preferences and specifying the counts for each.</rule>
-            <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
-            <rule>Always use the communication preferences of the user and apply them to each issue, and don't use json in the response. If short paragraphs are asked for then write as little as possible but still do at least a sentence.</rule>
+          <rule>Add an h3 heading of 'Sprint Status' on a new line</rule>
+          <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
+          <rule>Return the results using HTML elements, leaving no text outside of either headings tags or paragraph tags</rule>
+          <rule>If using headings and h3 hasnt been specified, use h4 tags</rule>
+          <rule>If bullet points are asked for in the communication preferences then for all bullet points use <ul> and <li> tags, but don't use <ul> and <li> tags at all and don't use list format at all otherwise</rule>
+          <rule>If there is any text that you think should be highlighted then wrap it in a <span> tag styled with style="color: #218833;" for positive highlights or style ="color: #AC6501;" for other highlights, trying to only highlight 3 words maximum within each sentence</rule>
+          <rule>Always use the communication preferences of ${builtPreferences ? builtPreferences : 'concise paragraphs'}, and don't use json in the response and no bullet points unless specifically mentioned in the communication preferences.</rule>
+          <rule>Count the total number of issues, and also the number of issues where the status is 'To Do' 'In Progress' 'Testing' 'In Code Review' 'Done' or words to that effect.</rule>
+          <rule>Display the values for 'To Do' 'In Progress' 'Testing' 'In Code Review' 'Done' summarized to match the users communication preferences and specifying the counts for each.</rule>
         </rules>
 
         Data: ${sanitizedData}

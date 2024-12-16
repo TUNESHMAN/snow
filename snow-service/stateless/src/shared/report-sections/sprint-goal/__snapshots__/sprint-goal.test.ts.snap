@@ -2,7 +2,7 @@
 
 exports[`sprint-goal create-rules should create the correct rules 1`] = `
 "
-  <rule>Add a heading of 'Sprint Goal' on a new line</rule>
+  <rule>Add an h3 heading of 'Sprint Goal' on a new line</rule>
   <rule>Add Complete the sprint below using the user's communication preferences and inside of a paragraph element</rule>
   "
 `;
