@@ -55,6 +55,7 @@ const reportFormHTML = `
                   <select id='reminderDateCron' name='reminderDateCron' required>
                     <option value=''>Choose an option...</option>
                     <option value='instant'>Instant</option>
+                    <option value='specific'>Specific/One time</option>
                     <option value='weekly'>Weekly</option>
                     <option value='fortnightly'>Fortnightly</option>
                     <option value='monthly'>Monthly</option>
@@ -172,6 +173,13 @@ function resetForm() {
   }
 }
 
+function isWithinFiveMinutes(isoDate) {
+  const givenTime = new Date(isoDate).getTime();
+  const currentTime = Date.now();
+  const fiveMinutesInMillis = 5 * 60 * 1000;
+  return Math.abs(currentTime - givenTime) <= fiveMinutesInMillis;
+}
+
 function populateForm(data, makeCopy = false) {
   if (!data) {
     resetForm();
@@ -195,7 +203,24 @@ function populateForm(data, makeCopy = false) {
         ? new Date(data.reminderDate).toISOString().slice(0, 16)
         : '',
     );
-    AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
+
+    if (
+      // Deduce if its a `specific` cron
+      !isWithinFiveMinutes(data.reminderDate) &&
+      data.reminderDateCron === undefined
+    ) {
+      AJS.$('#reminderDateCron').val('specific').trigger('change');
+    } else if (
+      // or an `instant` if within five minutes
+      isWithinFiveMinutes(data.reminderDate) &&
+      data.reminderDateCron === undefined
+    ) {
+      AJS.$('#reminderDateCron').val('instant').trigger('change');
+    } else {
+      // otherwise set it to the stored value
+      AJS.$('#reminderDateCron').val(data.reminderDateCron).trigger('change');
+    }
+
     AJS.$('#projectIds').val(data.projectIds).trigger('change');
     AJS.$('#roleTypeId').val(data.roleTypeId).trigger('change');
   } catch (e) {
@@ -286,6 +311,7 @@ document.addEventListener('DOMContentLoaded', function () {
         case 'weekly':
         case 'fortnightly':
         case 'monthly':
+        case 'specific':
           reportFrequencyDateContainer.css({ display: 'block' });
           $('#reminderDate').attr('required', true);
           break;
@@ -399,15 +425,21 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           });
 
-          if (
-            data.reminderDateCron === '' ||
-            data.reminderDateCron === 'instant'
-          ) {
-            delete data.reminderDateCron;
-            data.reminderDate = new Date().toISOString();
-          } else {
-            // convert the date from datetime-local to ISO so it satisfies the BE schema
-            data.reminderDate = new Date(data.reminderDate).toISOString();
+          switch (data.reminderDateCron) {
+            case '':
+            case 'instant':
+              delete data.reminderDateCron;
+              data.reminderDate = new Date().toISOString();
+              break;
+
+            case 'specific':
+              delete data.reminderDateCron;
+              data.reminderDate = new Date(data.reminderDate).toISOString();
+              break;
+
+            default:
+              data.reminderDate = new Date(data.reminderDate).toISOString();
+              break;
           }
 
           const createAnother = data.createAnother === 'on';
