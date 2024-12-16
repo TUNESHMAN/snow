@@ -48,16 +48,20 @@ const reportFormHTML = `
                 <div class='field-group'>
                   <label for='reminderDateCron'>
                     Report Frequency
+                    <span class='aui-icon icon-required'>
+                      required
+                    </span>
                   </label>
-                  <select id='reminderDateCron' name='reminderDateCron'>
+                  <select id='reminderDateCron' name='reminderDateCron' required>
                     <option value=''>Choose an option...</option>
+                    <option value='instant'>Instant</option>
                     <option value='weekly'>Weekly</option>
                     <option value='fortnightly'>Fortnightly</option>
                     <option value='monthly'>Monthly</option>
                   </select>
                  </div>
               </div>
-              <div class='aui-item' id='report-frequency-container'>
+              <div class='aui-item' id='report-frequency-date-container' style='display:none'>
                 <div class='field-group'>
                   <label for='reminderDate'>
                     Report Date
@@ -75,9 +79,6 @@ const reportFormHTML = `
                     min='{{dateToday}}'
                     required
                   />
-                  <div class="description ltn-align-left" id="instant-report-help">
-                    <button class="aui-button aui-button-compact aui-button-primary" type="button" id="instant-report-btn">Instant Report</button>
-                  </div>
                 </div>
               </div>
             </div>
@@ -230,7 +231,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function openReportDialog(reportData = null, makeCopy = false) {
     const dialogTemplate = Handlebars.compile(reportFormHTML);
-    const dateToday = new Date().toISOString().slice(0, 10);
+    const dateToday = new Date().toISOString().slice(0, 16);
     // Set template props based on whether we are editing or creating
     const dialogTemplateProps = !reportData
       ? {
@@ -277,20 +278,28 @@ document.addEventListener('DOMContentLoaded', function () {
     AJS.$('#reminderDateCron').on('change', function (e) {
       const selectedOption = e.target.value;
 
-      const instantReportHelp = $('#instant-report-help');
+      const reportFrequencyDateContainer = $(
+        '#report-frequency-date-container',
+      );
 
       switch (selectedOption) {
         case 'weekly':
         case 'fortnightly':
         case 'monthly':
-          instantReportHelp.css({ display: 'none' });
+          reportFrequencyDateContainer.css({ display: 'block' });
+          $('#reminderDate').attr('required', true);
           break;
 
+        case 'instant':
+        case '':
         default:
-          instantReportHelp.css({ display: 'block' });
+          reportFrequencyDateContainer.css({ display: 'none' });
+          $('#reminderDate').attr('required', false);
           break;
       }
     });
+
+    AJS.$('#reminderDateCron').auiSelect2('val', '');
 
     AJS.$('#roleTypeId').auiSelect2();
     roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
@@ -318,20 +327,6 @@ document.addEventListener('DOMContentLoaded', function () {
           });
       }
     }
-
-    // set date to now for instant report
-    document
-      .getElementById('instant-report-btn')
-      .addEventListener('click', function (e) {
-        const now = new Date();
-
-        const formattedNow = new Date(
-          now.getTime() - now.getTimezoneOffset() * 60000,
-        )
-          .toISOString()
-          .slice(0, 16);
-        $('#reminderDate').val(formattedNow);
-      });
 
     // Cancel button handler
     document
@@ -404,10 +399,14 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           });
 
-          // convert the date from datetime-local to ISO so it satisfies the BE schema
-          data.reminderDate = new Date(data.reminderDate).toISOString();
-
-          if (data.reminderDate) {
+          if (
+            data.reminderDateCron === '' ||
+            data.reminderDateCron === 'instant'
+          ) {
+            delete data.reminderDateCron;
+            data.reminderDate = new Date().toISOString();
+          } else {
+            // convert the date from datetime-local to ISO so it satisfies the BE schema
             data.reminderDate = new Date(data.reminderDate).toISOString();
           }
 
@@ -425,7 +424,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
           if (!createAnother) {
             reportDialog.hide();
-            document.getElementById('report-dialog').remove();
           }
         } else {
           console.warn(
@@ -542,7 +540,6 @@ document.addEventListener('DOMContentLoaded', function () {
       .getElementById('delete-dialog-cancel')
       .addEventListener('click', function () {
         dialog.hide();
-        document.getElementById('delete-report-dialog').remove(); // Clean up
       });
 
     document
@@ -567,9 +564,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         dialog.hide();
-        document.getElementById('delete-report-dialog').remove();
-        AJS.dialog2('#report-dialog').hide();
-        document.getElementById('report-dialog').remove();
+        if (document.getElementById('report-dialog')) {
+          AJS.dialog2('#report-dialog').hide();
+        }
       });
   }
 
