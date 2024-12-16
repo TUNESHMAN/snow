@@ -289,12 +289,56 @@ function openRecipientDialog(recipientData = null) {
           errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
           field.parentNode.appendChild(errorMessage);
         }
+
+        // Add event listener to remove error message when input changes
+        field.addEventListener('input', () => {
+          if (field.value.trim()) {
+            const existingError = field.parentNode.querySelector('.error');
+            if (existingError) {
+              existingError.remove();
+            }
+          }
+        });
       });
 
+      // Jira User ID validation
+      const jiraUserIdField = document.getElementById('jiraUserId');
+      const jiraUserId = jiraUserIdField.value.trim();
+      const jiraUserIdError =
+        jiraUserIdField.parentNode.querySelector('.error');
+      const jiraUserIdRegex =
+        /^([0-9a-fA-F]{6}:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|([0-9a-fA-F]{24})$/;
+
+      if (jiraUserId && !jiraUserIdRegex.test(jiraUserId)) {
+        isValid = false;
+        const jiraUserIdError = document.createElement('div');
+        jiraUserIdError.classList.add('error');
+        jiraUserIdError.textContent = 'Please enter a valid Jira User ID';
+        jiraUserIdField.parentNode.appendChild(jiraUserIdError);
+      }
+      // Add input event listener to remove Jira User ID error when a valid ID is typed
+      jiraUserIdField.addEventListener('input', () => {
+        const jiraUserIdValue = jiraUserIdField.value.trim();
+        const jiraUserIdError =
+          jiraUserIdField.parentNode.querySelector('.error');
+
+        if (jiraUserIdValue && jiraUserIdRegex.test(jiraUserIdValue)) {
+          if (jiraUserIdError) {
+            jiraUserIdError.remove();
+          }
+        } else if (!jiraUserIdError) {
+          let jiraUserIdErrorMessage = document.createElement('div');
+          jiraUserIdErrorMessage.classList.add('error');
+          jiraUserIdErrorMessage.textContent =
+            'Please enter a valid Jira User ID';
+          jiraUserIdField.parentNode.appendChild(jiraUserIdErrorMessage);
+        }
+      });
       // Email validation
       const emailField = document.getElementById('email');
       const email = emailField.value.trim();
       const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      const emailError = emailField.parentNode.querySelector('.error');
 
       if (email && !emailRegex.test(email)) {
         isValid = false;
@@ -303,6 +347,22 @@ function openRecipientDialog(recipientData = null) {
         emailError.textContent = 'Please enter a valid email address';
         emailField.parentNode.appendChild(emailError);
       }
+      emailField.addEventListener('input', () => {
+        const emailValue = emailField.value.trim();
+        const emailError = emailField.parentNode.querySelector('.error');
+
+        if (emailValue && emailRegex.test(emailValue)) {
+          if (emailError) {
+            emailError.remove();
+          }
+        } else {
+          let emailErrorMessage = document.createElement('div');
+          emailErrorMessage.classList.add('error');
+          emailErrorMessage.textContent = 'Please enter a valid email address';
+          emailField.parentNode.appendChild(emailErrorMessage);
+        }
+      });
+
       if (isValid) {
         const formData = new FormData(form);
         const data = {};
@@ -321,6 +381,8 @@ function openRecipientDialog(recipientData = null) {
 
         form.reset();
 
+        AJS.$('#communicationPreferences').auiSelect2();
+
         if (!createAnother) {
           recipientDialog.hide();
           document.getElementById('recipient-dialog').remove();
@@ -329,6 +391,17 @@ function openRecipientDialog(recipientData = null) {
         console.warn('Validation failed. Please complete all required fields.');
       }
     });
+
+  AJS.$('#recipientform').on('change', '[required]', function (event) {
+    const field = AJS.$(this);
+
+    if (field.val() !== '') {
+      const errorMessage = field.parent().find('.error');
+      if (errorMessage) {
+        errorMessage.remove();
+      }
+    }
+  });
 }
 
 function parseCommunicationPreferences(items, className) {

@@ -23,6 +23,7 @@ jest.mock('jquery', () => ({
   })),
   $: jest.fn(() => ({
     auiSelect2: jest.fn(),
+    on: jest.fn(),
   })),
 };
 
