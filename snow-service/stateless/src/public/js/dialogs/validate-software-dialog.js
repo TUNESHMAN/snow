@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
       event.preventDefault();
       const softwareKey = softwareKeyInput.value;
       form.reset();
-      submitSoftwareKey(softwareKey, dialog, form);
+      submitSoftwareKey(softwareKey, form);
       updateSubmitButtonState();
     });
 
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return token;
   }
 
-  function submitSoftwareKey(softwareKey, dialog, form) {
+  function submitSoftwareKey(softwareKey, form) {
     AP.context.getToken().then((token) => {
       const decodedToken = jwtDecode(token);
       const url = `/v1/clients/${decodedToken.payload.iss}`;
