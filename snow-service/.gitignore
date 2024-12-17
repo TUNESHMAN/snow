@@ -8,7 +8,7 @@
 !stories/**/*.js
 *.d.ts
 node_modules
-
+coverage
 # CDK asset staging directory
 .cdk.staging
 cdk.out
