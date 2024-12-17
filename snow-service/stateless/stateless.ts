@@ -214,6 +214,7 @@ export class SnowStatelessStack extends CustomStack {
     this.scheduleQueue = new sqs.Queue(this, 'ReportProcessingQueue', {
       queueName: `${stage}-snow-report-processing-schedule-queue`,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
+      visibilityTimeout: cdk.Duration.minutes(1),
       enforceSSL: true,
       deadLetterQueue: {
         maxReceiveCount: 3,
@@ -221,6 +222,7 @@ export class SnowStatelessStack extends CustomStack {
           queueName: `${stage}-snow-report-processing-dlq`,
           enforceSSL: true,
           removalPolicy: cdk.RemovalPolicy.DESTROY,
+          visibilityTimeout: cdk.Duration.minutes(1),
         }),
       },
     });
