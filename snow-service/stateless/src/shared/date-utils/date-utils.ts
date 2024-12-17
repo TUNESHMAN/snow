@@ -70,7 +70,7 @@ export const generateMonthlyCron = (date: string) => {
 
   const dayOfMonth = parsedDate.getUTCDate();
   const hours = parsedDate.getUTCHours();
-  const minutes = '0';
+  const minutes = parsedDate.getUTCMinutes();
 
   return `${minutes} ${hours} ${dayOfMonth} * ? *`;
 };
