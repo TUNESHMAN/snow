@@ -194,9 +194,9 @@ function populateForm(data, makeCopy = false) {
     };
 
     if (!makeCopy) {
-      setValue('#emailSubject', data.emailSubject);
       setValue('#userId', data.userId);
     }
+    setValue('#emailSubject', data.emailSubject);
     setValue(
       '#reminderDate',
       data.reminderDate
@@ -544,7 +544,6 @@ document.addEventListener('DOMContentLoaded', function () {
               id: '',
               userId: '',
               userLabel: '',
-              emailSubject: '',
             };
             await openReportDialog(copyReportData, true);
           } else {
