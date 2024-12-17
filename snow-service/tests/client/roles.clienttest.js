@@ -80,8 +80,6 @@ describe('Role Dialog', () => {
     const cancelButton = document.getElementById('dialog-cancel');
     fireEvent.click(cancelButton);
 
-    global.AJS.dialog2('#role-dialog').hide();
-
     const roleDialog = document.getElementById('role-dialog');
     expect(roleDialog).toBeNull();
   });
@@ -147,8 +145,6 @@ describe('Role Dialog', () => {
     const cancelButton = document.getElementById('delete-dialog-cancel');
     fireEvent.click(cancelButton);
 
-    global.AJS.dialog2('#delete-role-dialog').hide();
-
     const deleteRoleDialog = document.getElementById('delete-role-dialog');
     expect(deleteRoleDialog).toBeNull();
   });
@@ -170,12 +166,8 @@ describe('Role Dialog', () => {
     const deleteRoleForm = document.getElementById('delete-role-form');
     fireEvent.submit(deleteRoleForm);
 
-    global.AJS.dialog2('#delete-role-dialog').hide();
-
     const deleteRoleDialog = document.getElementById('delete-role-dialog');
     expect(deleteRoleDialog).toBeNull();
-
-    AJS.dialog2('#role-dialog').hide();
 
     const roleDialog = document.getElementById('role-dialog');
     expect(roleDialog).toBeNull();
