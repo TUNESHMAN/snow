@@ -439,9 +439,9 @@ export function openRoleDialog(roleData = null) {
           document.getElementById('role-dialog').remove();
         }
       } else {
-        // console.warn(
-        //   'Validation failed. Please complete all required fields.',
-        // );
+        console.warn(
+          'Validation failed. Please complete all required fields.',
+        );
       }
     });
 

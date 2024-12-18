@@ -231,357 +231,191 @@ function populateForm(data, makeCopy = false) {
   }
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-  async function fetchData(apiUrl, token) {
-    try {
-      const response = await new Promise((resolve, reject) => {
-        $.ajax({
-          url: apiUrl,
-          contentType: 'application/json; charset=utf-8',
-          type: 'GET',
-          beforeSend: function (request) {
-            request.setRequestHeader('Authorization', 'JWT ' + token);
-          },
-          dataType: 'json',
-        })
-          .done(resolve)
-          .fail(reject);
-      });
-      return response;
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      return [];
-    }
+async function fetchData(apiUrl, token) {
+  try {
+    const response = await new Promise((resolve, reject) => {
+      $.ajax({
+        url: apiUrl,
+        contentType: 'application/json; charset=utf-8',
+        type: 'GET',
+        beforeSend: function (request) {
+          request.setRequestHeader('Authorization', 'JWT ' + token);
+        },
+        dataType: 'json',
+      })
+        .done(resolve)
+        .fail(reject);
+    });
+    return response;
+  } catch (error) {
+    console.error('Error fetching data:', error);
+    return [];
   }
+}
 
-  function openReportDialog(reportData = null, makeCopy = false) {
-    const dialogTemplate = Handlebars.compile(reportFormHTML);
-    const dateToday = new Date().toISOString().slice(0, 16);
-    // Set template props based on whether we are editing or creating
-    const dialogTemplateProps = !reportData
+export function openReportDialog(reportData = null, makeCopy = false) {
+  const dialogTemplate = Handlebars.compile(reportFormHTML);
+  const dateToday = new Date().toISOString().slice(0, 16);
+  // Set template props based on whether we are editing or creating
+  const dialogTemplateProps = !reportData
+    ? {
+        title: 'Create Report',
+        buttonLabel: 'Submit Report',
+        editMode: false,
+        dateToday,
+      }
+    : makeCopy
       ? {
-          title: 'Create Report',
+          title: 'Copy Report',
           buttonLabel: 'Submit Report',
           editMode: false,
+        }
+      : {
+          title: 'Edit Report',
+          buttonLabel: 'Update Report',
+          editMode: true,
+          reportId: reportData.id,
+          deleteLabel: 'Delete Report',
           dateToday,
-        }
-      : makeCopy
-        ? {
-            title: 'Copy Report',
-            buttonLabel: 'Submit Report',
-            editMode: false,
-          }
-        : {
-            title: 'Edit Report',
-            buttonLabel: 'Update Report',
-            editMode: true,
-            reportId: reportData.id,
-            deleteLabel: 'Delete Report',
-            dateToday,
-          };
+        };
 
-    // Render dialog HTML and append to the body
-    const dialogHtml = dialogTemplate(dialogTemplateProps);
-    document.body.insertAdjacentHTML('beforeend', dialogHtml);
+  // Render dialog HTML and append to the body
+  const dialogHtml = dialogTemplate(dialogTemplateProps);
+  document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
-    const reportDialog = AJS.dialog2('#report-dialog');
-    reportDialog.show();
+  const reportDialog = AJS.dialog2('#report-dialog');
+  reportDialog.show();
 
-    resetForm();
+  resetForm();
 
-    // Initialize the AUI selects
-    AJS.$('#userId').auiSelect2();
-    recipientOptions.forEach((option) => AJS.$('#userId').append(option));
-    AJS.$('#userId').val('');
+  // Initialize the AUI selects
+  AJS.$('#userId').auiSelect2();
+  recipientOptions.forEach((option) => AJS.$('#userId').append(option));
+  AJS.$('#userId').val('');
 
-    AJS.$('#projectIds').auiSelect2();
-    projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
-    AJS.$('#projectIds').val([]);
+  AJS.$('#projectIds').auiSelect2();
+  projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
+  AJS.$('#projectIds').val([]);
 
-    AJS.$('#reminderDateCron').auiSelect2();
+  AJS.$('#reminderDateCron').auiSelect2();
 
-    AJS.$('#reminderDateCron').on('change', function (e) {
-      const selectedOption = e.target.value;
+  AJS.$('#reminderDateCron').on('change', function (e) {
+    const selectedOption = e.target.value;
 
-      const reportFrequencyDateContainer = $(
-        '#report-frequency-date-container',
-      );
+    const reportFrequencyDateContainer = $(
+      '#report-frequency-date-container',
+    );
 
-      switch (selectedOption) {
-        case 'weekly':
-        case 'fortnightly':
-        case 'monthly':
-        case 'specific':
-          reportFrequencyDateContainer.css({ display: 'block' });
-          $('#reminderDate').attr('required', true);
-          break;
+    switch (selectedOption) {
+      case 'weekly':
+      case 'fortnightly':
+      case 'monthly':
+      case 'specific':
+        reportFrequencyDateContainer.css({ display: 'block' });
+        $('#reminderDate').attr('required', true);
+        break;
 
-        case 'instant':
-        case '':
-        default:
-          reportFrequencyDateContainer.css({ display: 'none' });
-          $('#reminderDate').attr('required', false);
-          break;
-      }
-    });
-
-    AJS.$('#reminderDateCron').auiSelect2('val', '');
-
-    AJS.$('#roleTypeId').auiSelect2();
-    roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
-    AJS.$('#roleTypeId').val('');
-
-    AJS.$('#edit-report').tooltip();
-    AJS.$('#copy-report').tooltip();
-    AJS.$('#delete-report').tooltip();
-
-    // Populate form if reportData is provided
-    if (reportData) {
-      populateForm(reportData, makeCopy);
-
-      // Check if delete dialog exists
-      if (document.getElementById('dialog-delete')) {
-        document
-          .getElementById('dialog-delete')
-          .addEventListener('click', function (event) {
-            event.preventDefault();
-            const reportId = this.getAttribute('data-delete-report-id');
-            if (reportId) {
-              const reportData = reports.find((r) => r.id === reportId);
-              openDeleteReportDialog(reportData);
-            }
-          });
-      }
+      case 'instant':
+      case '':
+      default:
+        reportFrequencyDateContainer.css({ display: 'none' });
+        $('#reminderDate').attr('required', false);
+        break;
     }
+  });
 
-    // Cancel button handler
-    document
-      .getElementById('dialog-cancel')
-      .addEventListener('click', function () {
-        resetForm();
-        reportDialog.hide();
-      });
+  AJS.$('#reminderDateCron').auiSelect2('val', '');
 
-    // Submit handler
-    document
-      .getElementById('reportform')
-      .addEventListener('submit', function (event) {
-        event.preventDefault();
+  AJS.$('#roleTypeId').auiSelect2();
+  roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
+  AJS.$('#roleTypeId').val('');
 
-        const form = this;
-        const requiredFields = form.querySelectorAll('[required]');
-        const camelToCapitalized = (str) =>
-          str.replace(/^[a-z]|[A-Z]/g, (match, offset) =>
-            offset === 0 ? match.toUpperCase() : ' ' + match.toLowerCase(),
-          );
+  AJS.$('#edit-report').tooltip();
+  AJS.$('#copy-report').tooltip();
+  AJS.$('#delete-report').tooltip();
 
-        let isValid = true;
+  // Populate form if reportData is provided
+  if (reportData) {
+    populateForm(reportData, makeCopy);
 
-        // Reset validation messages
-        requiredFields.forEach((field) => {
-          const existingError = field.parentNode.querySelector('.error');
-          if (existingError) {
-            existingError.remove();
+    // Check if delete dialog exists
+    if (document.getElementById('dialog-delete')) {
+      document
+        .getElementById('dialog-delete')
+        .addEventListener('click', function (event) {
+          event.preventDefault();
+          const reportId = this.getAttribute('data-delete-report-id');
+          if (reportId) {
+            const reportData = reports.find((r) => r.id === reportId);
+            openDeleteReportDialog(reportData);
           }
         });
+    }
+  }
 
-        requiredFields.forEach((field) => {
-          let fieldValue = field.value ? field.value.trim() : field.value;
+  // Cancel button handler
+  document
+    .getElementById('dialog-cancel')
+    .addEventListener('click', function () {
+      resetForm();
+      reportDialog.hide();
+    });
 
-          // For select elements, check if the value is empty or undefined
-          if (
-            field.tagName.toLowerCase() === 'select' &&
-            (fieldValue === 'undefined' || fieldValue === '')
-          ) {
-            isValid = false;
+  // Submit handler
+  document
+    .getElementById('reportform')
+    .addEventListener('submit', function (event) {
+      event.preventDefault();
 
-            // Add error message below the field
-            const errorMessage = document.createElement('div');
-            errorMessage.classList.add('error', 'ltn-align-left');
-            errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
-            field.parentNode.appendChild(errorMessage);
-          }
+      const form = this;
+      const requiredFields = form.querySelectorAll('[required]');
+      const camelToCapitalized = (str) =>
+        str.replace(/^[a-z]|[A-Z]/g, (match, offset) =>
+          offset === 0 ? match.toUpperCase() : ' ' + match.toLowerCase(),
+        );
 
-          // For other input fields
-          if (field.tagName.toLowerCase() !== 'select' && !fieldValue) {
-            isValid = false;
+      let isValid = true;
 
-            // Add error message below the field
-            const errorMessage = document.createElement('div');
-            errorMessage.classList.add('error', 'ltn-align-left');
-            errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
-            field.parentNode.appendChild(errorMessage);
-          }
-        });
-
-        if (isValid) {
-          const formData = new FormData(form);
-          const data = {};
-          formData.forEach((value, key) => {
-            if (data[key]) {
-              data[key] += ',' + value;
-            } else {
-              data[key] = value;
-            }
-          });
-
-          switch (data.reminderDateCron) {
-            case '':
-            case 'instant':
-              delete data.reminderDateCron;
-              data.reminderDate = new Date().toISOString();
-              break;
-
-            case 'specific':
-              delete data.reminderDateCron;
-              data.reminderDate = new Date(data.reminderDate).toISOString();
-              break;
-
-            default:
-              data.reminderDate = new Date(data.reminderDate).toISOString();
-              break;
-          }
-
-          const createAnother = data.createAnother === 'on';
-          delete data.createAnother;
-
-          submitForm(data, reportData?.id);
-
-          form.reset();
-
-          AJS.$('#userId').auiSelect2('val', '');
-          AJS.$('#projectIds').auiSelect2('val', []);
-          AJS.$('#reminderDateCron').auiSelect2('val', '');
-          AJS.$('#roleTypeId').auiSelect2('val', '');
-
-          if (!createAnother) {
-            reportDialog.hide();
-          }
-        } else {
-          console.warn(
-            'Validation failed. Please complete all required fields.',
-          );
+      // Reset validation messages
+      requiredFields.forEach((field) => {
+        const existingError = field.parentNode.querySelector('.error');
+        if (existingError) {
+          existingError.remove();
         }
       });
-  }
 
-  document
-    .getElementById('open-create-report-dialog')
-    .addEventListener('click', function () {
-      openReportDialog();
-    });
+      requiredFields.forEach((field) => {
+        let fieldValue = field.value ? field.value.trim() : field.value;
 
-  const deleteReport = (reportId) => {
-    AP.context.getToken().then(function (token) {
-      const decodedToken = jwtDecode(token);
-      $.ajax({
-        url: `/v1/clients/${decodedToken.payload.iss}/reports/${reportId}`,
-        contentType: 'application/json; charset=utf-8',
-        type: 'DELETE',
-        beforeSend: function (request) {
-          request.setRequestHeader('Authorization', 'JWT ' + token);
-        },
-        dataType: 'json',
-      }).done(() => {
-        const flag = AJS.flag({
-          type: 'success',
-          body: 'Report deleted successfully',
-          close: 'auto',
-          duration: 5000,
-        });
-        getReports();
-      });
-    });
-  };
+        // For select elements, check if the value is empty or undefined
+        if (
+          field.tagName.toLowerCase() === 'select' &&
+          (fieldValue === 'undefined' || fieldValue === '')
+        ) {
+          isValid = false;
 
-  const submitForm = (data, reportId) => {
-    const method = reportId ? 'PATCH' : 'POST';
-    AP.context.getToken().then(function (token) {
-      const decodedToken = jwtDecode(token);
-      const url = reportId
-        ? `/v1/clients/${decodedToken.payload.iss}/reports/${reportId}`
-        : `/v1/clients/${decodedToken.payload.iss}/reports`;
-      $.ajax({
-        url: url,
-        contentType: 'application/json; charset=utf-8',
-        type: method,
-        beforeSend: function (request) {
-          request.setRequestHeader('Authorization', 'JWT ' + token);
-        },
-        data: JSON.stringify({
-          ...data,
-          projectIds: data.projectIds.split(','),
-        }),
-        dataType: 'json',
-      }).done(() => {
-        const bodyMessage = reportId
-          ? 'Report updated successfully'
-          : 'Report submitted successfully';
-        const flag = AJS.flag({
-          type: 'success',
-          body: bodyMessage,
-          close: 'auto',
-          duration: 5000,
-        });
-        getReports();
-      });
-    });
-  };
+          // Add error message below the field
+          const errorMessage = document.createElement('div');
+          errorMessage.classList.add('error', 'ltn-align-left');
+          errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          field.parentNode.appendChild(errorMessage);
+        }
 
-  function attachReportIdClickHandler() {
-    document
-      .querySelectorAll('[data-report-id], [data-copy-report-id]')
-      .forEach((element) => {
-        element.addEventListener('click', async function () {
-          scrollToTop();
-          const reportId =
-            this.getAttribute('data-report-id') ||
-            this.getAttribute('data-copy-report-id');
-          const reportData = reports.find((r) => r.id === reportId);
-          if (this.hasAttribute('data-copy-report-id')) {
-            const copyReportData = {
-              ...reportData,
-              id: '',
-              userId: '',
-              userLabel: '',
-            };
-            await openReportDialog(copyReportData, true);
-          } else {
-            await openReportDialog(reportData);
-          }
-        });
-      });
-  }
+        // For other input fields
+        if (field.tagName.toLowerCase() !== 'select' && !fieldValue) {
+          isValid = false;
 
-  function openDeleteReportDialog(reportData) {
-    const dialogTemplate = Handlebars.compile(deleteReportDialogHTML);
-
-    // Render dialog HTML and append to the body
-    const dialogHtml = dialogTemplate({
-      reportTitle: reportData.emailSubject,
-      reportDate: reportData.reminderDate,
-      reportId: reportData.id,
-    });
-    document.body.insertAdjacentHTML('beforeend', dialogHtml);
-
-    const dialog = AJS.dialog2('#delete-report-dialog');
-    dialog.show();
-
-    document
-      .getElementById('delete-dialog-cancel')
-      .addEventListener('click', function () {
-        dialog.hide();
+          // Add error message below the field
+          const errorMessage = document.createElement('div');
+          errorMessage.classList.add('error', 'ltn-align-left');
+          errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          field.parentNode.appendChild(errorMessage);
+        }
       });
 
-    document
-      .getElementById('delete-report-form')
-      .addEventListener('submit', function (event) {
-        event.preventDefault();
-
-        const form = this;
+      if (isValid) {
         const formData = new FormData(form);
         const data = {};
-
         formData.forEach((value, key) => {
           if (data[key]) {
             data[key] += ',' + value;
@@ -590,279 +424,444 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         });
 
-        if (data.reportId) {
-          deleteReport(data.reportId);
+        switch (data.reminderDateCron) {
+          case '':
+          case 'instant':
+            delete data.reminderDateCron;
+            data.reminderDate = new Date().toISOString();
+            break;
+
+          case 'specific':
+            delete data.reminderDateCron;
+            data.reminderDate = new Date(data.reminderDate).toISOString();
+            break;
+
+          default:
+            data.reminderDate = new Date(data.reminderDate).toISOString();
+            break;
         }
 
-        dialog.hide();
-        if (document.getElementById('report-dialog')) {
-          AJS.dialog2('#report-dialog').hide();
+        const createAnother = data.createAnother === 'on';
+        delete data.createAnother;
+
+        submitForm(data, reportData?.id);
+
+        form.reset();
+
+        AJS.$('#userId').auiSelect2('val', '');
+        AJS.$('#projectIds').auiSelect2('val', []);
+        AJS.$('#reminderDateCron').auiSelect2('val', '');
+        AJS.$('#roleTypeId').auiSelect2('val', '');
+
+        if (!createAnother) {
+          reportDialog.hide();
         }
+      } else {
+        console.warn(
+          'Validation failed. Please complete all required fields.',
+        );
+      }
+    });
+}
+
+const deleteReport = (reportId) => {
+  AP.context.getToken().then(function (token) {
+    const decodedToken = jwtDecode(token);
+    $.ajax({
+      url: `/v1/clients/${decodedToken.payload.iss}/reports/${reportId}`,
+      contentType: 'application/json; charset=utf-8',
+      type: 'DELETE',
+      beforeSend: function (request) {
+        request.setRequestHeader('Authorization', 'JWT ' + token);
+      },
+      dataType: 'json',
+    }).done(() => {
+      const flag = AJS.flag({
+        type: 'success',
+        body: 'Report deleted successfully',
+        close: 'auto',
+        duration: 5000,
       });
-  }
+      getReports();
+    });
+  });
+};
 
-  function attachDeleteReportIdClickHandler() {
-    document.querySelectorAll('[data-delete-report-id]').forEach((element) => {
+const submitForm = (data, reportId) => {
+  const method = reportId ? 'PATCH' : 'POST';
+  AP.context.getToken().then(function (token) {
+    const decodedToken = jwtDecode(token);
+    const url = reportId
+      ? `/v1/clients/${decodedToken.payload.iss}/reports/${reportId}`
+      : `/v1/clients/${decodedToken.payload.iss}/reports`;
+    $.ajax({
+      url: url,
+      contentType: 'application/json; charset=utf-8',
+      type: method,
+      beforeSend: function (request) {
+        request.setRequestHeader('Authorization', 'JWT ' + token);
+      },
+      data: JSON.stringify({
+        ...data,
+        projectIds: data.projectIds.split(','),
+      }),
+      dataType: 'json',
+    }).done(() => {
+      const bodyMessage = reportId
+        ? 'Report updated successfully'
+        : 'Report submitted successfully';
+      const flag = AJS.flag({
+        type: 'success',
+        body: bodyMessage,
+        close: 'auto',
+        duration: 5000,
+      });
+      getReports();
+    });
+  });
+};
+
+function attachReportIdClickHandler() {
+  document
+    .querySelectorAll('[data-report-id], [data-copy-report-id]')
+    .forEach((element) => {
       element.addEventListener('click', async function () {
         scrollToTop();
-
-        const reportId = this.getAttribute('data-delete-report-id');
+        const reportId =
+          this.getAttribute('data-report-id') ||
+          this.getAttribute('data-copy-report-id');
         const reportData = reports.find((r) => r.id === reportId);
-        await openDeleteReportDialog(reportData);
+        if (this.hasAttribute('data-copy-report-id')) {
+          const copyReportData = {
+            ...reportData,
+            id: '',
+            userId: '',
+            userLabel: '',
+          };
+          await openReportDialog(copyReportData, true);
+        } else {
+          await openReportDialog(reportData);
+        }
       });
     });
-  }
+}
 
-  function updateReports(newReports) {
-    const processedReports = newReports.map((r) => {
-      let userLabel = '';
-      let rolesLabel = '';
+export function openDeleteReportDialog(reportData) {
+  const dialogTemplate = Handlebars.compile(deleteReportDialogHTML);
 
-      const userObj = recipients.find((u) => u.id === r.userId);
-      if (userObj) {
-        userLabel = `${userObj.firstName} ${userObj.surname}`;
-      }
+  // Render dialog HTML and append to the body
+  const dialogHtml = dialogTemplate({
+    reportTitle: reportData.emailSubject,
+    reportDate: reportData.reminderDate,
+    reportId: reportData.id,
+  });
+  document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
-      const roleObj = roles.find((rl) => rl.id === r.roleTypeId);
-      if (roleObj) {
-        rolesLabel = roleObj.name;
-      }
+  const dialog = AJS.dialog2('#delete-report-dialog');
+  dialog.show();
 
-      return { ...r, userLabel, rolesLabel };
+  document
+    .getElementById('delete-dialog-cancel')
+    .addEventListener('click', function () {
+      dialog.hide();
     });
-    reports = processedReports;
-    renderReports();
-  }
 
-  function parseProjects(items, className) {
-    if (!items || items.length === 0) return '';
-    return items
-      .map(
-        (item) => `
-          <label class='aui-label ltn-label ${className}'>
-            ${item}
-          </label>
-        `,
-      )
-      .join('');
-  }
+  document
+    .getElementById('delete-report-form')
+    .addEventListener('submit', function (event) {
+      event.preventDefault();
 
-  function parseRecipients(items) {
-    if (!items || items.length === 0) return '';
-    return items
-      .map(
-        (item) => `
-          <aui-avatar size="medium" type="user"
-            src="https://icon-library.com/images/avatar-icon-images/avatar-icon-images-4.jpg" title="my-customer-avatar"
-            alt="">
-            <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; color: #8c8d92; font-weight: bold;">
-              ${item.toUpperCase().slice(0, 2)}
-            </span>
-          </aui-avatar>
-        `,
-      )
-      .join('');
-  }
+      const form = this;
+      const formData = new FormData(form);
+      const data = {};
 
-  function renderReports() {
-    const $container = $('#reports-container');
-    if (reports.length === 0) {
-      $container.empty();
-      $container.append(`
-        <div class='no-reports'>
-          <img
-            src='/images/no-reports-logo.svg'
-            alt='logo showing there are no reports to display'
-          />
-          <h3>No reports available!</h3>
-          <p>
-            Create a report to allow users to start receiving email reports
-            directly to their inbox
-          </p>
-        </div>
-      `);
-    } else {
-      $container.empty();
-      $container.append(`
-        <table class='aui aui-table reports-table'>
-          <thead>
-            <tr>
-              <th>Email Title/Subject</th>
-              <th>Report Date/Frequency</th>
-              <th>Role</th>
-              <th>Project(s)</th>
-              <th>Recipient</th>
-              <th class='report-action-heading'>Action</th>
-            </tr>
-          </thead>
-          <tbody id='reports-table'>
-          </tbody>
-        </table>
-      `);
+      formData.forEach((value, key) => {
+        if (data[key]) {
+          data[key] += ',' + value;
+        } else {
+          data[key] = value;
+        }
+      });
 
-      const $tbody = $container.find('tbody');
+      if (data.reportId) {
+        deleteReport(data.reportId);
+      }
 
-      reports.forEach((report) => {
-        let projectHtml = parseProjects(report.projectIds, 'ltn-project-label');
-        // let recipientsHtml = parseRecipients(report.userId);
+      dialog.hide();
+      if (document.getElementById('report-dialog')) {
+        AJS.dialog2('#report-dialog').hide();
+      }
+    });
+}
 
-        $tbody.append(`
+function attachDeleteReportIdClickHandler() {
+  document.querySelectorAll('[data-delete-report-id]').forEach((element) => {
+    element.addEventListener('click', async function () {
+      scrollToTop();
+
+      const reportId = this.getAttribute('data-delete-report-id');
+      const reportData = reports.find((r) => r.id === reportId);
+      await openDeleteReportDialog(reportData);
+    });
+  });
+}
+
+function updateReports(newReports) {
+  const processedReports = newReports.map((r) => {
+    let userLabel = '';
+    let rolesLabel = '';
+
+    const userObj = recipients.find((u) => u.id === r.userId);
+    if (userObj) {
+      userLabel = `${userObj.firstName} ${userObj.surname}`;
+    }
+
+    const roleObj = roles.find((rl) => rl.id === r.roleTypeId);
+    if (roleObj) {
+      rolesLabel = roleObj.name;
+    }
+
+    return { ...r, userLabel, rolesLabel };
+  });
+  reports = processedReports;
+  renderReports();
+}
+
+function parseProjects(items, className) {
+  if (!items || items.length === 0) return '';
+  return items
+    .map(
+      (item) => `
+        <label class='aui-label ltn-label ${className}'>
+          ${item}
+        </label>
+      `,
+    )
+    .join('');
+}
+
+function parseRecipients(items) {
+  if (!items || items.length === 0) return '';
+  return items
+    .map(
+      (item) => `
+        <aui-avatar size="medium" type="user"
+          src="https://icon-library.com/images/avatar-icon-images/avatar-icon-images-4.jpg" title="my-customer-avatar"
+          alt="">
+          <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; color: #8c8d92; font-weight: bold;">
+            ${item.toUpperCase().slice(0, 2)}
+          </span>
+        </aui-avatar>
+      `,
+    )
+    .join('');
+}
+
+function renderReports() {
+  const $container = $('#reports-container');
+  if (reports.length === 0) {
+    $container.empty();
+    $container.append(`
+      <div class='no-reports'>
+        <img
+          src='/images/no-reports-logo.svg'
+          alt='logo showing there are no reports to display'
+        />
+        <h3>No reports available!</h3>
+        <p>
+          Create a report to allow users to start receiving email reports
+          directly to their inbox
+        </p>
+      </div>
+    `);
+  } else {
+    $container.empty();
+    $container.append(`
+      <table class='aui aui-table reports-table'>
+        <thead>
           <tr>
-            <td class="report-title">${report.emailSubject}</td>
-            <td class="report-frequency">${report.reminderDateCron ? report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1) : new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
-            <td class="report-role">
-              <label class='aui-label ltn-label ltn-role-label'>  
-                ${report.rolesLabel}
-              </label>
-            </td>
-            <td class="report-projects">
-              ${projectHtml}
-            </td>
-            <td class="report-recipients">
-              <aui-avatar-group size='medium'>
-                ${report.userLabel}
-              </aui-avatar-group>
-            </td>
-            <td class="report-action">
-              <button class="ltn-icon-btn" data-report-id='${report.id}' title='Edit Report' id='edit-report'>
-                <img src='/images/edit-icon.svg' alt='edit report icon' />
-              </button>
-              <button class="ltn-icon-btn" data-copy-report-id='${report.id}' title='Copy Report' id='copy-report'>
-                <img src='/images/copy-logo.svg' alt='copy report icon' />
-              </button>
-              <button class="ltn-icon-btn" data-delete-report-id='${report.id}' title='Delete Report' id='delete-report'>
-                <img class="delete-icon" src='/images/delete-icon.svg' alt='delete report icon' />
-              </button>
-            </td>
+            <th>Email Title/Subject</th>
+            <th>Report Date/Frequency</th>
+            <th>Role</th>
+            <th>Project(s)</th>
+            <th>Recipient</th>
+            <th class='report-action-heading'>Action</th>
           </tr>
-        `);
-      });
+        </thead>
+        <tbody id='reports-table'>
+        </tbody>
+      </table>
+    `);
 
-      attachReportIdClickHandler();
-      attachDeleteReportIdClickHandler();
-    }
-  }
+    const $tbody = $container.find('tbody');
 
-  function jwtDecode(t) {
-    let token = {};
-    token.raw = t;
-    token.header = JSON.parse(window.atob(t.split('.')[0]));
-    token.payload = JSON.parse(window.atob(t.split('.')[1]));
+    reports.forEach((report) => {
+      let projectHtml = parseProjects(report.projectIds, 'ltn-project-label');
+      // let recipientsHtml = parseRecipients(report.userId);
 
-    return token;
-  }
-
-  const getReports = () => {
-    AP.context.getToken().then(function (token) {
-      const decodedToken = jwtDecode(token);
-      $.ajax({
-        url: `/v1/clients/${decodedToken.payload.iss}/reports`,
-        contentType: 'application/json; charset=utf-8',
-        type: 'GET',
-        beforeSend: function (request) {
-          request.setRequestHeader('Authorization', 'JWT ' + token);
-        },
-        dataType: 'json',
-      }).done(function (data) {
-        updateReports(data);
-      });
+      $tbody.append(`
+        <tr>
+          <td class="report-title">${report.emailSubject}</td>
+          <td class="report-frequency">${report.reminderDateCron ? report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1) : new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
+          <td class="report-role">
+            <label class='aui-label ltn-label ltn-role-label'>  
+              ${report.rolesLabel}
+            </label>
+          </td>
+          <td class="report-projects">
+            ${projectHtml}
+          </td>
+          <td class="report-recipients">
+            <aui-avatar-group size='medium'>
+              ${report.userLabel}
+            </aui-avatar-group>
+          </td>
+          <td class="report-action">
+            <button class="ltn-icon-btn" data-report-id='${report.id}' title='Edit Report' id='edit-report'>
+              <img src='/images/edit-icon.svg' alt='edit report icon' />
+            </button>
+            <button class="ltn-icon-btn" data-copy-report-id='${report.id}' title='Copy Report' id='copy-report'>
+              <img src='/images/copy-logo.svg' alt='copy report icon' />
+            </button>
+            <button class="ltn-icon-btn" data-delete-report-id='${report.id}' title='Delete Report' id='delete-report'>
+              <img class="delete-icon" src='/images/delete-icon.svg' alt='delete report icon' />
+            </button>
+          </td>
+        </tr>
+      `);
     });
-  };
 
-  function makeEmptyOption() {
-    const option = document.createElement('option');
-    option.value = undefined;
-    option.textContent = 'Choose an option...';
-    return option;
+    attachReportIdClickHandler();
+    attachDeleteReportIdClickHandler();
   }
+}
 
-  async function initialiseArrays() {
-    try {
-      const token = await AP.context.getToken();
-      const decodedToken = jwtDecode(token);
+function jwtDecode(t) {
+  let token = {};
+  token.raw = t;
+  token.header = JSON.parse(window.atob(t.split('.')[0]));
+  token.payload = JSON.parse(window.atob(t.split('.')[1]));
 
-      roles = await fetchData(
-        `/v1/clients/${decodedToken.payload.iss}/roles`,
-        token,
-      );
-      const rolesOptionBuilder = (role) => {
-        const option = document.createElement('option');
-        option.value = role.id; // Set the value to post ID
-        option.textContent = role.name; // Set the display text to post title
-        return option;
-      };
+  return token;
+}
 
-      roleOptions.push(makeEmptyOption());
-
-      roles.forEach((item) => {
-        const option = rolesOptionBuilder(item);
-        if (option instanceof HTMLElement) {
-          roleOptions.push(option);
-        } else {
-          console.warn('Option builder did not return an HTMLElement:', option);
-        }
-      });
-
-      recipients = await fetchData(
-        `/v1/clients/${decodedToken.payload.iss}/users`,
-        token,
-      );
-      const submitButton = document.getElementById('open-create-report-dialog');
-      if (recipients.length > 0) {
-        submitButton.disabled = false;
-      } else {
-        submitButton.disabled = true;
-      }
-      const recipientsOptionBuilder = (recipient) => {
-        const option = document.createElement('option');
-        option.value = recipient.id;
-        option.textContent = `${recipient.firstName} ${recipient.surname}`;
-        return option;
-      };
-
-      recipientOptions.push(makeEmptyOption());
-
-      recipients.forEach((item) => {
-        const option = recipientsOptionBuilder(item);
-        if (option instanceof HTMLElement) {
-          recipientOptions.push(option);
-        } else {
-          console.warn('Option builder did not return an HTMLElement:', option);
-        }
-      });
-
-      const projects = await getProjects();
-
-      const projectsOptionBuilder = (project) => {
-        const option = document.createElement('option');
-        option.value = project.key;
-        option.textContent = project.key;
-        return option;
-      };
-
-      projects.forEach((item) => {
-        const option = projectsOptionBuilder(item);
-        if (option instanceof HTMLElement) {
-          projectOptions.push(option);
-        } else {
-          console.warn('Option builder did not return an HTMLElement:', option);
-        }
-      });
-
-      getReports();
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    }
-  }
-
-  async function getProjects() {
-    const response = await AP.request({
-      url: '/rest/api/3/project',
+const getReports = () => {
+  AP.context.getToken().then(function (token) {
+    const decodedToken = jwtDecode(token);
+    $.ajax({
+      url: `/v1/clients/${decodedToken.payload.iss}/reports`,
+      contentType: 'application/json; charset=utf-8',
       type: 'GET',
-      contentType: 'application/json',
+      beforeSend: function (request) {
+        request.setRequestHeader('Authorization', 'JWT ' + token);
+      },
+      dataType: 'json',
+    }).done(function (data) {
+      updateReports(data);
     });
-    return JSON.parse(response.body);
-  }
+  });
+};
 
-  initialiseArrays();
+function makeEmptyOption() {
+  const option = document.createElement('option');
+  option.value = undefined;
+  option.textContent = 'Choose an option...';
+  return option;
+}
+
+async function initialiseArrays() {
+  try {
+    const token = await AP.context.getToken();
+    const decodedToken = jwtDecode(token);
+
+    roles = await fetchData(
+      `/v1/clients/${decodedToken.payload.iss}/roles`,
+      token,
+    );
+    const rolesOptionBuilder = (role) => {
+      const option = document.createElement('option');
+      option.value = role.id; // Set the value to post ID
+      option.textContent = role.name; // Set the display text to post title
+      return option;
+    };
+
+    roleOptions.push(makeEmptyOption());
+
+    roles.forEach((item) => {
+      const option = rolesOptionBuilder(item);
+      if (option instanceof HTMLElement) {
+        roleOptions.push(option);
+      } else {
+        console.warn('Option builder did not return an HTMLElement:', option);
+      }
+    });
+
+    recipients = await fetchData(
+      `/v1/clients/${decodedToken.payload.iss}/users`,
+      token,
+    );
+    const submitButton = document.getElementById('open-create-report-dialog');
+    if (recipients.length > 0) {
+      submitButton.disabled = false;
+    } else {
+      submitButton.disabled = true;
+    }
+    const recipientsOptionBuilder = (recipient) => {
+      const option = document.createElement('option');
+      option.value = recipient.id;
+      option.textContent = `${recipient.firstName} ${recipient.surname}`;
+      return option;
+    };
+
+    recipientOptions.push(makeEmptyOption());
+
+    recipients.forEach((item) => {
+      const option = recipientsOptionBuilder(item);
+      if (option instanceof HTMLElement) {
+        recipientOptions.push(option);
+      } else {
+        console.warn('Option builder did not return an HTMLElement:', option);
+      }
+    });
+
+    const projects = await getProjects();
+
+    const projectsOptionBuilder = (project) => {
+      const option = document.createElement('option');
+      option.value = project.key;
+      option.textContent = project.key;
+      return option;
+    };
+
+    projects.forEach((item) => {
+      const option = projectsOptionBuilder(item);
+      if (option instanceof HTMLElement) {
+        projectOptions.push(option);
+      } else {
+        console.warn('Option builder did not return an HTMLElement:', option);
+      }
+    });
+
+    getReports();
+  } catch (error) {
+    console.error('Error fetching data:', error);
+  }
+}
+
+async function getProjects() {
+  const response = await AP.request({
+    url: '/rest/api/3/project',
+    type: 'GET',
+    contentType: 'application/json',
+  });
+  return JSON.parse(response.body);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  document
+  .getElementById('open-create-report-dialog')
+  .addEventListener('click', function () {
+    openReportDialog();
+  });
+   initialiseArrays();
 });

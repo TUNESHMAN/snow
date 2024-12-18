@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor } from '@testing-library/dom';
+import { fireEvent, screen } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import Handlebars from 'handlebars';
-import { openDeleteRoleDialog, openRoleDialog } from '../../stateless/src/public/js/dialogs/role-dialog.js';
+import * as roleDialog from '../../stateless/src/public/js/dialogs/role-dialog.js';
 
 if (typeof global !== 'undefined') {
   global.AP = global.AP || {};
@@ -55,13 +55,14 @@ describe('Role Dialog', () => {
       },
     };
 
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+
     document.body.innerHTML = '';
   });
 
   test('should open the role creation dialog', async () => {
     const dialogSpy = jest.spyOn(global.AJS, 'dialog2');
-    openRoleDialog();
-    await waitFor(() => expect(dialogSpy).toHaveBeenCalled());
+    roleDialog.openRoleDialog();
     const button = document.getElementById('dialog-submit');
     expect(button).toBeInTheDocument();
     expect(button).toHaveTextContent('Create Role');
@@ -71,23 +72,17 @@ describe('Role Dialog', () => {
   });
 
   test('should close the role creation dialog when clicking cancel', async () => {
-    const dialogSpy = jest.spyOn(global.AJS, 'dialog2');
-
-    openRoleDialog();
-
-    await waitFor(() => expect(dialogSpy).toHaveBeenCalled());
+    roleDialog.openRoleDialog();
 
     const cancelButton = document.getElementById('dialog-cancel');
     fireEvent.click(cancelButton);
 
-    const roleDialog = document.getElementById('role-dialog');
-    expect(roleDialog).toBeNull();
+    const dialog = document.getElementById('role-dialog');
+    expect(dialog).toBeNull();
   });
 
   test('should validate required fields when submitting the form', async () => {
-    const dialogSpy = jest.spyOn(global.AJS, 'dialog2');
-    openRoleDialog();
-    await waitFor(() => expect(dialogSpy).toHaveBeenCalled());
+    roleDialog.openRoleDialog();
 
     const submitButton = document.getElementById('dialog-submit');
 
@@ -105,7 +100,7 @@ describe('Role Dialog', () => {
       content: ['status', 'milestones'],
     };
 
-    openRoleDialog(roleData);
+    roleDialog.openRoleDialog(roleData);
     expect(document.getElementById('name').value).toBe('Test Role');
     global.AJS.$('#roleContent').val(roleData.content).trigger('change');
   });
@@ -113,18 +108,16 @@ describe('Role Dialog', () => {
   test('should open role delete dialog', async () => {
     const roleData = {
       roleId: '1',
-      deleteLabel: 'Delete Role',
     };
 
     const dialogSpy = jest.spyOn(global.AJS, 'dialog2');
 
-    openDeleteRoleDialog(roleData);
-
-    await waitFor(() => expect(dialogSpy).toHaveBeenCalled());
+    roleDialog.openDeleteRoleDialog(roleData);
+    
     const button = document.getElementById('delete-dialog-submit');
     expect(button).toBeInTheDocument();
 
-    expect(screen.getByText(roleData.deleteLabel)).toBeInTheDocument();
+    expect(screen.getByText('Delete Role')).toBeInTheDocument();
 
     expect(dialogSpy).toHaveBeenCalledWith(
       expect.stringContaining('#delete-role-dialog'),
@@ -134,13 +127,9 @@ describe('Role Dialog', () => {
   test('should close role delete dialog', async () => {
     const roleData = {
       roleId: '1',
-      deleteLabel: 'Delete Role',
     };
-    const dialogSpy = jest.spyOn(global.AJS, 'dialog2');
 
-    openDeleteRoleDialog(roleData);
-
-    await waitFor(() => expect(dialogSpy).toHaveBeenCalled());
+    roleDialog.openDeleteRoleDialog(roleData);
 
     const cancelButton = document.getElementById('delete-dialog-cancel');
     fireEvent.click(cancelButton);
@@ -152,16 +141,11 @@ describe('Role Dialog', () => {
   test('should close both role dialog and delete dialog', async () => {
     const roleData = {
       roleId: '1',
-      deleteLabel: 'Delete Role',
     };
-    const dialogSpy = jest.spyOn(global.AJS, 'dialog2');
 
-    openRoleDialog();
-    await waitFor(() => expect(dialogSpy).toHaveBeenCalled());
+    roleDialog.openRoleDialog();
 
-    openDeleteRoleDialog(roleData);
-
-    await waitFor(() => expect(dialogSpy).toHaveBeenCalled());
+    roleDialog.openDeleteRoleDialog(roleData);
 
     const deleteRoleForm = document.getElementById('delete-role-form');
     fireEvent.submit(deleteRoleForm);
@@ -169,7 +153,8 @@ describe('Role Dialog', () => {
     const deleteRoleDialog = document.getElementById('delete-role-dialog');
     expect(deleteRoleDialog).toBeNull();
 
-    const roleDialog = document.getElementById('role-dialog');
-    expect(roleDialog).toBeNull();
+    const dialog = document.getElementById('role-dialog');
+    expect(dialog).toBeNull();
   });
+
 });
