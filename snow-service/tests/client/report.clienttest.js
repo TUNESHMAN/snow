@@ -82,9 +82,7 @@ describe('Report Dialog', () => {
 
     expect(screen.getByText('User id is required')).toBeInTheDocument();
     expect(screen.getByText('Email subject is required')).toBeInTheDocument();
-    expect(
-      screen.getByText('Reminder date cron is required'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Reminder date cron is required')).toBeInTheDocument();
     expect(screen.getByText('Role type id is required')).toBeInTheDocument();
     expect(screen.getByText('Project ids is required')).toBeInTheDocument();
   });
