@@ -1,22 +1,21 @@
-import { screen, fireEvent, waitFor } from '@testing-library/dom';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import Handlebars from 'handlebars';
-// @ts-ignore
-const {
+import {
   openRecipientDialog
-} = require('../../../snow-service/stateless/src/public/js/dialogs/recipients-dialog.js'); 
+} from '../../stateless/src/public/js/dialogs/recipients-dialog.js';
 
-declare global {
-  var AP: any;
+if (typeof global !== 'undefined') {
+  global.AP = global.AP || {};
 }
 
-(global as any).Handlebars = Handlebars;
+(global).Handlebars = Handlebars;
 
 jest.mock('jquery', () => ({
   ajax: jest.fn(),
 }));
 
-(global as any).AJS = {
+(global).AJS = {
   dialog2: jest.fn(() => ({
     show: jest.fn(),
     hide: jest.fn(),
@@ -47,7 +46,7 @@ describe('Recipient Dialog', () => {
     openDialogButton.id = 'open-create-recipient-dialog';
     document.body.appendChild(openDialogButton);
 
-    const dialogSpy = jest.spyOn((global as any).AJS, 'dialog2');
+    const dialogSpy = jest.spyOn((global).AJS, 'dialog2');
 
     // Act
     openDialogButton.addEventListener('click', () => openRecipientDialog());
@@ -77,7 +76,7 @@ describe('Recipient Dialog', () => {
   });
 
   it('should validate required fields when submitting the form', async () => {
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => { });
     // Arrange
     const openDialogButton = document.createElement('button');
     openDialogButton.id = 'open-create-recipient-dialog';
@@ -110,7 +109,7 @@ describe('Recipient Dialog', () => {
   });
 
   it('should display error message for invalid email format', () => {
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => { });
     const openDialogButton = document.createElement('button');
     openDialogButton.id = 'open-create-recipient-dialog';
     document.body.appendChild(openDialogButton);

@@ -73,7 +73,7 @@ describe('date-utils', () => {
       it('should generate correct cron expression for valid date', () => {
         const date = '2023-12-25T10:30:00Z';
         const cronExpression = generateMonthlyCron(date);
-        expect(cronExpression).toEqual('0 10 25 * ? *');
+        expect(cronExpression).toEqual('30 10 25 * ? *');
       });
 
       it('should throw error for invalid date format', () => {
@@ -88,10 +88,16 @@ describe('date-utils', () => {
         expect(cronExpression).toEqual('0 5 1 * ? *');
       });
 
+      it('should generate correct cron expression for a date in January with a time set', () => {
+        const date = '2024-01-01T05:30:00Z';
+        const cronExpression = generateMonthlyCron(date);
+        expect(cronExpression).toEqual('30 5 1 * ? *');
+      });
+
       it('should generate correct cron expression for a date at the end of the month', () => {
         const date = '2024-02-29T23:59:00Z'; // Leap year consideration
         const cronExpression = generateMonthlyCron(date);
-        expect(cronExpression).toEqual('0 23 29 * ? *');
+        expect(cronExpression).toEqual('59 23 29 * ? *');
       });
 
       it('should generate correct cron expression for a date with different UTC offset', () => {
