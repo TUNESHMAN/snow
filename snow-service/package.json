@@ -29,7 +29,7 @@
     "test:client": "jest --config ./jest.config.client.js --coverage",
     "test:client:watch": "jest --config ./jest.config.client.js --watch --coverage",
     "prepare": "cd .. && husky config/.husky",
-    "precommit": "npm run predeploy && npm run synth && npm run test && npm run format",
+    "precommit": "npm run predeploy && npm run synth && npm run test && npm run test:client && npm run format",
     "predeploy": "STAGE=$(git rev-parse --abbrev-ref HEAD | sed 's/^feature\\///') ts-node ./generate-config.ts",
     "predeploy:pipeline": "ts-node ./generate-config.ts",
     "presynth": "ts-node ./generate-config.ts",

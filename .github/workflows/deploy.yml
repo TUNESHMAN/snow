@@ -64,8 +64,12 @@ jobs:
         run: npm run synth:pipeline
         working-directory: ./snow-service
 
-      - name: Unit Tests
+      - name: API Unit Tests
         run: npm run test
+        working-directory: ./snow-service
+
+      - name: Client Unit Tests
+        run: npm run test:client
         working-directory: ./snow-service
 
       - name: Deploy Stack

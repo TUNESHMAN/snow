@@ -13,6 +13,14 @@ module.exports = {
   moduleNameMapper: {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
   },
+  coverageThreshold: {
+    global: {
+      branches: 25,
+      functions: 15,
+      lines: 25,
+      statements: -1000,
+    },
+  },
 };
 
 
