@@ -40,55 +40,59 @@ const recipientFormHTML = `
             </div>
 
             <div class='field-group'>
-            <label for='firstName'>
-              First Name
-              <span class='aui-icon icon-required'>
+              <label for='firstName'>
+                First Name
+                <span class='aui-icon icon-required'>
+                  required
+                </span>
+              </label>
+              <input
+                class='text full-width-field'
+                type='text'
+                id='firstName'
+                name='firstName'
+                {{#if editMode}}disabled{{/if}}
+                title='firstName'
                 required
-              </span>
-            </label>
-            <input
-              class='text full-width-field'
-              type='text'
-              id='firstName'
-              name='firstName'
-              {{#if editMode}}disabled{{/if}}
-              title='firstName'
-              required
-            />
-          </div>
+              />
+            </div>
 
-          <div class='field-group'>
-          <label for='surname'>
-            Surname
-            <span class='aui-icon icon-required'>
-              required
-            </span>
-          </label>
-          <input
-            class='text full-width-field'
-            type='text'
-            id='surname'
-            name='surname'
-            {{#if editMode}}disabled{{/if}}
-            title='surname'
-            required
-          />
-        </div>
-        <div class="field-group">
-        <label for="communicationPreferences">Communication Preferences <span class='aui-icon icon-required'>
-          required
-        </span></label>
-        <select id="communicationPreferences" name="communicationPreferences" multiple required>
-        <option value='high-level'>High-level</option>
-        <option value= 'detailed'>Detailed</option>
-        <option value='formal'>Formal</option>
-        <option value='concise'>Concise</option>
-        <option value='bullet points'>Bullet Points</option>
-        <option value='paragraphs'>Paragraphs</option>
-        </select>
-      </div>
+            <div class='field-group'>
+              <label for='surname'>
+                Surname
+                <span class='aui-icon icon-required'>
+                  required
+                </span>
+              </label>
+              <input
+                class='text full-width-field'
+                type='text'
+                id='surname'
+                name='surname'
+                {{#if editMode}}disabled{{/if}}
+                title='surname'
+                required
+              />
+            </div>
 
-     <div style='display: flex; justify-content:space-between; margin-top:2rem'>
+            <div class="field-group">
+              <label for="communicationPreferences">
+                Communication Preferences
+                <span class='aui-icon icon-required'>
+                  required
+                </span>
+              </label>
+              <select id="communicationPreferences" name="communicationPreferences" multiple required>
+                <option value='high-level'>High-level</option>
+                <option value='detailed'>Detailed</option>
+                <option value='formal'>Formal</option>
+                <option value='concise'>Concise</option>
+                <option value='bullet points'>Bullet Points</option>
+                <option value='paragraphs'>Paragraphs</option>
+              </select>
+            </div>
+
+            <div style='display: flex; justify-content:space-between; margin-top:2rem'>
               <div>
                 {{#if editMode}}
                 <div id="delete-recipient-container">
@@ -392,14 +396,58 @@ function openRecipientDialog(recipientData = null) {
       }
     });
 
-  AJS.$('#recipientform').on('change', '[required]', function (event) {
-    const field = AJS.$(this);
+  const perferenceConflicts = [
+    {
+      conflicts: ['detailed', 'concise'],
+      msg: 'Detailed and Concise',
+    },
+    {
+      conflicts: ['high-level', 'detailed'],
+      msg: 'High Level and Detailed',
+    },
+    {
+      conflicts: ['bullet points', 'paragraphs'],
+      msg: 'Bullet points and Paragraphs',
+    },
+  ];
 
-    if (field.val() !== '') {
-      const errorMessage = field.parent().find('.error');
-      if (errorMessage) {
-        errorMessage.remove();
+  AJS.$('#communicationPreferences').on('change', function (event) {
+    const selectedValues = AJS.$(this).val();
+    const conflictMessageParts = [];
+
+    perferenceConflicts.forEach(({ conflicts, msg }) => {
+      const conflict = conflicts.every((e) => selectedValues.includes(e));
+      if (conflict) {
+        conflictMessageParts.push(msg);
       }
+    });
+
+    const existingErrorElement = document.querySelector('.conflict-message');
+
+    if (conflictMessageParts.length === 0) {
+      if (existingErrorElement) {
+        existingErrorElement.remove();
+      }
+    } else if (conflictMessageParts.length) {
+      if (existingErrorElement) {
+        existingErrorElement.remove();
+      }
+
+      const conflictMessageElement = document.createElement('div');
+      conflictMessageElement.classList.add(
+        'aui-message',
+        'aui-message-warning',
+        'conflict-message',
+      );
+      conflictMessageElement.textContent = `${conflictMessageParts.join(', ')} are preferences which may conflict with each other causing unexpected results.`;
+
+      const elementToInjectAfter = document.getElementById(
+        'communicationPreferences',
+      );
+      elementToInjectAfter.parentNode.insertAdjacentElement(
+        'afterend',
+        conflictMessageElement,
+      );
     }
   });
 }
@@ -447,7 +495,7 @@ function renderRecipients() {
         <tbody id="recipients-table">
         </tbody>
       </table>
-      `);
+    `);
 
     const $tbody = $container.find('tbody');
 
@@ -462,14 +510,15 @@ function renderRecipients() {
           <td class="recipient-email">${recipient.email}</td>
           <td class="recipient-content">${communicationPreferences}</td>
           <td class="report-action">
-          <button class="ltn-icon-btn" data-recipient-id='${recipient.id}'>
-            <img src='/images/edit-icon.svg' alt='edit icon' />
-          </button>
-          <button class="ltn-icon-btn" data-delete-recipient-id='${recipient.id}'>
-            <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
-          </button>
-        </td>
-          </tr>`);
+            <button class="ltn-icon-btn" data-recipient-id='${recipient.id}'>
+              <img src='/images/edit-icon.svg' alt='edit icon' />
+            </button>
+            <button class="ltn-icon-btn" data-delete-recipient-id='${recipient.id}'>
+              <img class="delete-icon" src='/images/delete-icon.svg' alt='delete icon' />
+            </button>
+          </td>
+        </tr>
+      `);
     });
     attachRecipientIdClickHandler();
     attachDeleteRecipientIdClickHandler();
