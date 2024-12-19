@@ -22,7 +22,7 @@ import { updateClient } from '@use-cases/update-client';
 import { updateReport } from '@use-cases/update-report';
 import { updateRole } from '@use-cases/update-role';
 import { updateUser } from '@use-cases/update-user';
-import { AddOn } from 'atlassian-connect-express';
+import AddOnFactory, { AddOn } from 'atlassian-connect-express';
 import {
   Express,
   NextFunction,
@@ -43,6 +43,49 @@ interface JiraRequest extends Request {
 const lambdaTaskRoot = config.get('lambdaTaskRoot');
 const developmentMode = config.get('developmentMode');
 const serviceTableName = config.get('serviceTableName');
+
+function userIsJiraAdmin(
+  httpClient: AddOnFactory.HostClient,
+  userAccountId: any,
+) {
+  return new Promise((resolve, reject) =>
+    httpClient.post(
+      {
+        url: '/rest/api/3/permissions/check',
+        headers: {
+          'X-Atlassian-Token': 'nocheck',
+        },
+        anonymous: !userAccountId,
+        json: {
+          globalPermissions: ['ADMINISTER'],
+          accountId: userAccountId,
+        },
+      },
+      function (err: any, _: any, body: Record<string, any>) {
+        if (err) {
+          logger.error(err);
+          reject(err);
+          return;
+        }
+
+        if (body.hasOwnProperty('errors')) {
+          logger.error(`error: ${JSON.stringify(body.errors)}`);
+          reject(body.errors);
+          return;
+        }
+        const isAdmin = body.globalPermissions.indexOf('ADMINISTER') !== -1;
+        if (!isAdmin) {
+          logger.debug(`Unauthorized: ${userAccountId} is not a Jira admin`);
+          reject();
+          return;
+        } else {
+          resolve(isAdmin);
+          return;
+        }
+      },
+    ),
+  );
+}
 
 function validateApiSoftwareKey(devMode: boolean): RequestHandler {
   return async (req: JiraRequest, res: Response, next: NextFunction) => {
@@ -156,6 +199,32 @@ function validateClientId(devMode: boolean): RequestHandler {
   };
 }
 
+function adminCheck(addon: AddOn, devMode: boolean): RequestHandler {
+  return async (req: JiraRequest, res: Response, next: NextFunction) => {
+    if (!devMode) {
+      const userId = req.context?.userAccountId;
+
+      await userIsJiraAdmin(addon.httpClient(req), userId).catch(() => {
+        return next(
+          new ForbiddenError('Unauthorised: you must be a Jira Admin'),
+        );
+      });
+    }
+
+    next();
+  };
+}
+
+async function clientAdminCheck(addon: AddOn, req: JiraRequest, res: Response) {
+  const userId = req.context?.userAccountId;
+
+  await userIsJiraAdmin(addon.httpClient(req), userId).catch(() => {
+    res.render('unauthorized.hbs', {
+      message: 'You must be a Jira admin',
+    });
+  });
+}
+
 export default function routes(app: Express, addon: AddOn) {
   // Redirect root path to /atlassian-connect.json,
   // which will be served by atlassian-connect-express.
@@ -188,7 +257,10 @@ export default function routes(app: Express, addon: AddOn) {
         next,
       );
     },
-    (req: JiraRequest, res: Response) => {
+
+    async (req: JiraRequest, res: Response) => {
+      await clientAdminCheck(addon, req, res);
+
       res.render('reports.hbs', {
         title: 'Reports',
         reportsActive: true,
@@ -206,7 +278,9 @@ export default function routes(app: Express, addon: AddOn) {
         next,
       );
     },
-    (req: JiraRequest, res: Response) => {
+    async (req: JiraRequest, res: Response) => {
+      await clientAdminCheck(addon, req, res);
+
       res.render('recipients.hbs', {
         title: 'Recipients',
         recipientsActive: true,
@@ -231,7 +305,9 @@ export default function routes(app: Express, addon: AddOn) {
         next,
       );
     },
-    (req: JiraRequest, res: Response) => {
+    async (req: JiraRequest, res: Response) => {
+      await clientAdminCheck(addon, req, res);
+
       res.render('roles.hbs', {
         title: 'Roles',
         rolesActive: true,
@@ -242,6 +318,7 @@ export default function routes(app: Express, addon: AddOn) {
   app.get(
     '/reports/create',
     addon.authenticate(),
+    adminCheck(addon, developmentMode),
     (req: JiraRequest, res: Response, next: NextFunction) => {
       validateClientSoftwareKey(developmentMode, req.context?.clientKey)(
         req,
@@ -259,6 +336,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -299,6 +377,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId } = req.params;
@@ -336,6 +415,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId, reportId } = req.params;
@@ -375,6 +455,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -418,6 +499,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId, reportId } = req.params;
@@ -444,6 +526,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -480,6 +563,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -519,6 +603,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId } = req.params;
@@ -552,6 +637,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { roleId } = req.params;
@@ -580,6 +666,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId } = req.params;
@@ -616,6 +703,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -656,6 +744,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { userId } = req.params;
@@ -683,6 +772,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
@@ -727,6 +817,7 @@ export default function routes(app: Express, addon: AddOn) {
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
     validateApiSoftwareKey(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         const { clientId } = req.params;
@@ -748,6 +839,7 @@ export default function routes(app: Express, addon: AddOn) {
     '/v1/clients/:clientId',
     addTokenCheck(addon, developmentMode),
     validateClientId(developmentMode),
+    adminCheck(addon, developmentMode),
     async (req: JiraRequest, res: Response) => {
       try {
         if (!req.body) {
