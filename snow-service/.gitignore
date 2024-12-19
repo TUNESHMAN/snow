@@ -6,9 +6,10 @@
 !jest.config.client.js
 !stateless/src/public/**/*.js
 !stories/**/*.js
+!tests/client/*.js
 *.d.ts
 node_modules
-
+coverage
 # CDK asset staging directory
 .cdk.staging
 cdk.out

@@ -200,7 +200,7 @@ const submitForm = (data, recipientId) => {
   });
 };
 
-function openRecipientDialog(recipientData = null) {
+export function openRecipientDialog(recipientData = null) {
   const dialogTemplate = Handlebars.compile(recipientFormHTML);
 
   const dialogTemplateProps = recipientData
@@ -544,7 +544,7 @@ function attachRecipientIdClickHandler() {
   });
 }
 
-function openDeleteRecipientDialog(recipientData) {
+export function openDeleteRecipientDialog(recipientData) {
   const dialogTemplate = Handlebars.compile(deleteRecipientDialogHTML);
 
   // Render dialog HTML and append to the body
@@ -653,5 +653,3 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   await initialiseArrays();
 });
-
-module.exports = { openRecipientDialog, openDeleteRecipientDialog };
