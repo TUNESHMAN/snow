@@ -147,6 +147,60 @@ const deleteRecipientDialogHTML = `<section id="delete-recipient-dialog" role="d
 </section>
 `;
 
+const perferenceConflicts = [
+  {
+    conflicts: ['detailed', 'concise'],
+    msg: 'Detailed and Concise',
+  },
+  {
+    conflicts: ['high-level', 'detailed'],
+    msg: 'High Level and Detailed',
+  },
+  {
+    conflicts: ['bullet points', 'paragraphs'],
+    msg: 'Bullet points and Paragraphs',
+  },
+];
+
+function checkAndDisplayConflicts(selectedValues) {
+  const conflictMessageParts = [];
+
+  perferenceConflicts.forEach(({ conflicts, msg }) => {
+    const conflict = conflicts.every((e) => selectedValues.includes(e));
+    if (conflict) {
+      conflictMessageParts.push(msg);
+    }
+  });
+
+  const existingErrorElement = document.querySelector('.conflict-message');
+
+  if (conflictMessageParts.length === 0) {
+    if (existingErrorElement) {
+      existingErrorElement.remove();
+    }
+  } else if (conflictMessageParts.length) {
+    if (existingErrorElement) {
+      existingErrorElement.remove();
+    }
+
+    const conflictMessageElement = document.createElement('div');
+    conflictMessageElement.classList.add(
+      'aui-message',
+      'aui-message-warning',
+      'conflict-message',
+    );
+    conflictMessageElement.textContent = `${conflictMessageParts.join(', ')} are preferences which may conflict with each other causing unexpected results.`;
+
+    const elementToInjectAfter = document.getElementById(
+      'communicationPreferences',
+    );
+    elementToInjectAfter.parentNode.insertAdjacentElement(
+      'afterend',
+      conflictMessageElement,
+    );
+  }
+}
+
 function populateForm(data) {
   document.getElementById('jiraUserId').value = data.jiraUserId || '';
   document.getElementById('jiraUserId').disabled = true;
@@ -160,6 +214,8 @@ function populateForm(data) {
   AJS.$('#communicationPreferences')
     .val(data.communicationPreferences)
     .trigger('change');
+
+  checkAndDisplayConflicts(data.communicationPreferences);
 }
 
 function jwtDecode(t) {
@@ -396,59 +452,9 @@ export function openRecipientDialog(recipientData = null) {
       }
     });
 
-  const perferenceConflicts = [
-    {
-      conflicts: ['detailed', 'concise'],
-      msg: 'Detailed and Concise',
-    },
-    {
-      conflicts: ['high-level', 'detailed'],
-      msg: 'High Level and Detailed',
-    },
-    {
-      conflicts: ['bullet points', 'paragraphs'],
-      msg: 'Bullet points and Paragraphs',
-    },
-  ];
-
   AJS.$('#communicationPreferences').on('change', function (event) {
     const selectedValues = AJS.$(this).val();
-    const conflictMessageParts = [];
-
-    perferenceConflicts.forEach(({ conflicts, msg }) => {
-      const conflict = conflicts.every((e) => selectedValues.includes(e));
-      if (conflict) {
-        conflictMessageParts.push(msg);
-      }
-    });
-
-    const existingErrorElement = document.querySelector('.conflict-message');
-
-    if (conflictMessageParts.length === 0) {
-      if (existingErrorElement) {
-        existingErrorElement.remove();
-      }
-    } else if (conflictMessageParts.length) {
-      if (existingErrorElement) {
-        existingErrorElement.remove();
-      }
-
-      const conflictMessageElement = document.createElement('div');
-      conflictMessageElement.classList.add(
-        'aui-message',
-        'aui-message-warning',
-        'conflict-message',
-      );
-      conflictMessageElement.textContent = `${conflictMessageParts.join(', ')} are preferences which may conflict with each other causing unexpected results.`;
-
-      const elementToInjectAfter = document.getElementById(
-        'communicationPreferences',
-      );
-      elementToInjectAfter.parentNode.insertAdjacentElement(
-        'afterend',
-        conflictMessageElement,
-      );
-    }
+    checkAndDisplayConflicts(selectedValues);
   });
 }
 
