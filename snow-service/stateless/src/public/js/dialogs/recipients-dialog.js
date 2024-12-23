@@ -281,14 +281,15 @@ export function openRecipientDialog(recipientData = null) {
   document.body.insertAdjacentHTML('beforeend', dialogHtml);
 
   const recipientDialog = AJS.dialog2('#recipient-dialog');
-  const dialogElement = document.getElementById('recipient-dialog');
-  const backdropElement = dialogElement.closest('.aui-blanket');
-  if (backdropElement) {
-    backdropElement.addEventListener('click', (event) => {
-      event.stopPropagation();
+  recipientDialog.show();
+
+
+  const modalOverlay = document.querySelector('.aui-blanket');
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
     });
   }
-  recipientDialog.show();
 
   AJS.$('#communicationPreferences').auiSelect2();
 

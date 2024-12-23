@@ -288,6 +288,13 @@ export function openReportDialog(reportData = null, makeCopy = false) {
 
   resetForm();
 
+  const modalOverlay = document.querySelector('.aui-blanket');
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+
   // Initialize the AUI selects
   AJS.$('#userId').auiSelect2();
   recipientOptions.forEach((option) => AJS.$('#userId').append(option));
@@ -302,9 +309,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
   AJS.$('#reminderDateCron').on('change', function (e) {
     const selectedOption = e.target.value;
 
-    const reportFrequencyDateContainer = $(
-      '#report-frequency-date-container',
-    );
+    const reportFrequencyDateContainer = $('#report-frequency-date-container');
 
     switch (selectedOption) {
       case 'weekly':
@@ -457,9 +462,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
           reportDialog.hide();
         }
       } else {
-        console.warn(
-          'Validation failed. Please complete all required fields.',
-        );
+        console.warn('Validation failed. Please complete all required fields.');
       }
     });
 }
@@ -859,9 +862,9 @@ async function getProjects() {
 
 document.addEventListener('DOMContentLoaded', function () {
   document
-  .getElementById('open-create-report-dialog')
-  .addEventListener('click', function () {
-    openReportDialog();
-  });
-   initialiseArrays();
+    .getElementById('open-create-report-dialog')
+    .addEventListener('click', function () {
+      openReportDialog();
+    });
+  initialiseArrays();
 });
