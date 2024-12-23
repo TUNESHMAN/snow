@@ -19,7 +19,7 @@ const recipientFormHTML = `
                 </span>
               </label>
               <input  class='text full-width-field'
-              type='text' id='jiraUserId' name='jiraUserId' required {{#if editMode}}disabled{{/if}}></input>
+              type='text' id='jiraUserId' name='jiraUserId' required {{#if editMode}}readonly{{/if}}></input>
             </div>
             <div class='field-group'>
               <label for='email'>
@@ -33,7 +33,7 @@ const recipientFormHTML = `
                 type='text'
                 id='email'
                 name='email'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='email'
                 required
               />
@@ -51,7 +51,7 @@ const recipientFormHTML = `
                 type='text'
                 id='firstName'
                 name='firstName'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='firstName'
                 required
               />
@@ -69,7 +69,7 @@ const recipientFormHTML = `
                 type='text'
                 id='surname'
                 name='surname'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='surname'
                 required
               />
@@ -203,13 +203,13 @@ function checkAndDisplayConflicts(selectedValues) {
 
 function populateForm(data) {
   document.getElementById('jiraUserId').value = data.jiraUserId || '';
-  document.getElementById('jiraUserId').disabled = true;
+  document.getElementById('jiraUserId').readonly = true;
   document.getElementById('firstName').value = data.firstName || '';
-  document.getElementById('firstName').disabled = true;
+  document.getElementById('firstName').readonly = true;
   document.getElementById('surname').value = data.surname || '';
-  document.getElementById('surname').disabled = true;
+  document.getElementById('surname').readonly = true;
   document.getElementById('email').value = data.email || '';
-  document.getElementById('email').disabled = true;
+  document.getElementById('email').readonly = true;
 
   AJS.$('#communicationPreferences')
     .val(data.communicationPreferences)
@@ -295,10 +295,10 @@ export function openRecipientDialog(recipientData = null) {
 
   if (recipientData) {
     populateForm(recipientData);
-    document.getElementById('jiraUserId').disabled = true;
-    document.getElementById('firstName').disabled = true;
-    document.getElementById('surname').disabled = true;
-    document.getElementById('email').disabled = true;
+    document.getElementById('jiraUserId').readonly = true;
+    document.getElementById('firstName').readonly = true;
+    document.getElementById('surname').readonly = true;
+    document.getElementById('email').readonly = true;
 
     document
       .getElementById('dialog-delete')
@@ -311,10 +311,10 @@ export function openRecipientDialog(recipientData = null) {
         }
       });
   } else {
-    document.getElementById('jiraUserId').disabled = false;
-    document.getElementById('firstName').disabled = false;
-    document.getElementById('surname').disabled = false;
-    document.getElementById('email').disabled = false;
+    document.getElementById('jiraUserId').readonly = false;
+    document.getElementById('firstName').readonly = false;
+    document.getElementById('surname').readonly = false;
+    document.getElementById('email').readonly = false;
   }
 
   document
