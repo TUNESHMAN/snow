@@ -397,7 +397,12 @@ export function openReportDialog(reportData = null, makeCopy = false) {
           // Add error message below the field
           const errorMessage = document.createElement('div');
           errorMessage.classList.add('error', 'ltn-align-left');
-          errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          // errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          if (field.id === 'reminderDateCron') {
+            errorMessage.textContent = 'Report Frequency is required';
+          } else {
+            errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          }
           field.parentNode.appendChild(errorMessage);
         }
 
