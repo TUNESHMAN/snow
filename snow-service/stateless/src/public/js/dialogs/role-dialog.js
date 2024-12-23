@@ -353,6 +353,13 @@ export function openRoleDialog(roleData = null) {
   const roleDialog = AJS.dialog2('#role-dialog');
   roleDialog.show();
 
+  const modalOverlay = document.querySelector('.aui-blanket');
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+
   // Initialize the AUI selects
   AJS.$('#roleContent').auiSelect2();
   // Populate form if roleData is provided

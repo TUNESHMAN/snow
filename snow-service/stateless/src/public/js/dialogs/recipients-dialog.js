@@ -283,6 +283,14 @@ export function openRecipientDialog(recipientData = null) {
   const recipientDialog = AJS.dialog2('#recipient-dialog');
   recipientDialog.show();
 
+
+  const modalOverlay = document.querySelector('.aui-blanket');
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+
   AJS.$('#communicationPreferences').auiSelect2();
 
   if (recipientData) {

@@ -288,6 +288,13 @@ export function openReportDialog(reportData = null, makeCopy = false) {
 
   resetForm();
 
+  const modalOverlay = document.querySelector('.aui-blanket');
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+
   // Initialize the AUI selects
   AJS.$('#userId').auiSelect2();
   recipientOptions.forEach((option) => AJS.$('#userId').append(option));
