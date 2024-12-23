@@ -19,7 +19,7 @@ const recipientFormHTML = `
                 </span>
               </label>
               <input  class='text full-width-field'
-              type='text' id='jiraUserId' name='jiraUserId' required {{#if editMode}}disabled{{/if}}></input>
+              type='text' id='jiraUserId' name='jiraUserId' required {{#if editMode}}readonly{{/if}}></input>
             </div>
             <div class='field-group'>
               <label for='email'>
@@ -33,7 +33,7 @@ const recipientFormHTML = `
                 type='text'
                 id='email'
                 name='email'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='email'
                 required
               />
@@ -51,7 +51,7 @@ const recipientFormHTML = `
                 type='text'
                 id='firstName'
                 name='firstName'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='firstName'
                 required
               />
@@ -69,7 +69,7 @@ const recipientFormHTML = `
                 type='text'
                 id='surname'
                 name='surname'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='surname'
                 required
               />
