@@ -302,9 +302,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
   AJS.$('#reminderDateCron').on('change', function (e) {
     const selectedOption = e.target.value;
 
-    const reportFrequencyDateContainer = $(
-      '#report-frequency-date-container',
-    );
+    const reportFrequencyDateContainer = $('#report-frequency-date-container');
 
     switch (selectedOption) {
       case 'weekly':
@@ -394,7 +392,6 @@ export function openReportDialog(reportData = null, makeCopy = false) {
         ) {
           isValid = false;
 
-          // Add error message below the field
           const errorMessage = document.createElement('div');
           errorMessage.classList.add('error', 'ltn-align-left');
           if (field.id === 'reminderDateCron') {
@@ -461,9 +458,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
           reportDialog.hide();
         }
       } else {
-        console.warn(
-          'Validation failed. Please complete all required fields.',
-        );
+        console.warn('Validation failed. Please complete all required fields.');
       }
     });
 }
@@ -863,9 +858,9 @@ async function getProjects() {
 
 document.addEventListener('DOMContentLoaded', function () {
   document
-  .getElementById('open-create-report-dialog')
-  .addEventListener('click', function () {
-    openReportDialog();
-  });
-   initialiseArrays();
+    .getElementById('open-create-report-dialog')
+    .addEventListener('click', function () {
+      openReportDialog();
+    });
+  initialiseArrays();
 });
