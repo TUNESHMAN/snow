@@ -40,6 +40,7 @@ const reportFormHTML = `
                 name='emailSubject'
                 title='email subject/title'
                 required
+                aria-required="true"
               />
             </div>
 
@@ -52,7 +53,7 @@ const reportFormHTML = `
                       required
                     </span>
                   </label>
-                  <select id='reminderDateCron' name='reminderDateCron' required>
+                  <select id='reminderDateCron' name='reminderDateCron' required aria-required="true">
                     <option value=''>Choose an option...</option>
                     <option value='instant'>Instant</option>
                     <option value='specific'>Specific/One time</option>
@@ -79,6 +80,7 @@ const reportFormHTML = `
                     autocomplete='off'
                     min='{{dateToday}}'
                     required
+                    aria-required="true"
                   />
                 </div>
               </div>
@@ -104,7 +106,7 @@ const reportFormHTML = `
                       required
                     </span>
                   </label>
-                  <select id='projectIds' name='projectIds' multiple required></select>
+                  <select id='projectIds' name='projectIds' multiple required aria-required="true"></select>
                 </div>
               </div>
             </div>
@@ -318,6 +320,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
       case 'specific':
         reportFrequencyDateContainer.css({ display: 'block' });
         $('#reminderDate').attr('required', true);
+        $('#reminderDate').attr('aria-required', true);
         break;
 
       case 'instant':
@@ -325,6 +328,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
       default:
         reportFrequencyDateContainer.css({ display: 'none' });
         $('#reminderDate').attr('required', false);
+        $('#reminderDate').attr('aria-required', false);
         break;
     }
   });
@@ -406,6 +410,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
           } else {
             errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
           }
+          errorMessage.setAttribute('aria-live', 'polite');
           field.parentNode.appendChild(errorMessage);
         }
 
@@ -417,6 +422,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
           const errorMessage = document.createElement('div');
           errorMessage.classList.add('error', 'ltn-align-left');
           errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          errorMessage.setAttribute('aria-live', 'polite');
           field.parentNode.appendChild(errorMessage);
         }
       });
