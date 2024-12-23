@@ -22,7 +22,7 @@ const roleFormHtml = `
                      id='name'
                      name='name'
                      title='name'
-                     {{#if editMode}}disabled{{/if}}
+                     {{#if editMode}}readonly{{/if}}
                      required
                      />
                </div>
