@@ -479,14 +479,9 @@ export function openRecipientDialog(recipientData = null) {
       }
     });
 
-  // AJS.$('#communicationPreferences').on('change', function (event) {
-  //   const selectedValues = AJS.$(this).val();
-  //   checkAndDisplayConflicts(selectedValues);
-  // });
-
   AJS.$('#recipientform').on('change', '[required]', function (event) {
     const field = AJS.$(this);
-    console.log(field);
+
     if (field.attr('id') === 'communicationPreferences') {
       const selectedValues = field.val();
       checkAndDisplayConflicts(selectedValues);
