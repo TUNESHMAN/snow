@@ -19,7 +19,7 @@ const recipientFormHTML = `
                 </span>
               </label>
               <input  class='text full-width-field'
-              type='text' id='jiraUserId' name='jiraUserId' required {{#if editMode}}readonly{{/if}}></input>
+              type='text' id='jiraUserId' name='jiraUserId' required aria-required="true" {{#if editMode}}readonly{{/if}}></input>
             </div>
             <div class='field-group'>
               <label for='email'>
@@ -36,6 +36,7 @@ const recipientFormHTML = `
                 {{#if editMode}}readonly{{/if}}
                 title='email'
                 required
+                aria-required="true"
               />
             </div>
 
@@ -54,6 +55,7 @@ const recipientFormHTML = `
                 {{#if editMode}}readonly{{/if}}
                 title='firstName'
                 required
+                aria-required="true"
               />
             </div>
 
@@ -72,6 +74,7 @@ const recipientFormHTML = `
                 {{#if editMode}}readonly{{/if}}
                 title='surname'
                 required
+                aria-required="true"
               />
             </div>
 
@@ -82,7 +85,7 @@ const recipientFormHTML = `
                   required
                 </span>
               </label>
-              <select id="communicationPreferences" name="communicationPreferences" multiple required>
+              <select id="communicationPreferences" name="communicationPreferences" multiple required aria-required="true">
                 <option value='high-level'>High-level</option>
                 <option value='detailed'>Detailed</option>
                 <option value='formal'>Formal</option>
@@ -283,7 +286,6 @@ export function openRecipientDialog(recipientData = null) {
   const recipientDialog = AJS.dialog2('#recipient-dialog');
   recipientDialog.show();
 
-
   const modalOverlay = document.querySelector('.aui-blanket');
   if (modalOverlay) {
     modalOverlay.addEventListener('click', (e) => {
@@ -356,6 +358,9 @@ export function openRecipientDialog(recipientData = null) {
           errorMessage.classList.add('error');
           errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
           field.parentNode.appendChild(errorMessage);
+          document
+            .getElementById(field.id)
+            .setAttribute('aria-invalid', 'true');
         }
 
         // Add event listener to remove error message when input changes
@@ -364,6 +369,9 @@ export function openRecipientDialog(recipientData = null) {
             const existingError = field.parentNode.querySelector('.error');
             if (existingError) {
               existingError.remove();
+              document
+                .getElementById(field.id)
+                .setAttribute('aria-invalid', 'false');
             }
           }
         });
@@ -382,6 +390,7 @@ export function openRecipientDialog(recipientData = null) {
         const jiraUserIdError = document.createElement('div');
         jiraUserIdError.classList.add('error');
         jiraUserIdError.textContent = 'Please enter a valid Jira User ID';
+        jiraUserIdError.setAttribute('aria-live', 'polite');
         jiraUserIdField.parentNode.appendChild(jiraUserIdError);
       }
       // Add input event listener to remove Jira User ID error when a valid ID is typed
@@ -393,15 +402,19 @@ export function openRecipientDialog(recipientData = null) {
         if (jiraUserIdValue && jiraUserIdRegex.test(jiraUserIdValue)) {
           if (jiraUserIdError) {
             jiraUserIdError.remove();
+            jiraUserIdError.setAttribute('aria-invalid', 'false');
           }
         } else if (!jiraUserIdError) {
           let jiraUserIdErrorMessage = document.createElement('div');
           jiraUserIdErrorMessage.classList.add('error');
           jiraUserIdErrorMessage.textContent =
             'Please enter a valid Jira User ID';
+          jiraUserIdErrorMessage.setAttribute('aria-live', 'polite');
+          jiraUserIdErrorMessage.setAttribute('aria-invalid', 'true');
           jiraUserIdField.parentNode.appendChild(jiraUserIdErrorMessage);
         }
       });
+
       // Email validation
       const emailField = document.getElementById('email');
       const email = emailField.value.trim();
@@ -413,8 +426,11 @@ export function openRecipientDialog(recipientData = null) {
         const emailError = document.createElement('div');
         emailError.classList.add('error');
         emailError.textContent = 'Please enter a valid email address';
+        emailError.setAttribute('aria-live', 'polite');
+
         emailField.parentNode.appendChild(emailError);
       }
+
       emailField.addEventListener('input', () => {
         const emailValue = emailField.value.trim();
         const emailError = emailField.parentNode.querySelector('.error');
@@ -422,11 +438,14 @@ export function openRecipientDialog(recipientData = null) {
         if (emailValue && emailRegex.test(emailValue)) {
           if (emailError) {
             emailError.remove();
+            emailField.setAttribute('aria-invalid', 'false');
           }
         } else {
           let emailErrorMessage = document.createElement('div');
           emailErrorMessage.classList.add('error');
           emailErrorMessage.textContent = 'Please enter a valid email address';
+          emailError.setAttribute('aria-live', 'polite');
+          emailField.setAttribute('aria-invalid', 'true');
           emailField.parentNode.appendChild(emailErrorMessage);
         }
       });
@@ -460,9 +479,19 @@ export function openRecipientDialog(recipientData = null) {
       }
     });
 
-  AJS.$('#communicationPreferences').on('change', function (event) {
-    const selectedValues = AJS.$(this).val();
-    checkAndDisplayConflicts(selectedValues);
+  AJS.$('#recipientform').on('change', '[required]', function (event) {
+    const field = AJS.$(this);
+
+    if (field.attr('id') === 'communicationPreferences') {
+      const selectedValues = field.val();
+      checkAndDisplayConflicts(selectedValues);
+    } else if (field.val() !== '') {
+      const errorMessage = field.parent().find('.error');
+      if (errorMessage) {
+        field.attr('aria-invalid', 'false');
+        errorMessage.remove();
+      }
+    }
   });
 }
 
