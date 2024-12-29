@@ -1,4 +1,5 @@
 import { upsert } from '@adapters/secondary/database-adapter';
+import { axiosPost, getConnectToken } from '@adapters/secondary/jira-adapter';
 import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
 import { AddonSettings } from '@dto/addon-settings';
@@ -86,7 +87,66 @@ export async function processAddonStreamUseCase(
 
   await Promise.all(rolePromises);
 
+
   logger.debug(`all base roles created successfully for clientId ${client.id}`);
+  await sleep(20000)
+  const connectTokenCreate = await getConnectToken('POST', 'rest/api/3/field', createdClientRecord);
+
+  for (const customField of ['RAG6']) {
+    const options = {
+      headers: {
+        Authorization: `JWT ${connectTokenCreate}`,
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      }
+    };
+    console.log('CFCF')
+    const response = await axiosPost(createdClientRecord.baseUrl, 'rest/api/3/field', {
+      name: customField,
+      type: "com.atlassian.jira.plugin.system.customfieldtypes:select"
+    }, options);
+    console.log(response)
+
+    const fieldId = response.value.id
+
+    // const connectTokenUpdate = await getConnectToken('PUT', `rest/api/3/field${fieldId}/option`, client);
+    // for (const option of ['Red']) {
+    //   const options2 = {
+    //     headers: {
+    //       Authorization: `JWT ${connectTokenUpdate}`,
+    //       Accept: 'application/json',
+    //       'Content-Type': 'application/json',
+    //     },
+    //   };
+
+    //   const response2 = await axiosPut(client.baseUrl, 'rest/api/3/field', {
+    //     "value": option
+    //   }, options2);
+    // }
+    // const createRole: RoleType = {
+    //   id: role.id,
+    //   pk: `CLIENT#${client.id}`,
+    //   sk: `ROLE#${role.id}`,
+    //   type: Entity.Role,
+    //   name: role.name,
+    //   clientId: client.id,
+    //   created: createdDate,
+    //   updated: createdDate,
+    //   content: role.content,
+    // };
+
+    // schemaValidator(roleTypeSchema, createRole);
+
+    // logger.info(
+    //   `role record created for id ${createRole.name} for clientId ${createRole.clientId}`,
+    // );
+
+    // return upsert<RoleType>(createRole, serviceTableName, createRole.id);
+  }
 
   return createdClientRecord;
+}
+
+function sleep(ms: any) {
+  return new Promise(resolve => setTimeout(resolve, ms))
 }

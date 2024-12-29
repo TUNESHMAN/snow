@@ -165,6 +165,7 @@ export class SnowStatelessStack extends CustomStack {
         '../stateless/src/adapters/primary/addon-stream-processor/addon-stream-processor.adapter.ts',
       ),
       memorySize: 1024,
+      timeout: cdk.Duration.minutes(1),
       handler: 'handler',
       tracing: lambda.Tracing.ACTIVE,
       bundling: {

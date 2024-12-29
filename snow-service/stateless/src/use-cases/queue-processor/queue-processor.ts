@@ -26,7 +26,7 @@ import { commentsReports } from '@shared/report-sections/comments-reports';
 import { createDependenciesRules } from '@shared/report-sections/dependencies';
 import { createIdentifiedRisksRules } from '@shared/report-sections/identified-risks';
 import { createKeyMilestonesRules } from '@shared/report-sections/key-milestones';
-import { createSentimentRules } from '@shared/report-sections/sentiment';
+import { createSentimentOutput } from '@shared/report-sections/sentiment';
 import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
 import { sprintStatus } from '@shared/report-sections/sprint-status';
 import { reportTemplate } from '@shared/templates/report-template';
@@ -104,6 +104,7 @@ export async function queueProcessorUseCase(
       );
       filteredIssueData = filterIssueData(sprintData.sprintIssues);
     }
+    console.log('TAGS', tags)
     for (const reportContent of tags) {
       let reportContentOutput = '';
       switch (reportContent) {
@@ -145,8 +146,11 @@ export async function queueProcessorUseCase(
         case ContentTag.Blockers:
           sprintRules += createBlockersRules();
           break;
+        // case ContentTag.Sentiment:
+        //   sprintRules += createSentimentRules();
+        //   break;
         case ContentTag.Sentiment:
-          sprintRules += createSentimentRules();
+          reportContentOutput = createSentimentOutput(filteredIssueData, 'customfield_10042');
           break;
         default:
           reportContentOutput = '';
