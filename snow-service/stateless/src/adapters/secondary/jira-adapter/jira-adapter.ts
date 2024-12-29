@@ -99,6 +99,36 @@ const axiosGet = async (
   return response.data;
 };
 
+export const axiosPost = async (
+  baseUrl: string,
+  path: string,
+  data: any,
+  options: AxiosRequestConfig
+) => {
+  const response: AxiosResponse = await axios.post(
+    `${baseUrl}/${path}`,
+    data,
+    options
+  );
+
+  return response.data;
+};
+
+export const axiosPut = async (
+  baseUrl: string,
+  path: string,
+  data: any,
+  options: AxiosRequestConfig,
+) => {
+  const response: AxiosResponse = await axios.put(
+    `${baseUrl}/${path}`,
+    data,
+    options
+  );
+
+  return response.data;
+};
+
 const get = async <T>(
   token: string,
   path: string,
@@ -153,13 +183,12 @@ export const getSprint = async (
   try {
     const sprintResponse: Record<string, any> = await get(
       token,
-      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status`,
+      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status,customfield_10042`,
       client,
       0,
       jiraUserId,
     );
-
-    return transformSprintData(sprintResponse);
+    return transformSprintData(sprintResponse, ['customfield_10042']);
   } catch (error) {
     logger.error(`error fetching sprints: ${error}`);
     throw error;
