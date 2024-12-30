@@ -351,6 +351,20 @@ export function openRoleDialog(roleData = null) {
   const roleDialog = AJS.dialog2('#role-dialog');
   roleDialog.show();
 
+  const dialog = document.querySelector('#role-dialog');
+  dialog.addEventListener('keydown', (event) => {
+    const submitButton = document.querySelector('#dialog-submit');
+    const cancelButton = document.querySelector('#dialog-cancel');
+    const activeElement = document.activeElement;
+    if (
+      event.key === 'Enter' &&
+      activeElement !== submitButton &&
+      activeElement !== cancelButton
+    ) {
+      event.preventDefault();
+    }
+  });
+
   const modalOverlay = document.querySelector('.aui-blanket');
   if (modalOverlay) {
     modalOverlay.addEventListener('click', (e) => {
