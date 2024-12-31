@@ -351,15 +351,18 @@ export function openRoleDialog(roleData = null) {
   const roleDialog = AJS.dialog2('#role-dialog');
   roleDialog.show();
 
+  // Prevent the role modal from closing when Enter is pressed, except on actionable buttons (submit, cancel, delete).
   const dialog = document.querySelector('#role-dialog');
   dialog.addEventListener('keydown', (event) => {
     const submitButton = document.querySelector('#dialog-submit');
     const cancelButton = document.querySelector('#dialog-cancel');
+    const deleteButton = document.querySelector('#dialog-delete');
     const activeElement = document.activeElement;
     if (
       event.key === 'Enter' &&
       activeElement !== submitButton &&
-      activeElement !== cancelButton
+      activeElement !== cancelButton &&
+      activeElement !== deleteButton
     ) {
       event.preventDefault();
     }
@@ -481,7 +484,7 @@ export function openRoleDialog(roleData = null) {
     if (field.val() !== '') {
       const errorMessage = field.parent().find('.error');
       if (errorMessage) {
-        document.getElementById(field.id).setAttribute('aria-invalid', 'false');
+        field.attr('aria-invalid', 'false');
         errorMessage.remove();
       }
     }
