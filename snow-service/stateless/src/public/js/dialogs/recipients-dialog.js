@@ -286,6 +286,23 @@ export function openRecipientDialog(recipientData = null) {
   const recipientDialog = AJS.dialog2('#recipient-dialog');
   recipientDialog.show();
 
+  // Prevent the recipient modal from closing when Enter is pressed, except on actionable buttons (submit, cancel, delete).
+  const dialog = document.querySelector('#recipient-dialog');
+  dialog.addEventListener('keydown', (event) => {
+    const submitButton = document.querySelector('#dialog-submit');
+    const cancelButton = document.querySelector('#dialog-cancel');
+    const deleteButton = document.querySelector('#dialog-delete');
+    const activeElement = document.activeElement;
+    if (
+      event.key === 'Enter' &&
+      activeElement !== submitButton &&
+      activeElement !== cancelButton &&
+      activeElement !== deleteButton
+    ) {
+      event.preventDefault();
+    }
+  });
+
   const modalOverlay = document.querySelector('.aui-blanket');
   if (modalOverlay) {
     modalOverlay.addEventListener('click', (e) => {
