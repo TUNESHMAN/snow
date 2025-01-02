@@ -543,13 +543,13 @@ function renderRecipients() {
   } else {
     $container.empty();
     $container.append(`
-      <table class="aui aui-table recipients-table">
+      <table class="aui aui-table recipients-table responsive-table">
         <thead>
           <tr>
-            <th>User Name</th>
-            <th>Email Address</th>
-            <th>Communication Preferences</th>
-            <th class="recipient-action-heading">Action</th>
+            <th data-label="User Name">User Name</th>
+            <th data-label="Email Address">Email Address</th>
+            <th data-label="Communication Preferences">Communication Preferences</th>
+            <th data-label="Action" class="recipient-action-heading">Action</th>
           </tr>
         </thead>
         <tbody id="recipients-table">
