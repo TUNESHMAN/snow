@@ -255,6 +255,55 @@ async function fetchData(apiUrl, token) {
   }
 }
 
+/**
+ * Initializes a Select2 dropdown with AUI and ensures ARIA compliance for accessibility.
+ *
+ * This function performs the following:
+ * - Initializes the Select2 component using AUI's `auiSelect2()` method.
+ * - Adds the `aria-required="true"` attribute to the Select2 container for accessibility.
+ * - Attaches an event listener to handle ARIA role and attribute fixes when the dropdown is opened.
+ * - Adds `role="listbox"` to the results container (`.select2-results`).
+ * - Ensures each result item's parent has `role="presentation"`.
+ * - Adds the `aria-controls` attribute to the search input (`role="combobox"`) to associate it with the dropdown results container.
+ *
+ * @param {jQuery} selectElement - The jQuery object representing the select element to be initialized with Select2.
+ */
+
+function initializeAndFixSelect2(elementId) {
+  const selectElement = AJS.$(elementId);
+  selectElement.auiSelect2();
+
+  // Add aria-required to the container
+  const select2Container = selectElement.data('select2').container;
+  AJS.$(select2Container).attr('aria-required', 'true');
+
+  // Attach event listener to fix roles when the dropdown is opened
+  selectElement.on('select2-open', function () {
+    const dropdown = selectElement.data('select2').dropdown;
+    const resultsList = dropdown.find('.select2-results');
+    const combobox = dropdown.find('.select2-input');
+
+    if (resultsList.length) {
+      resultsList.attr('role', 'listbox');
+
+      // Ensure each result item is wrapped in a proper structure
+      resultsList.find('.select2-result-label').each(function () {
+        const parent = AJS.$(this).parent();
+        if (!parent.attr('role')) {
+          parent.attr('role', 'presentation');
+        }
+      });
+
+      // Add aria-controls to the combobox if it exists
+      if (combobox.length && resultsList.length) {
+        combobox.attr('aria-controls', resultsList.attr('id'));
+      }
+    }
+  });
+
+  return selectElement;
+}
+
 export function openReportDialog(reportData = null, makeCopy = false) {
   const dialogTemplate = Handlebars.compile(reportFormHTML);
   const dateToday = new Date().toISOString().slice(0, 16);
@@ -314,18 +363,17 @@ export function openReportDialog(reportData = null, makeCopy = false) {
     });
   }
 
-  // Initialize the AUI selects
-  AJS.$('#userId').auiSelect2();
-  recipientOptions.forEach((option) => AJS.$('#userId').append(option));
-  AJS.$('#userId').val('');
+  // Initialize the AUI selects - using the initialiseAndFixSelect2 for accessiblity issues
+  const userIdSelect = initializeAndFixSelect2('#userId');
+  recipientOptions.forEach((option) => userIdSelect.append(option));
+  userIdSelect.val('');
 
-  AJS.$('#projectIds').auiSelect2();
-  projectOptions.forEach((option) => AJS.$('#projectIds').append(option));
-  AJS.$('#projectIds').val([]);
+  const projectIdsSelect = initializeAndFixSelect2('#projectIds');
+  projectOptions.forEach((option) => projectIdsSelect.append(option));
+  projectIdsSelect.val([]);
 
-  AJS.$('#reminderDateCron').auiSelect2();
-
-  AJS.$('#reminderDateCron').on('change', function (e) {
+  const reminderDateCronSelect = initializeAndFixSelect2('#reminderDateCron');
+  reminderDateCronSelect.on('change', function (e) {
     const selectedOption = e.target.value;
 
     const reportFrequencyDateContainer = $('#report-frequency-date-container');
@@ -349,12 +397,11 @@ export function openReportDialog(reportData = null, makeCopy = false) {
         break;
     }
   });
+  reminderDateCronSelect.val('');
 
-  AJS.$('#reminderDateCron').auiSelect2('val', '');
-
-  AJS.$('#roleTypeId').auiSelect2();
-  roleOptions.forEach((option) => AJS.$('#roleTypeId').append(option));
-  AJS.$('#roleTypeId').val('');
+  const roleTypeIdSelect = initializeAndFixSelect2('#roleTypeId');
+  roleOptions.forEach((option) => roleTypeIdSelect.append(option));
+  roleTypeIdSelect.val('');
 
   AJS.$('#edit-report').tooltip();
   AJS.$('#copy-report').tooltip();
