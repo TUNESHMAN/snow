@@ -1,5 +1,5 @@
 import { upsert } from '@adapters/secondary/database-adapter';
-import { axiosPost, getConnectToken } from '@adapters/secondary/jira-adapter';
+import { axiosGet, axiosPost, getConnectToken } from '@adapters/secondary/jira-adapter';
 import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
 import { AddonSettings } from '@dto/addon-settings';
@@ -89,40 +89,45 @@ export async function processAddonStreamUseCase(
 
 
   logger.debug(`all base roles created successfully for clientId ${client.id}`);
-  await sleep(20000)
+
   const connectTokenCreate = await getConnectToken('POST', 'rest/api/3/field', createdClientRecord);
 
   for (const customField of ['RAG6']) {
     const options = {
       headers: {
         Authorization: `JWT ${connectTokenCreate}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
       }
     };
-    console.log('CFCF')
+
     const response = await axiosPost(createdClientRecord.baseUrl, 'rest/api/3/field', {
       name: customField,
       type: "com.atlassian.jira.plugin.system.customfieldtypes:select"
     }, options);
-    console.log(response)
+    const fieldId = response.id
 
-    const fieldId = response.value.id
+    const connectTokenGet = await getConnectToken('GET', `rest/api/3/field/${fieldId}/contexts`, createdClientRecord);
+    const optionsGet = {
+      headers: {
+        Authorization: `JWT ${connectTokenGet}`,
+      }
+    };
+    const contextResponse = await axiosGet(createdClientRecord.baseUrl, `rest/api/3/field/${fieldId}/contexts`, optionsGet);
+    const contextId = contextResponse.values[0].id
 
-    // const connectTokenUpdate = await getConnectToken('PUT', `rest/api/3/field${fieldId}/option`, client);
-    // for (const option of ['Red']) {
-    //   const options2 = {
-    //     headers: {
-    //       Authorization: `JWT ${connectTokenUpdate}`,
-    //       Accept: 'application/json',
-    //       'Content-Type': 'application/json',
-    //     },
-    //   };
+    const connectTokenUpdate = await getConnectToken('POST', `rest/api/3/field/${fieldId}/context/${contextId}/option`, client);
 
-    //   const response2 = await axiosPut(client.baseUrl, 'rest/api/3/field', {
-    //     "value": option
-    //   }, options2);
-    // }
+    const options2 = {
+      headers: {
+        Authorization: `JWT ${connectTokenUpdate}`
+      },
+    };
+
+    const response2 = await axiosPost(client.baseUrl, `rest/api/3/field/${fieldId}/context/${contextId}/option`, {
+      options: [{ value: 'Red' }, { value: 'Green' }, { value: 'Amber' }]
+    }, options2);
+
+    console.log(response2)
+
     // const createRole: RoleType = {
     //   id: role.id,
     //   pk: `CLIENT#${client.id}`,
@@ -145,8 +150,4 @@ export async function processAddonStreamUseCase(
   }
 
   return createdClientRecord;
-}
-
-function sleep(ms: any) {
-  return new Promise(resolve => setTimeout(resolve, ms))
 }

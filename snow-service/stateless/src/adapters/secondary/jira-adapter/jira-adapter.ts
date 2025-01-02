@@ -56,13 +56,13 @@ export const getConnectToken = async (
 ): Promise<string> => {
   const nowInSeconds = Math.floor(Date.now() / 1000);
 
-  const req = atlassianJwt.fromMethodAndUrl(method, +'/' + path);
+  const req = atlassianJwt.fromMethodAndUrl(method, path);
   const decryptedSharedSecret = await decryptField(sharedSecret);
 
   const tokenData = {
     iss: key,
     iat: nowInSeconds,
-    exp: nowInSeconds + 120,
+    exp: nowInSeconds + 240,
     qsh: atlassianJwt.createQueryStringHash(req),
   };
 
@@ -86,7 +86,7 @@ export const getWithConnect = <T>(
   });
 };
 
-const axiosGet = async (
+export const axiosGet = async (
   baseUrl: string,
   path: string,
   options: AxiosRequestConfig,
@@ -110,7 +110,6 @@ export const axiosPost = async (
     data,
     options
   );
-
   return response.data;
 };
 
