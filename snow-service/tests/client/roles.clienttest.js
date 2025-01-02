@@ -34,10 +34,97 @@ global.AJS = {
         }
         return this;
       }),
-
-      trigger: jest.fn(function (event) {
+      trigger: jest.fn(function () {
         return this;
       }),
+      attr: jest.fn(function (attrName, value) {
+        if (value !== undefined) {
+          this[attrName] = value;
+          return this;
+        }
+        return this[attrName];
+      }),
+      parent: jest.fn(function () {
+        return {
+          attr: jest.fn(function (attrName, value) {
+            if (value !== undefined) {
+              this[attrName] = value;
+              return this;
+            }
+            return this[attrName];
+          }),
+        };
+      }),
+      find: jest.fn((subSelector) => {
+        if (subSelector === '.select2-result-label') {
+          return {
+            each: jest.fn((callback) => {
+              // Simulate multiple elements being iterated over
+              const mockElements = [
+                {
+                  parent: jest.fn(() => ({
+                    attr: jest.fn(),
+                  })),
+                },
+                {
+                  parent: jest.fn(() => ({
+                    attr: jest.fn(),
+                  })),
+                },
+              ];
+              mockElements.forEach((el, index) => callback.call(el, index, el));
+            }),
+          };
+        }
+        return {};
+      }),
+      data: jest.fn(() => ({
+        container: {
+          attr: jest.fn(),
+        },
+        dropdown: {
+          find: jest.fn((subSelector) => {
+            if (subSelector === '.select2-results') {
+              return {
+                attr: jest.fn(function (attrName, value) {
+                  if (value !== undefined) {
+                    this[attrName] = value;
+                    return this;
+                  }
+                  return this[attrName];
+                }),
+                find: jest.fn(() => ({
+                  each: jest.fn((callback) => {
+                    const mockElements = [
+                      {
+                        parent: jest.fn(() => ({
+                          attr: jest.fn(),
+                        })),
+                      },
+                      {
+                        parent: jest.fn(() => ({
+                          attr: jest.fn(),
+                        })),
+                      },
+                    ];
+                    mockElements.forEach((el, index) =>
+                      callback.call(el, index, el),
+                    );
+                  }),
+                })),
+                length: 1,
+              };
+            }
+            if (subSelector === '.select2-input') {
+              return {
+                attr: jest.fn(),
+                length: 1,
+              };
+            }
+            return {};
+          }),
+        },
+      })),
     };
     return mockElement;
   }),
@@ -113,7 +200,7 @@ describe('Role Dialog', () => {
     const dialogSpy = jest.spyOn(global.AJS, 'dialog2');
 
     roleDialog.openDeleteRoleDialog(roleData);
-    
+
     const button = document.getElementById('delete-dialog-submit');
     expect(button).toBeInTheDocument();
 
@@ -156,5 +243,4 @@ describe('Role Dialog', () => {
     const dialog = document.getElementById('role-dialog');
     expect(dialog).toBeNull();
   });
-
 });

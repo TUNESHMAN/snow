@@ -376,7 +376,23 @@ export function openRoleDialog(roleData = null) {
   }
 
   // Initialize the AUI selects
-  AJS.$('#roleContent').auiSelect2();
+  const selectElement = AJS.$('#roleContent');
+  selectElement.auiSelect2();
+
+  const select2Container = selectElement.data('select2').container; // Get the Select2 container
+  AJS.$(select2Container).attr('aria-required', 'true');
+
+  const resultsList = AJS.$('.select2-results'); // Select the container for the dropdown options
+  resultsList.attr('role', 'listbox'); // Add role="listbox" to the dropdown container
+
+  // Ensure each result item is wrapped in a proper structure
+  resultsList.find('.select2-result-label').each(function () {
+    const parent = AJS.$(this).parent();
+    if (!parent.attr('role')) {
+      parent.attr('role', 'presentation'); // Add role="presentation" to the parent
+    }
+  });
+
   // Populate form if roleData is provided
   if (roleData) {
     populateForm(roleData);
