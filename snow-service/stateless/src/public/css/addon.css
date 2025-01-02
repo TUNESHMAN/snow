@@ -90,7 +90,7 @@
 }
 
 .ltn-icon-btn:focus {
-  outline: 2px solid #007BFF;
+  outline: 2px solid #007bff;
   outline-offset: 2px;
 }
 
@@ -204,7 +204,7 @@ td {
 }
 
 /* Reflow styling for small screens or high zoom */
-@media screen and (max-width: 800px) {
+@media screen and (max-width: 1024px) {
   .responsive-table thead {
     display: none;
   }
@@ -219,7 +219,8 @@ td {
 
   .responsive-table tbody tr td {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
+    flex-wrap: wrap;
     align-items: center;
     padding: 0.5rem 0;
   }
@@ -241,4 +242,3 @@ td {
     text-align: right;
   }
 }
-
