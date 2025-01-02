@@ -89,6 +89,11 @@
   all: unset;
 }
 
+.ltn-icon-btn:focus {
+  outline: 2px solid #007BFF;
+  outline-offset: 2px;
+}
+
 .roles-page-header {
   padding-bottom: 20px;
 }

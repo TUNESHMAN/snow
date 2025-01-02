@@ -288,6 +288,23 @@ export function openReportDialog(reportData = null, makeCopy = false) {
   const reportDialog = AJS.dialog2('#report-dialog');
   reportDialog.show();
 
+  // Prevent the report modal from closing when Enter is pressed, except on actionable buttons (submit, cancel, delete).
+  const dialog = document.querySelector('#report-dialog');
+  dialog.addEventListener('keydown', (event) => {
+    const submitButton = document.querySelector('#dialog-submit');
+    const cancelButton = document.querySelector('#dialog-cancel');
+    const deleteButton = document.querySelector('#dialog-delete');
+    const activeElement = document.activeElement;
+    if (
+      event.key === 'Enter' &&
+      activeElement !== submitButton &&
+      activeElement !== cancelButton &&
+      activeElement !== deleteButton
+    ) {
+      event.preventDefault();
+    }
+  });
+
   resetForm();
 
   const modalOverlay = document.querySelector('.aui-blanket');
