@@ -33,9 +33,14 @@ export const updateReport = async (
     throw new ResourceNotFoundError(`Report not found for id ${reportId}`);
   }
 
+  const userIdToCheck =
+    updatedReportData.userId && updatedReportData.userId !== report.userId
+      ? updatedReportData.userId
+      : report.userId;
+
   await checkUserAssociatedWithClient(
     clientId,
-    report.userId,
+    userIdToCheck,
     serviceTableName,
   );
 

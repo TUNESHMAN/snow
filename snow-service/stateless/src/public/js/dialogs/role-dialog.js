@@ -22,8 +22,9 @@ const roleFormHtml = `
                      id='name'
                      name='name'
                      title='name'
-                     {{#if editMode}}disabled{{/if}}
+                     {{#if editMode}}readonly{{/if}}
                      required
+                     aria-required="true"
                      />
                </div>
             </div>
@@ -35,7 +36,7 @@ const roleFormHtml = `
                   required
                   </span>
                   </label>
-                  <select id='roleContent' name='roleContent' multiple required>
+                  <select id='roleContent' name='roleContent' multiple required aria-required="true">
                      <option value='status'>Status</option>
                      <option value='risks'>Risks</option>
                      <option value='blockers'>Blockers</option>
@@ -62,7 +63,7 @@ const roleFormHtml = `
                   {{/if}}
                </div>
                <div>
-                  <button id="dialog-cancel" class="aui-button" >Cancel</button>
+                  <button id="dialog-cancel" class="aui-button">Cancel</button>
                   <button id="dialog-submit" class="aui-button aui-button-primary" type="submit">
                   {{buttonLabel}}
                   </button>
@@ -238,9 +239,7 @@ const getRoles = () => {
       },
       dataType: 'json',
     }).done(function (data) {
-      const sortedRoles = data.sort((r1, r2) =>
-        r1.name.localeCompare(r2.name),
-      );
+      const sortedRoles = data.sort((r1, r2) => r1.name.localeCompare(r2.name));
       updateRoles(sortedRoles);
     });
   });
@@ -328,7 +327,6 @@ export function openDeleteRoleDialog(roleData) {
     });
 }
 
-
 export function openRoleDialog(roleData = null) {
   const dialogTemplate = Handlebars.compile(roleFormHtml);
 
@@ -353,6 +351,30 @@ export function openRoleDialog(roleData = null) {
   const roleDialog = AJS.dialog2('#role-dialog');
   roleDialog.show();
 
+  // Prevent the role modal from closing when Enter is pressed, except on actionable buttons (submit, cancel, delete).
+  const dialog = document.querySelector('#role-dialog');
+  dialog.addEventListener('keydown', (event) => {
+    const submitButton = document.querySelector('#dialog-submit');
+    const cancelButton = document.querySelector('#dialog-cancel');
+    const deleteButton = document.querySelector('#dialog-delete');
+    const activeElement = document.activeElement;
+    if (
+      event.key === 'Enter' &&
+      activeElement !== submitButton &&
+      activeElement !== cancelButton &&
+      activeElement !== deleteButton
+    ) {
+      event.preventDefault();
+    }
+  });
+
+  const modalOverlay = document.querySelector('.aui-blanket');
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+
   // Initialize the AUI selects
   AJS.$('#roleContent').auiSelect2();
   // Populate form if roleData is provided
@@ -371,12 +393,12 @@ export function openRoleDialog(roleData = null) {
       });
   }
 
-    document
+  document
     .getElementById('dialog-cancel')
     .addEventListener('click', function () {
-    roleDialog.hide();
-    document.getElementById('role-dialog').remove();
-  });
+      roleDialog.hide();
+      document.getElementById('role-dialog').remove();
+    });
 
   document
     .getElementById('roleform')
@@ -398,6 +420,13 @@ export function openRoleDialog(roleData = null) {
         const existingError = field.parentNode.querySelector('.error');
         if (existingError) {
           existingError.remove();
+          document
+            .getElementById(field.id)
+            .setAttribute('aria-invalid', 'false');
+        } else {
+          document
+            .getElementById(field.id)
+            .setAttribute('aria-invalid', 'true');
         }
       });
 
@@ -410,7 +439,14 @@ export function openRoleDialog(roleData = null) {
           const errorMessage = document.createElement('div');
           errorMessage.classList.add('error');
           errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          document
+            .getElementById(field.id)
+            .setAttribute('aria-invalid', 'true');
           field.parentNode.appendChild(errorMessage);
+        } else {
+          document
+            .getElementById(field.id)
+            .setAttribute('aria-invalid', 'false');
         }
       });
 
@@ -439,18 +475,16 @@ export function openRoleDialog(roleData = null) {
           document.getElementById('role-dialog').remove();
         }
       } else {
-        console.warn(
-          'Validation failed. Please complete all required fields.',
-        );
+        console.warn('Validation failed. Please complete all required fields.');
       }
     });
 
   AJS.$('#roleform').on('change', '[required]', function (event) {
     const field = AJS.$(this);
-
     if (field.val() !== '') {
       const errorMessage = field.parent().find('.error');
       if (errorMessage) {
+        field.attr('aria-invalid', 'false');
         errorMessage.remove();
       }
     }
@@ -464,6 +498,5 @@ document.addEventListener('DOMContentLoaded', function () {
       await openRoleDialog();
     });
 
-   getRoles();
-  
+  getRoles();
 });

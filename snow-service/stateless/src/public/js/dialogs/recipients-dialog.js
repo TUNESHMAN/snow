@@ -19,7 +19,7 @@ const recipientFormHTML = `
                 </span>
               </label>
               <input  class='text full-width-field'
-              type='text' id='jiraUserId' name='jiraUserId' required {{#if editMode}}disabled{{/if}}></input>
+              type='text' id='jiraUserId' name='jiraUserId' required aria-required="true" {{#if editMode}}readonly{{/if}}></input>
             </div>
             <div class='field-group'>
               <label for='email'>
@@ -33,9 +33,10 @@ const recipientFormHTML = `
                 type='text'
                 id='email'
                 name='email'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='email'
                 required
+                aria-required="true"
               />
             </div>
 
@@ -51,9 +52,10 @@ const recipientFormHTML = `
                 type='text'
                 id='firstName'
                 name='firstName'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='firstName'
                 required
+                aria-required="true"
               />
             </div>
 
@@ -69,9 +71,10 @@ const recipientFormHTML = `
                 type='text'
                 id='surname'
                 name='surname'
-                {{#if editMode}}disabled{{/if}}
+                {{#if editMode}}readonly{{/if}}
                 title='surname'
                 required
+                aria-required="true"
               />
             </div>
 
@@ -82,7 +85,7 @@ const recipientFormHTML = `
                   required
                 </span>
               </label>
-              <select id="communicationPreferences" name="communicationPreferences" multiple required>
+              <select id="communicationPreferences" name="communicationPreferences" multiple required aria-required="true">
                 <option value='high-level'>High-level</option>
                 <option value='detailed'>Detailed</option>
                 <option value='formal'>Formal</option>
@@ -147,19 +150,75 @@ const deleteRecipientDialogHTML = `<section id="delete-recipient-dialog" role="d
 </section>
 `;
 
+const perferenceConflicts = [
+  {
+    conflicts: ['detailed', 'concise'],
+    msg: 'Detailed and Concise',
+  },
+  {
+    conflicts: ['high-level', 'detailed'],
+    msg: 'High Level and Detailed',
+  },
+  {
+    conflicts: ['bullet points', 'paragraphs'],
+    msg: 'Bullet points and Paragraphs',
+  },
+];
+
+function checkAndDisplayConflicts(selectedValues) {
+  const conflictMessageParts = [];
+
+  perferenceConflicts.forEach(({ conflicts, msg }) => {
+    const conflict = conflicts.every((e) => selectedValues.includes(e));
+    if (conflict) {
+      conflictMessageParts.push(msg);
+    }
+  });
+
+  const existingErrorElement = document.querySelector('.conflict-message');
+
+  if (conflictMessageParts.length === 0) {
+    if (existingErrorElement) {
+      existingErrorElement.remove();
+    }
+  } else if (conflictMessageParts.length) {
+    if (existingErrorElement) {
+      existingErrorElement.remove();
+    }
+
+    const conflictMessageElement = document.createElement('div');
+    conflictMessageElement.classList.add(
+      'aui-message',
+      'aui-message-warning',
+      'conflict-message',
+    );
+    conflictMessageElement.textContent = `${conflictMessageParts.join(', ')} are preferences which may conflict with each other causing unexpected results.`;
+
+    const elementToInjectAfter = document.getElementById(
+      'communicationPreferences',
+    );
+    elementToInjectAfter.parentNode.insertAdjacentElement(
+      'afterend',
+      conflictMessageElement,
+    );
+  }
+}
+
 function populateForm(data) {
   document.getElementById('jiraUserId').value = data.jiraUserId || '';
-  document.getElementById('jiraUserId').disabled = true;
+  document.getElementById('jiraUserId').readonly = true;
   document.getElementById('firstName').value = data.firstName || '';
-  document.getElementById('firstName').disabled = true;
+  document.getElementById('firstName').readonly = true;
   document.getElementById('surname').value = data.surname || '';
-  document.getElementById('surname').disabled = true;
+  document.getElementById('surname').readonly = true;
   document.getElementById('email').value = data.email || '';
-  document.getElementById('email').disabled = true;
+  document.getElementById('email').readonly = true;
 
   AJS.$('#communicationPreferences')
     .val(data.communicationPreferences)
     .trigger('change');
+
+  checkAndDisplayConflicts(data.communicationPreferences);
 }
 
 function jwtDecode(t) {
@@ -227,14 +286,38 @@ export function openRecipientDialog(recipientData = null) {
   const recipientDialog = AJS.dialog2('#recipient-dialog');
   recipientDialog.show();
 
+  // Prevent the recipient modal from closing when Enter is pressed, except on actionable buttons (submit, cancel, delete).
+  const dialog = document.querySelector('#recipient-dialog');
+  dialog.addEventListener('keydown', (event) => {
+    const submitButton = document.querySelector('#dialog-submit');
+    const cancelButton = document.querySelector('#dialog-cancel');
+    const deleteButton = document.querySelector('#dialog-delete');
+    const activeElement = document.activeElement;
+    if (
+      event.key === 'Enter' &&
+      activeElement !== submitButton &&
+      activeElement !== cancelButton &&
+      activeElement !== deleteButton
+    ) {
+      event.preventDefault();
+    }
+  });
+
+  const modalOverlay = document.querySelector('.aui-blanket');
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+
   AJS.$('#communicationPreferences').auiSelect2();
 
   if (recipientData) {
     populateForm(recipientData);
-    document.getElementById('jiraUserId').disabled = true;
-    document.getElementById('firstName').disabled = true;
-    document.getElementById('surname').disabled = true;
-    document.getElementById('email').disabled = true;
+    document.getElementById('jiraUserId').readonly = true;
+    document.getElementById('firstName').readonly = true;
+    document.getElementById('surname').readonly = true;
+    document.getElementById('email').readonly = true;
 
     document
       .getElementById('dialog-delete')
@@ -247,10 +330,10 @@ export function openRecipientDialog(recipientData = null) {
         }
       });
   } else {
-    document.getElementById('jiraUserId').disabled = false;
-    document.getElementById('firstName').disabled = false;
-    document.getElementById('surname').disabled = false;
-    document.getElementById('email').disabled = false;
+    document.getElementById('jiraUserId').readonly = false;
+    document.getElementById('firstName').readonly = false;
+    document.getElementById('surname').readonly = false;
+    document.getElementById('email').readonly = false;
   }
 
   document
@@ -292,6 +375,9 @@ export function openRecipientDialog(recipientData = null) {
           errorMessage.classList.add('error');
           errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
           field.parentNode.appendChild(errorMessage);
+          document
+            .getElementById(field.id)
+            .setAttribute('aria-invalid', 'true');
         }
 
         // Add event listener to remove error message when input changes
@@ -300,6 +386,9 @@ export function openRecipientDialog(recipientData = null) {
             const existingError = field.parentNode.querySelector('.error');
             if (existingError) {
               existingError.remove();
+              document
+                .getElementById(field.id)
+                .setAttribute('aria-invalid', 'false');
             }
           }
         });
@@ -318,6 +407,7 @@ export function openRecipientDialog(recipientData = null) {
         const jiraUserIdError = document.createElement('div');
         jiraUserIdError.classList.add('error');
         jiraUserIdError.textContent = 'Please enter a valid Jira User ID';
+        jiraUserIdError.setAttribute('aria-live', 'polite');
         jiraUserIdField.parentNode.appendChild(jiraUserIdError);
       }
       // Add input event listener to remove Jira User ID error when a valid ID is typed
@@ -329,15 +419,19 @@ export function openRecipientDialog(recipientData = null) {
         if (jiraUserIdValue && jiraUserIdRegex.test(jiraUserIdValue)) {
           if (jiraUserIdError) {
             jiraUserIdError.remove();
+            jiraUserIdError.setAttribute('aria-invalid', 'false');
           }
         } else if (!jiraUserIdError) {
           let jiraUserIdErrorMessage = document.createElement('div');
           jiraUserIdErrorMessage.classList.add('error');
           jiraUserIdErrorMessage.textContent =
             'Please enter a valid Jira User ID';
+          jiraUserIdErrorMessage.setAttribute('aria-live', 'polite');
+          jiraUserIdErrorMessage.setAttribute('aria-invalid', 'true');
           jiraUserIdField.parentNode.appendChild(jiraUserIdErrorMessage);
         }
       });
+
       // Email validation
       const emailField = document.getElementById('email');
       const email = emailField.value.trim();
@@ -349,8 +443,11 @@ export function openRecipientDialog(recipientData = null) {
         const emailError = document.createElement('div');
         emailError.classList.add('error');
         emailError.textContent = 'Please enter a valid email address';
+        emailError.setAttribute('aria-live', 'polite');
+
         emailField.parentNode.appendChild(emailError);
       }
+
       emailField.addEventListener('input', () => {
         const emailValue = emailField.value.trim();
         const emailError = emailField.parentNode.querySelector('.error');
@@ -358,11 +455,14 @@ export function openRecipientDialog(recipientData = null) {
         if (emailValue && emailRegex.test(emailValue)) {
           if (emailError) {
             emailError.remove();
+            emailField.setAttribute('aria-invalid', 'false');
           }
         } else {
           let emailErrorMessage = document.createElement('div');
           emailErrorMessage.classList.add('error');
           emailErrorMessage.textContent = 'Please enter a valid email address';
+          emailError.setAttribute('aria-live', 'polite');
+          emailField.setAttribute('aria-invalid', 'true');
           emailField.parentNode.appendChild(emailErrorMessage);
         }
       });
@@ -396,58 +496,18 @@ export function openRecipientDialog(recipientData = null) {
       }
     });
 
-  const perferenceConflicts = [
-    {
-      conflicts: ['detailed', 'concise'],
-      msg: 'Detailed and Concise',
-    },
-    {
-      conflicts: ['high-level', 'detailed'],
-      msg: 'High Level and Detailed',
-    },
-    {
-      conflicts: ['bullet points', 'paragraphs'],
-      msg: 'Bullet points and Paragraphs',
-    },
-  ];
+  AJS.$('#recipientform').on('change', '[required]', function (event) {
+    const field = AJS.$(this);
 
-  AJS.$('#communicationPreferences').on('change', function (event) {
-    const selectedValues = AJS.$(this).val();
-    const conflictMessageParts = [];
-
-    perferenceConflicts.forEach(({ conflicts, msg }) => {
-      const conflict = conflicts.every((e) => selectedValues.includes(e));
-      if (conflict) {
-        conflictMessageParts.push(msg);
+    if (field.attr('id') === 'communicationPreferences') {
+      const selectedValues = field.val();
+      checkAndDisplayConflicts(selectedValues);
+    } else if (field.val() !== '') {
+      const errorMessage = field.parent().find('.error');
+      if (errorMessage) {
+        field.attr('aria-invalid', 'false');
+        errorMessage.remove();
       }
-    });
-
-    const existingErrorElement = document.querySelector('.conflict-message');
-
-    if (conflictMessageParts.length === 0) {
-      if (existingErrorElement) {
-        existingErrorElement.remove();
-      }
-    } else if (conflictMessageParts.length) {
-      if (existingErrorElement) {
-        existingErrorElement.remove();
-      }
-
-      const conflictMessageElement = document.createElement('div');
-      conflictMessageElement.classList.add(
-        'aui-message',
-        'aui-message-warning',
-        'conflict-message',
-      );
-      conflictMessageElement.textContent = `${conflictMessageParts.join(', ')} are preferences which may conflict with each other causing unexpected results.`;
-
-      const elementToInjectAfter = document.getElementById(
-        'communicationPreferences',
-      );
-      elementToInjectAfter.parentNode.insertAdjacentElement(
-        'afterend',
-        conflictMessageElement,
-      );
     }
   });
 }

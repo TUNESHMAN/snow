@@ -40,6 +40,7 @@ const reportFormHTML = `
                 name='emailSubject'
                 title='email subject/title'
                 required
+                aria-required="true"
               />
             </div>
 
@@ -52,7 +53,7 @@ const reportFormHTML = `
                       required
                     </span>
                   </label>
-                  <select id='reminderDateCron' name='reminderDateCron' required>
+                  <select id='reminderDateCron' name='reminderDateCron' required aria-required="true">
                     <option value=''>Choose an option...</option>
                     <option value='instant'>Instant</option>
                     <option value='specific'>Specific/One time</option>
@@ -79,6 +80,7 @@ const reportFormHTML = `
                     autocomplete='off'
                     min='{{dateToday}}'
                     required
+                    aria-required="true"
                   />
                 </div>
               </div>
@@ -104,7 +106,7 @@ const reportFormHTML = `
                       required
                     </span>
                   </label>
-                  <select id='projectIds' name='projectIds' multiple required></select>
+                  <select id='projectIds' name='projectIds' multiple required aria-required="true"></select>
                 </div>
               </div>
             </div>
@@ -286,7 +288,31 @@ export function openReportDialog(reportData = null, makeCopy = false) {
   const reportDialog = AJS.dialog2('#report-dialog');
   reportDialog.show();
 
+  // Prevent the report modal from closing when Enter is pressed, except on actionable buttons (submit, cancel, delete).
+  const dialog = document.querySelector('#report-dialog');
+  dialog.addEventListener('keydown', (event) => {
+    const submitButton = document.querySelector('#dialog-submit');
+    const cancelButton = document.querySelector('#dialog-cancel');
+    const deleteButton = document.querySelector('#dialog-delete');
+    const activeElement = document.activeElement;
+    if (
+      event.key === 'Enter' &&
+      activeElement !== submitButton &&
+      activeElement !== cancelButton &&
+      activeElement !== deleteButton
+    ) {
+      event.preventDefault();
+    }
+  });
+
   resetForm();
+
+  const modalOverlay = document.querySelector('.aui-blanket');
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
 
   // Initialize the AUI selects
   AJS.$('#userId').auiSelect2();
@@ -302,9 +328,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
   AJS.$('#reminderDateCron').on('change', function (e) {
     const selectedOption = e.target.value;
 
-    const reportFrequencyDateContainer = $(
-      '#report-frequency-date-container',
-    );
+    const reportFrequencyDateContainer = $('#report-frequency-date-container');
 
     switch (selectedOption) {
       case 'weekly':
@@ -313,6 +337,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
       case 'specific':
         reportFrequencyDateContainer.css({ display: 'block' });
         $('#reminderDate').attr('required', true);
+        $('#reminderDate').attr('aria-required', true);
         break;
 
       case 'instant':
@@ -320,6 +345,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
       default:
         reportFrequencyDateContainer.css({ display: 'none' });
         $('#reminderDate').attr('required', false);
+        $('#reminderDate').attr('aria-required', false);
         break;
     }
   });
@@ -394,10 +420,14 @@ export function openReportDialog(reportData = null, makeCopy = false) {
         ) {
           isValid = false;
 
-          // Add error message below the field
           const errorMessage = document.createElement('div');
           errorMessage.classList.add('error', 'ltn-align-left');
-          errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          if (field.id === 'reminderDateCron') {
+            errorMessage.textContent = 'Report Frequency is required';
+          } else {
+            errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          }
+          errorMessage.setAttribute('aria-live', 'polite');
           field.parentNode.appendChild(errorMessage);
         }
 
@@ -409,6 +439,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
           const errorMessage = document.createElement('div');
           errorMessage.classList.add('error', 'ltn-align-left');
           errorMessage.textContent = `${camelToCapitalized(field.name) || 'This field'} is required`;
+          errorMessage.setAttribute('aria-live', 'polite');
           field.parentNode.appendChild(errorMessage);
         }
       });
@@ -457,9 +488,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
           reportDialog.hide();
         }
       } else {
-        console.warn(
-          'Validation failed. Please complete all required fields.',
-        );
+        console.warn('Validation failed. Please complete all required fields.');
       }
     });
 }
@@ -859,9 +888,9 @@ async function getProjects() {
 
 document.addEventListener('DOMContentLoaded', function () {
   document
-  .getElementById('open-create-report-dialog')
-  .addEventListener('click', function () {
-    openReportDialog();
-  });
-   initialiseArrays();
+    .getElementById('open-create-report-dialog')
+    .addEventListener('click', function () {
+      openReportDialog();
+    });
+  initialiseArrays();
 });
