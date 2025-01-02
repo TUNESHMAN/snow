@@ -219,9 +219,10 @@ td {
 
   .responsive-table tbody tr td {
     display: flex;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    align-items: center;
+    justify-content: flex-start; 
+    flex-wrap: wrap; 
+    align-items: flex-start; 
+    text-align: left;
     padding: 0.5rem 0;
   }
 
@@ -232,6 +233,7 @@ td {
     text-align: left;
     margin-right: 1rem;
     color: #333;
+    flex-basis: 100%;
   }
 
   .recipient-action-heading {
@@ -239,6 +241,6 @@ td {
   }
 
   .responsive-table tbody tr td:last-child {
-    text-align: right;
+    text-align: left;
   }
 }
