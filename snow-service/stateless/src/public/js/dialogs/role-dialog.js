@@ -154,12 +154,12 @@ function renderRoles() {
   } else {
     $container.empty();
     $container.append(`
-      <table class="aui aui-table roles-table">
+      <table class="aui aui-table roles-table responsive-table">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Content</th>
-            <th class='role-action-heading'>Action</th>
+            <th data-label="Name">Name</th>
+            <th data-label="Content">Content</th>
+            <th data-label="Action" class='role-action-heading'>Action</th>
           </tr>
         </thead>
         <tbody id='roles-table'>

@@ -689,15 +689,15 @@ function renderReports() {
   } else {
     $container.empty();
     $container.append(`
-      <table class='aui aui-table reports-table'>
+      <table class='aui aui-table reports-table responsive-table'>
         <thead>
           <tr>
-            <th>Email Title/Subject</th>
-            <th>Report Date/Frequency</th>
-            <th>Role</th>
-            <th>Project(s)</th>
-            <th>Recipient</th>
-            <th class='report-action-heading'>Action</th>
+            <th data-label="Email Title">Email Title/Subject</th>
+            <th data-label="Report Date">Report Date/Frequency</th>
+            <th data-label="Role">Role</th>
+            <th data-label="Project">Project(s)</th>
+            <th data-label="Recipient">Recipient</th>
+            <th data-label="Action" class='report-action-heading'>Action</th>
           </tr>
         </thead>
         <tbody id='reports-table'>
