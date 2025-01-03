@@ -196,3 +196,49 @@ td {
   justify-content: end;
   margin-top: 4rem;
 }
+
+/* Default table styling */
+.aui-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Reflow styling for small screens or high zoom */
+@media screen and (max-width: 800px) {
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody tr {
+    display: block;
+    margin-bottom: 1rem;
+    border: 1px solid #ddd;
+    padding: 1rem;
+    border-radius: 5px;
+  }
+
+  .responsive-table tbody tr td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+  }
+
+  .responsive-table tbody tr td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    flex: 1;
+    text-align: left;
+    margin-right: 1rem;
+    color: #333;
+  }
+
+  .recipient-action-heading {
+    text-align: left;
+  }
+
+  .responsive-table tbody tr td:last-child {
+    text-align: right;
+  }
+}
+
