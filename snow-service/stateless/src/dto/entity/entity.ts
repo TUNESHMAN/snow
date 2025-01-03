@@ -6,4 +6,5 @@ export enum Entity {
   Feedback = 'FEEDBACK',
   ReportAudit = 'REPORTAUDIT',
   Recipient = 'RECIPIENT',
+  CustomField = 'CUSTOMFIELD',
 }
