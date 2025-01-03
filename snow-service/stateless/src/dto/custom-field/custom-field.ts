@@ -10,7 +10,7 @@ export type BaseCustomFields = BaseCustomField[];
 
 export const CustomFields: BaseCustomFields = [
   {
-    name: 'CTO',
+    name: 'RAG',
     values: [
       'Red', 'Amber', 'Green'
     ],

@@ -18,9 +18,9 @@ export const schema = {
     sk: {
       type: 'string',
       pattern:
-        '^CUSTOMFIELD#customfield_[0-9a-fA-F]{5}$',
+        '^CUSTOMFIELD#.*$',
       description:
-        'Sort key in the format CUSTOMFIELDE#<customFieldId>, where customFieldId is in the format customfield_11111.',
+        'Sort key in the format CUSTOMFIELDE#<customFieldName>',
     },
     name: {
       type: 'string',
