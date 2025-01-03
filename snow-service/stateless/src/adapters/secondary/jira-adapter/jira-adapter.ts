@@ -178,16 +178,18 @@ export const getSprint = async (
   boardId: number,
   sprintId: number,
   jiraUserId: string,
+  customFields: number[],
 ): Promise<SprintDataResponse> => {
   try {
+    const customFieldKeys = customFields.map((field: number) => `customfield_${field}`)
     const sprintResponse: Record<string, any> = await get(
       token,
-      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status,customfield_10042`,
+      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status,${customFieldKeys.join(',')}`,
       client,
       0,
       jiraUserId,
     );
-    return transformSprintData(sprintResponse, ['customfield_10042']);
+    return transformSprintData(sprintResponse, customFieldKeys);
   } catch (error) {
     logger.error(`error fetching sprints: ${error}`);
     throw error;
@@ -199,6 +201,7 @@ export const getPreviousSprintIssues = async (
   client: Client,
   projectKey: string,
   jiraUserId: string,
+  customFields: number[],
 ): Promise<SprintDataResponse> => {
   try {
     const boardId: number = await getBoardId(
@@ -220,6 +223,7 @@ export const getPreviousSprintIssues = async (
       boardId,
       previousSprint?.id,
       jiraUserId,
+      customFields
     );
   } catch (error) {
     logger.error(`error fetching sprints: ${error}`);

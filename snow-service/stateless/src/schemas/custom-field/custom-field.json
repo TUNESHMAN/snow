@@ -1,5 +1,5 @@
 {
-  "id": "customfield_10046",
+  "id": 10046,
   "pk": "CLIENT#123e4567-e89b-12d3-a456-426614174000",
   "sk": "CUSTOMFIELD#RAG",
   "name": "RAG",
@@ -9,7 +9,7 @@
   "type": "CUSTOMFIELD",
   "values": [
     "Red",
-    "AMber",
+    "Amber",
     "Green"
   ]
 }

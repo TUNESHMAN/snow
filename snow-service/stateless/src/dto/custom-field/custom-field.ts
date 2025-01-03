@@ -4,6 +4,7 @@ import { Entity } from '@dto/entity';
 export type BaseCustomField = {
   name: string;
   values: string[];
+  description: string;
 };
 
 export type BaseCustomFields = BaseCustomField[];
@@ -14,14 +15,16 @@ export const CustomFields: BaseCustomFields = [
     values: [
       'Red', 'Amber', 'Green'
     ],
+    description: "Risk status of the project using Red, Amber, Green"
   },
 ];
 
 export type CustomField = {
-  id: string;
+  id: number;
   pk: string;
   sk: string;
   name: string;
+  description: string;
   clientId: string;
   created: string;
   updated: string;
@@ -30,8 +33,9 @@ export type CustomField = {
 };
 
 export type CustomFieldResult = {
-  id: string;
+  id: number;
   name: string;
+  description: string;
   created: string;
   updated: string;
   values: string[];

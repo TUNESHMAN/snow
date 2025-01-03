@@ -4,7 +4,8 @@ import { schemaValidator } from '@shared';
 import { schema } from './custom-field';
 
 let customField: CustomField = {
-  "id": "customfield_10046",
+  "id": 10046,
+  "description": "Risk status of the project using Red, Amber, Green",
   "pk": "CLIENT#123e4567-e89b-12d3-a456-426614174000",
   "sk": "CUSTOMFIELD#RAG",
   "name": "RAG",

@@ -4,10 +4,8 @@ export const schema = {
   type: 'object',
   properties: {
     id: {
-      type: 'string',
-      pattern:
-        '^customfield_[0-9a-fA-F]{5}$',
-      description: 'Unique identifier for the custom field in UUID format.',
+      type: 'integer',
+      description: 'Unique identifier for the custom field.',
     },
     pk: {
       type: 'string',
@@ -25,6 +23,10 @@ export const schema = {
     name: {
       type: 'string',
       description: 'Name of the custom field',
+    },
+    description: {
+      type: 'string',
+      description: 'Description of the custom field',
     },
     clientId: {
       type: 'string',
@@ -60,6 +62,7 @@ export const schema = {
     'pk',
     'sk',
     'name',
+    'description',
     'clientId',
     'created',
     'updated',
@@ -67,6 +70,6 @@ export const schema = {
     'values',
   ],
   additionalProperties: false,
-  minProperties: 9,
-  maxProperties: 9,
+  minProperties: 10,
+  maxProperties: 10,
 };

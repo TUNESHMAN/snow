@@ -10,6 +10,7 @@ export enum ContentTag {
   Budget = 'budget',
   SprintStatus = 'sprintStatus',
   SprintGoal = 'sprintGoal',
+  RAG = 'RAG',
 }
 
 export type BaseRoleType = {
