@@ -4,10 +4,11 @@ import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
 import { AddonSettings } from '@dto/addon-settings';
 import { Client } from '@dto/client';
-import { CustomField, CustomFields } from '@dto/custom-fields';
+import { CustomField, CustomFields } from '@dto/custom-field';
 import { Entity } from '@dto/entity';
 import { BaseRoleType, baseRoleTypes, RoleType } from '@dto/role-type';
 import { schema as clientSchema } from '@schemas/client';
+import { schema as customFieldSchema } from '@schemas/custom-field';
 import { schema as roleTypeSchema } from '@schemas/role-type';
 import { getISOString, logger, schemaValidator } from '@shared';
 import { v4 as uuid } from 'uuid';
@@ -131,7 +132,7 @@ export async function processAddonStreamUseCase(
     const createCustomField: CustomField = {
       id: fieldId,
       pk: `CLIENT#${client.id}`,
-      sk: `CUSTOMFIELD#${fieldId}`,
+      sk: `CUSTOMFIELD#${customField.name.toUpperCase().replace(/ /g, '_')}`,
       type: Entity.CustomField,
       name: customField.name,
       values: customField.values,
@@ -140,13 +141,13 @@ export async function processAddonStreamUseCase(
       updated: createdDate,
     };
 
-    // schemaValidator(roleTypeSchema, createRole);
+    schemaValidator(customFieldSchema, createCustomField);
 
-    // logger.info(
-    //   `custom field record created for id ${fieldId} for clientId ${createRole.clientId}`,
-    // );
+    logger.info(
+      `custom field record created for id ${customField.name} for clientId ${createCustomField.clientId}`,
+    );
 
-    // return upsert<RoleType>(createRole, serviceTableName, createRole.id);
+    upsert<CustomField>(createCustomField, serviceTableName, createCustomField.id);
   }
 
   return createdClientRecord;
