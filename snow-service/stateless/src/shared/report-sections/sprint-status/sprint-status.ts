@@ -14,10 +14,10 @@ export function createSprintStatusPrompt(
 ): string {
   return `
         ${ModelActors.HUMAN}
-        As a ${roleName ? roleName : 'Jira user'} who likes their communication preferences to be ${builtPreferences ? builtPreferences : 'concise paragraphs'}, 
+        As a ${roleName ? roleName : 'Jira user'} who likes their communication preferences to be ${builtPreferences ? builtPreferences : 'concise paragraphs'},
         from the data given below, process it to produce the desired output. Each item in the array is an issue, and has fields for for status and summary.
         Using the status field look for an update on the the status, which may look like 'To Do' 'In Progress' 'Testing' 'In Code Review' 'Done'.
-        Rules for creating the output. 
+        Rules for creating the output.
         <rules>
           <rule>Add an h3 heading of 'Sprint Status' on a new line</rule>
           <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
@@ -64,6 +64,5 @@ export const sprintStatus = async (
   const response = await invokeBedrockApi(statusPrompt);
 
   logger.debug(`response: ${response}`);
-  logger.info(`sanitizedData: ${sanitizedData}`);
   return response;
 };
