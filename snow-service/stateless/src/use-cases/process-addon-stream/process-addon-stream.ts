@@ -4,6 +4,7 @@ import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
 import { AddonSettings } from '@dto/addon-settings';
 import { Client } from '@dto/client';
+import { CustomField, CustomFields } from '@dto/custom-fields';
 import { Entity } from '@dto/entity';
 import { BaseRoleType, baseRoleTypes, RoleType } from '@dto/role-type';
 import { schema as clientSchema } from '@schemas/client';
@@ -92,7 +93,7 @@ export async function processAddonStreamUseCase(
 
   const connectTokenCreate = await getConnectToken('POST', 'rest/api/3/field', createdClientRecord);
 
-  for (const customField of ['RAG6']) {
+  for (const customField of CustomFields) {
     const options = {
       headers: {
         Authorization: `JWT ${connectTokenCreate}`,
@@ -100,7 +101,7 @@ export async function processAddonStreamUseCase(
     };
 
     const response = await axiosPost(createdClientRecord.baseUrl, 'rest/api/3/field', {
-      name: customField,
+      name: customField.name,
       type: "com.atlassian.jira.plugin.system.customfieldtypes:select"
     }, options);
     const fieldId = response.id
@@ -121,29 +122,28 @@ export async function processAddonStreamUseCase(
         Authorization: `JWT ${connectTokenUpdate}`
       },
     };
+    const values = customField.values.map((value) => ({ value }));
 
-    const response2 = await axiosPost(client.baseUrl, `rest/api/3/field/${fieldId}/context/${contextId}/option`, {
-      options: [{ value: 'Red' }, { value: 'Green' }, { value: 'Amber' }]
+    await axiosPost(client.baseUrl, `rest/api/3/field/${fieldId}/context/${contextId}/option`, {
+      options: values
     }, options2);
 
-    console.log(response2)
-
-    // const createRole: RoleType = {
-    //   id: role.id,
-    //   pk: `CLIENT#${client.id}`,
-    //   sk: `ROLE#${role.id}`,
-    //   type: Entity.Role,
-    //   name: role.name,
-    //   clientId: client.id,
-    //   created: createdDate,
-    //   updated: createdDate,
-    //   content: role.content,
-    // };
+    const createCustomField: CustomField = {
+      id: fieldId,
+      pk: `CLIENT#${client.id}`,
+      sk: `CUSTOMFIELD#${fieldId}`,
+      type: Entity.CustomField,
+      name: customField.name,
+      values: customField.values,
+      clientId: client.id,
+      created: createdDate,
+      updated: createdDate,
+    };
 
     // schemaValidator(roleTypeSchema, createRole);
 
     // logger.info(
-    //   `role record created for id ${createRole.name} for clientId ${createRole.clientId}`,
+    //   `custom field record created for id ${fieldId} for clientId ${createRole.clientId}`,
     // );
 
     // return upsert<RoleType>(createRole, serviceTableName, createRole.id);
