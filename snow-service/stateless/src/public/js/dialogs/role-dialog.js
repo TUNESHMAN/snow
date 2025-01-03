@@ -46,6 +46,7 @@ const roleFormHtml = `
                      <option value='budget'>Budget</option>
                      <option value='sprintStatus'>Sprint Status</option>
                      <option value='sprintGoal'>Sprint Goal</option>
+                     <option value='RAG'>RAG</option>
                   </select>
                </div>
             </div>
@@ -332,17 +333,17 @@ export function openRoleDialog(roleData = null) {
 
   const dialogTemplateProps = roleData
     ? {
-        title: 'Edit Role',
-        buttonLabel: 'Save Role',
-        editMode: true,
-        roleId: roleData.id,
-        deleteLabel: 'Delete Role',
-      }
+      title: 'Edit Role',
+      buttonLabel: 'Save Role',
+      editMode: true,
+      roleId: roleData.id,
+      deleteLabel: 'Delete Role',
+    }
     : {
-        title: 'Create Role',
-        buttonLabel: 'Create Role',
-        editMode: false,
-      };
+      title: 'Create Role',
+      buttonLabel: 'Create Role',
+      editMode: false,
+    };
 
   const dialogHtml = dialogTemplate(dialogTemplateProps);
 

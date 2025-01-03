@@ -1,4 +1,4 @@
-import { getById, upsert } from '@adapters/secondary/database-adapter';
+import { getById, query, upsert } from '@adapters/secondary/database-adapter';
 import {
   getEpics,
   getOAuthToken,
@@ -9,6 +9,7 @@ import { publishMessage } from '@adapters/secondary/queue-adapter';
 import { putObject } from '@adapters/secondary/s3-adapter';
 import { config } from '@config';
 import { Client } from '@dto/client';
+import { CustomField } from '@dto/custom-field';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
@@ -26,7 +27,7 @@ import { commentsReports } from '@shared/report-sections/comments-reports';
 import { createDependenciesRules } from '@shared/report-sections/dependencies';
 import { createIdentifiedRisksRules } from '@shared/report-sections/identified-risks';
 import { createKeyMilestonesRules } from '@shared/report-sections/key-milestones';
-import { createSentimentOutput } from '@shared/report-sections/sentiment';
+import { createSentimentOutput, createSentimentRules } from '@shared/report-sections/sentiment';
 import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
 import { sprintStatus } from '@shared/report-sections/sprint-status';
 import { reportTemplate } from '@shared/templates/report-template';
@@ -87,6 +88,20 @@ export async function queueProcessorUseCase(
       epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
       filteredEpicData = filterEpicData(epicData);
     }
+    const { items } = await query<CustomField>(
+      serviceTableName,
+      '#pk = :pk AND begins_with(#sk, :skPrefix)',
+      { ':pk': `CLIENT#${client.id}`, ':skPrefix': 'CUSTOMFIELD#' },
+      { '#pk': 'pk', '#sk': 'sk' },
+      undefined,
+      50,
+      undefined,
+      undefined,
+      true,
+      undefined,
+      true,
+    );
+    const customFields = items;
     if (
       [
         ContentTag.Risks,
@@ -94,6 +109,7 @@ export async function queueProcessorUseCase(
         ContentTag.Dependencies,
         ContentTag.Blockers,
         ContentTag.Sentiment,
+        ContentTag.RAG,
       ].some((tag: ContentTag) => tags.includes(tag))
     ) {
       sprintData = await getPreviousSprintIssues(
@@ -101,6 +117,7 @@ export async function queueProcessorUseCase(
         client,
         projectId,
         jiraUserId,
+        customFields.map((field) => field.id),
       );
       filteredIssueData = filterIssueData(sprintData.sprintIssues);
     }
@@ -146,11 +163,13 @@ export async function queueProcessorUseCase(
         case ContentTag.Blockers:
           sprintRules += createBlockersRules();
           break;
-        // case ContentTag.Sentiment:
-        //   sprintRules += createSentimentRules();
-        //   break;
         case ContentTag.Sentiment:
-          reportContentOutput = createSentimentOutput(filteredIssueData, 'customfield_10042');
+          sprintRules += createSentimentRules();
+          break;
+        case ContentTag.RAG:
+          const ragField = customFields.find((fields: CustomField) => fields.name === 'RAG')
+          console.log(JSON.stringify(filteredIssueData), `customfield_${ragField?.id}`)
+          reportContentOutput = createSentimentOutput(filteredIssueData, `customfield_${ragField?.id}`);
           break;
         default:
           reportContentOutput = '';

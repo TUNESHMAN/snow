@@ -4,7 +4,7 @@ exports[`custom-field-schema should throw an error if the client id is not in th
 
 exports[`custom-field-schema should throw an error if the created date is not in the correct format 1`] = `"[{"instancePath":"/created","schemaPath":"#/properties/created/format","keyword":"format","params":{"format":"date-time"},"message":"must match format \\"date-time\\""}]"`;
 
-exports[`custom-field-schema should throw an error if the id is not in the correct format 1`] = `"[{"instancePath":"/id","schemaPath":"#/properties/id/pattern","keyword":"pattern","params":{"pattern":"^customfield_[0-9a-fA-F]{5}$"},"message":"must match pattern \\"^customfield_[0-9a-fA-F]{5}$\\""}]"`;
+exports[`custom-field-schema should throw an error if the id is not in the correct format 1`] = `"[{"instancePath":"/id","schemaPath":"#/properties/id/type","keyword":"type","params":{"type":"integer"},"message":"must be integer"}]"`;
 
 exports[`custom-field-schema should throw an error if the name is not in the correct format 1`] = `"[{"instancePath":"/name","schemaPath":"#/properties/name/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
 
@@ -18,4 +18,4 @@ exports[`custom-field-schema should throw an error if the updated date is not in
 
 exports[`custom-field-schema should throw an error if the value strings are not in the correct format 1`] = `"[{"instancePath":"/values/0","schemaPath":"#/properties/values/items/type","keyword":"type","params":{"type":"string"},"message":"must be string"},{"instancePath":"/values/1","schemaPath":"#/properties/values/items/type","keyword":"type","params":{"type":"string"},"message":"must be string"}]"`;
 
-exports[`custom-field-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":9},"message":"must NOT have more than 9 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;
+exports[`custom-field-schema should throw an error if we have over posted properties 1`] = `"[{"instancePath":"","schemaPath":"#/maxProperties","keyword":"maxProperties","params":{"limit":10},"message":"must NOT have more than 10 properties"},{"instancePath":"","schemaPath":"#/additionalProperties","keyword":"additionalProperties","params":{"additionalProperty":"extraProp"},"message":"must NOT have additional properties"}]"`;

@@ -130,12 +130,13 @@ export async function processAddonStreamUseCase(
     }, options2);
 
     const createCustomField: CustomField = {
-      id: fieldId,
+      id: Number(fieldId.replace('customfield_', '')),
       pk: `CLIENT#${client.id}`,
       sk: `CUSTOMFIELD#${customField.name.toUpperCase().replace(/ /g, '_')}`,
       type: Entity.CustomField,
       name: customField.name,
       values: customField.values,
+      description: customField.description,
       clientId: client.id,
       created: createdDate,
       updated: createdDate,
@@ -147,7 +148,7 @@ export async function processAddonStreamUseCase(
       `custom field record created for id ${customField.name} for clientId ${createCustomField.clientId}`,
     );
 
-    upsert<CustomField>(createCustomField, serviceTableName, createCustomField.id);
+    upsert<CustomField>(createCustomField, serviceTableName, createCustomField.id.toString());
   }
 
   return createdClientRecord;
