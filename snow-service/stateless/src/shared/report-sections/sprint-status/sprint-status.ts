@@ -64,5 +64,6 @@ export const sprintStatus = async (
   const response = await invokeBedrockApi(statusPrompt);
 
   logger.debug(`response: ${response}`);
+  logger.info(`sanitizedData: ${sanitizedData}`);
   return response;
 };
