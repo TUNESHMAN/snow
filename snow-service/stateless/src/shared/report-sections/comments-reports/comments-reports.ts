@@ -39,10 +39,10 @@ export const commentsReports = async (
   issues: Record<string, any>,
   rules: string,
   roleName?: string,
-  communcationPreferences?: string[],
+  communicationPreferences?: string[],
 ): Promise<string> => {
   const sanitizedData = sanitizeJsonDataAsString(issues);
-  const builtPreferences = buildCommsPreferences(communcationPreferences);
+  const builtPreferences = buildCommsPreferences(communicationPreferences);
 
   const prompt = createCommentsReportsPrompt(
     sanitizedData,

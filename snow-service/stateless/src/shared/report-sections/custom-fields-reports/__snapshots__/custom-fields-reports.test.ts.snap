@@ -1,0 +1,31 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`custom-fields-reports create-prompt should create the correct prompt with missing optional values 1`] = `
+"
+        Human:
+        As a Jira user who likes their communication preferences to be concise paragraphs, 
+        from the data given below, process it to produce the desired output. The data is a JSON object consisting of total counts for different fields and a description of the data. 
+        Use the description and the users communication preferences to summarize the data, using the number of values for each field, using HTML <p> tags or <ul> depending on the users communication preferences. Do not output the content of the description field.
+        Only return the results without any explanations or preamble but do describe the variables being asked for
+
+        Data: { test: 123 }
+        Assistant:
+
+
+        "
+`;
+
+exports[`custom-fields-reports create-prompt should create the correct prompt with role and comms preferences set 1`] = `
+"
+        Human:
+        As a bullet points, concise who likes their communication preferences to be CTO, 
+        from the data given below, process it to produce the desired output. The data is a JSON object consisting of total counts for different fields and a description of the data. 
+        Use the description and the users communication preferences to summarize the data, using the number of values for each field, using HTML <p> tags or <ul> depending on the users communication preferences. Do not output the content of the description field.
+        Only return the results without any explanations or preamble but do describe the variables being asked for
+
+        Data: { test: 123 }
+        Assistant:
+
+
+        "
+`;

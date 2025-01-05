@@ -12,6 +12,7 @@ export enum ContentTag {
   SprintGoal = 'sprintGoal',
   RAG = 'RAG',
   SentimentV2 = 'sentimentV2',
+  CustomFields = 'CustomFields',
 }
 
 export type BaseRoleType = {
