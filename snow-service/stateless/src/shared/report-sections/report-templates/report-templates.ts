@@ -1,14 +1,17 @@
-import { CustomField } from "@dto/custom-field";
+import { CustomField } from '@dto/custom-field';
 
-export const createRAGOutput = (issues: any[] | undefined, ragField: string): string => {
+export const createRAGOutput = (
+  issues: any[] | undefined,
+  ragField: string,
+): string => {
   const totals: any = {
     Amber: 0,
     Green: 0,
-    Red: 0
-  }
+    Red: 0,
+  };
   for (const issue of issues ?? []) {
     if (issue.fields[ragField]) {
-      totals[issue.fields[ragField].value]++
+      totals[issue.fields[ragField].value]++;
     }
   }
   return `
@@ -22,15 +25,18 @@ export const createRAGOutput = (issues: any[] | undefined, ragField: string): st
   `;
 };
 
-export const createSentimentOutput = (issues: any[] | undefined, sentimentField: string): string => {
+export const createSentimentOutput = (
+  issues: any[] | undefined,
+  sentimentField: string,
+): string => {
   const totals: any = {
     Positive: 0,
     Negative: 0,
-    Neutral: 0
-  }
+    Neutral: 0,
+  };
   for (const issue of issues ?? []) {
     if (issue.fields[sentimentField]) {
-      totals[issue.fields[sentimentField].value]++
+      totals[issue.fields[sentimentField].value]++;
     }
   }
   return `
@@ -44,21 +50,34 @@ export const createSentimentOutput = (issues: any[] | undefined, sentimentField:
   `;
 };
 
-export const createCustomFieldsJSON = (issues: any[] | undefined, customFields: CustomField[]): string => {
+export const createCustomFieldsJSON = (
+  issues: any[] | undefined,
+  customFields: CustomField[],
+): string => {
   const customFieldsOutput: any = {};
   for (const issue of issues ?? []) {
     for (const customField of customFields) {
       if (issue.fields[`customfield_${customField.id}`]) {
         if (!customFieldsOutput[customField.name]) {
-          customFieldsOutput[customField.name] = { description: customField.description };
+          customFieldsOutput[customField.name] = {
+            description: customField.description,
+          };
         }
-        if (!customFieldsOutput[customField.name][issue.fields[`customfield_${customField.id}`].value]) {
-          customFieldsOutput[customField.name][issue.fields[`customfield_${customField.id}`].value] = 0;
+        if (
+          !customFieldsOutput[customField.name][
+            issue.fields[`customfield_${customField.id}`].value
+          ]
+        ) {
+          customFieldsOutput[customField.name][
+            issue.fields[`customfield_${customField.id}`].value
+          ] = 0;
         }
-        customFieldsOutput[customField.name][issue.fields[`customfield_${customField.id}`].value]++;
+        customFieldsOutput[customField.name][
+          issue.fields[`customfield_${customField.id}`].value
+        ]++;
       }
     }
   }
 
   return JSON.stringify(customFieldsOutput, null, 2);
-}
+};

@@ -1,6 +1,5 @@
 import { Entity } from '@dto/entity';
 
-
 export type BaseCustomField = {
   name: string;
   values: string[];
@@ -12,17 +11,14 @@ export type BaseCustomFields = BaseCustomField[];
 export const CustomFields: BaseCustomFields = [
   {
     name: 'RAG',
-    values: [
-      'Red', 'Amber', 'Green'
-    ],
-    description: "Risk status of the project using Red, Amber, Green"
+    values: ['Red', 'Amber', 'Green'],
+    description: 'Risk status of the project using Red, Amber, Green',
   },
   {
     name: 'SentimentV2',
-    values: [
-      'Positive', 'Negative', 'Neutral'
-    ],
-    description: "Team sentiment towards the project using Positive, Negative, Neutral"
+    values: ['Positive', 'Negative', 'Neutral'],
+    description:
+      'Team sentiment towards the project using Positive, Negative, Neutral',
   },
 ];
 
