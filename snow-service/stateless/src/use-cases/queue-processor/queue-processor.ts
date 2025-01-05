@@ -27,7 +27,8 @@ import { commentsReports } from '@shared/report-sections/comments-reports';
 import { createDependenciesRules } from '@shared/report-sections/dependencies';
 import { createIdentifiedRisksRules } from '@shared/report-sections/identified-risks';
 import { createKeyMilestonesRules } from '@shared/report-sections/key-milestones';
-import { createSentimentOutput, createSentimentRules } from '@shared/report-sections/sentiment';
+import { createRAGOutput, createSentimentOutput } from '@shared/report-sections/report-templates';
+import { createSentimentRules } from '@shared/report-sections/sentiment';
 import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
 import { sprintStatus } from '@shared/report-sections/sprint-status';
 import { reportTemplate } from '@shared/templates/report-template';
@@ -110,6 +111,7 @@ export async function queueProcessorUseCase(
         ContentTag.Blockers,
         ContentTag.Sentiment,
         ContentTag.RAG,
+        ContentTag.SentimentV2,
       ].some((tag: ContentTag) => tags.includes(tag))
     ) {
       sprintData = await getPreviousSprintIssues(
@@ -168,8 +170,11 @@ export async function queueProcessorUseCase(
           break;
         case ContentTag.RAG:
           const ragField = customFields.find((fields: CustomField) => fields.name === 'RAG')
-          console.log(JSON.stringify(filteredIssueData), `customfield_${ragField?.id}`)
-          reportContentOutput = createSentimentOutput(filteredIssueData, `customfield_${ragField?.id}`);
+          reportContentOutput = createRAGOutput(filteredIssueData, `customfield_${ragField?.id}`);
+          break;
+        case ContentTag.SentimentV2:
+          const sentimentField = customFields.find((fields: CustomField) => fields.name === 'SentimentV2')
+          reportContentOutput = createSentimentOutput(filteredIssueData, `customfield_${sentimentField?.id}`);
           break;
         default:
           reportContentOutput = '';
@@ -193,7 +198,10 @@ export async function queueProcessorUseCase(
         );
       }
     }
-    if (filteredIssueData) {
+    if (filteredIssueData && !(tags.length === 1 && [
+      ContentTag.RAG,
+      ContentTag.SentimentV2
+    ].some((tag: ContentTag) => tags.includes(tag)))) {
       try {
         reportFragments.push(
           await commentsReports(

@@ -11,6 +11,7 @@ export enum ContentTag {
   SprintStatus = 'sprintStatus',
   SprintGoal = 'sprintGoal',
   RAG = 'RAG',
+  SentimentV2 = 'sentimentV2',
 }
 
 export type BaseRoleType = {
