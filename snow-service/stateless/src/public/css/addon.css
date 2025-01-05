@@ -90,7 +90,7 @@
 }
 
 .ltn-icon-btn:focus {
-  outline: 2px solid #007bff;
+  outline: 2px solid #007BFF;
   outline-offset: 2px;
 }
 
@@ -204,7 +204,7 @@ td {
 }
 
 /* Reflow styling for small screens or high zoom */
-@media screen and (max-width: 1024px) {
+@media screen and (max-width: 800px) {
   .responsive-table thead {
     display: none;
   }
@@ -219,10 +219,8 @@ td {
 
   .responsive-table tbody tr td {
     display: flex;
-    justify-content: flex-start; 
-    flex-wrap: wrap; 
-    align-items: flex-start; 
-    text-align: left;
+    justify-content: space-between;
+    align-items: center;
     padding: 0.5rem 0;
   }
 
@@ -233,7 +231,6 @@ td {
     text-align: left;
     margin-right: 1rem;
     color: #333;
-    flex-basis: 100%;
   }
 
   .recipient-action-heading {
@@ -241,6 +238,7 @@ td {
   }
 
   .responsive-table tbody tr td:last-child {
-    text-align: left;
+    text-align: right;
   }
 }
+

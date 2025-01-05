@@ -38,97 +38,9 @@ global.AJS = {
         return this;
       }),
       tooltip: jest.fn(),
-      trigger: jest.fn(function () {
+      trigger: jest.fn(function (event) {
         return this;
       }),
-      attr: jest.fn(function (attrName, value) {
-        if (value !== undefined) {
-          this[attrName] = value;
-          return this;
-        }
-        return this[attrName];
-      }),
-      parent: jest.fn(function () {
-        return {
-          attr: jest.fn(function (attrName, value) {
-            if (value !== undefined) {
-              this[attrName] = value;
-              return this;
-            }
-            return this[attrName];
-          }),
-        };
-      }),
-      find: jest.fn((subSelector) => {
-        if (subSelector === '.select2-result-label') {
-          return {
-            each: jest.fn((callback) => {
-              // Simulate multiple elements being iterated over
-              const mockElements = [
-                {
-                  parent: jest.fn(() => ({
-                    attr: jest.fn(),
-                  })),
-                },
-                {
-                  parent: jest.fn(() => ({
-                    attr: jest.fn(),
-                  })),
-                },
-              ];
-              mockElements.forEach((el, index) => callback.call(el, index, el));
-            }),
-          };
-        }
-        return {};
-      }),
-      data: jest.fn(() => ({
-        container: {
-          attr: jest.fn(),
-        },
-        dropdown: {
-          find: jest.fn((subSelector) => {
-            if (subSelector === '.select2-results') {
-              return {
-                attr: jest.fn(function (attrName, value) {
-                  if (value !== undefined) {
-                    this[attrName] = value;
-                    return this;
-                  }
-                  return this[attrName];
-                }),
-                find: jest.fn(() => ({
-                  each: jest.fn((callback) => {
-                    const mockElements = [
-                      {
-                        parent: jest.fn(() => ({
-                          attr: jest.fn(),
-                        })),
-                      },
-                      {
-                        parent: jest.fn(() => ({
-                          attr: jest.fn(),
-                        })),
-                      },
-                    ];
-                    mockElements.forEach((el, index) =>
-                      callback.call(el, index, el),
-                    );
-                  }),
-                })),
-                length: 1,
-              };
-            }
-            if (subSelector === '.select2-input') {
-              return {
-                attr: jest.fn(),
-                length: 1,
-              };
-            }
-            return {};
-          }),
-        },
-      })),
     };
     return mockElement;
   }),
@@ -170,9 +82,7 @@ describe('Report Dialog', () => {
 
     expect(screen.getByText('User id is required')).toBeInTheDocument();
     expect(screen.getByText('Email subject is required')).toBeInTheDocument();
-    expect(
-      screen.getByText('Report Frequency is required'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Report Frequency is required')).toBeInTheDocument();
     expect(screen.getByText('Role type id is required')).toBeInTheDocument();
     expect(screen.getByText('Project ids is required')).toBeInTheDocument();
   });
