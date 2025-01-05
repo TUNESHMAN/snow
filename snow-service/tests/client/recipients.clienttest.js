@@ -1,29 +1,130 @@
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import Handlebars from 'handlebars';
-import {
-  openRecipientDialog
-} from '../../stateless/src/public/js/dialogs/recipients-dialog.js';
+import { openRecipientDialog } from '../../stateless/src/public/js/dialogs/recipients-dialog.js';
 
 if (typeof global !== 'undefined') {
   global.AP = global.AP || {};
 }
 
-(global).Handlebars = Handlebars;
+global.Handlebars = Handlebars;
 
 jest.mock('jquery', () => ({
   ajax: jest.fn(),
 }));
 
-(global).AJS = {
+global.AJS = {
   dialog2: jest.fn(() => ({
     show: jest.fn(),
     hide: jest.fn(),
   })),
-  $: jest.fn(() => ({
-    auiSelect2: jest.fn(),
-    on: jest.fn(),
-  })),
+  $: jest.fn((selector) => {
+    const mockElement = {
+      auiSelect2: jest.fn(),
+      on: jest.fn(),
+      val: jest.fn(function (value) {
+        if (value !== undefined) {
+          this.value = value;
+        } else {
+          return this.value;
+        }
+        return this;
+      }),
+      trigger: jest.fn(function () {
+        return this;
+      }),
+      attr: jest.fn(function (attrName, value) {
+        if (value !== undefined) {
+          this[attrName] = value;
+          return this;
+        }
+        return this[attrName];
+      }),
+      parent: jest.fn(function () {
+        return {
+          attr: jest.fn(function (attrName, value) {
+            if (value !== undefined) {
+              this[attrName] = value;
+              return this;
+            }
+            return this[attrName];
+          }),
+        };
+      }),
+      find: jest.fn((subSelector) => {
+        if (subSelector === '.select2-result-label') {
+          return {
+            each: jest.fn((callback) => {
+              // Simulate multiple elements being iterated over
+              const mockElements = [
+                {
+                  parent: jest.fn(() => ({
+                    attr: jest.fn(),
+                  })),
+                },
+                {
+                  parent: jest.fn(() => ({
+                    attr: jest.fn(),
+                  })),
+                },
+              ];
+              mockElements.forEach((el, index) => callback.call(el, index, el));
+            }),
+          };
+        }
+        return {};
+      }),
+      data: jest.fn(() => ({
+        container: {
+          attr: jest.fn(),
+        },
+        dropdown: {
+          find: jest.fn((subSelector) => {
+            if (subSelector === '.select2-results') {
+              return {
+                attr: jest.fn(function (attrName, value) {
+                  if (value !== undefined) {
+                    this[attrName] = value;
+                    return this;
+                  }
+                  return this[attrName];
+                }),
+                find: jest.fn(() => ({
+                  each: jest.fn((callback) => {
+                    const mockElements = [
+                      {
+                        parent: jest.fn(() => ({
+                          attr: jest.fn(),
+                        })),
+                      },
+                      {
+                        parent: jest.fn(() => ({
+                          attr: jest.fn(),
+                        })),
+                      },
+                    ];
+                    mockElements.forEach((el, index) =>
+                      callback.call(el, index, el),
+                    );
+                  }),
+                })),
+                length: 1,
+              };
+            }
+            if (subSelector === '.select2-input') {
+              return {
+                attr: jest.fn(),
+                length: 1,
+              };
+            }
+            return {};
+          }),
+        },
+      })),
+    };
+    return mockElement;
+  }),
+  flag: jest.fn(),
 };
 
 beforeEach(() => {
@@ -46,7 +147,7 @@ describe('Recipient Dialog', () => {
     openDialogButton.id = 'open-create-recipient-dialog';
     document.body.appendChild(openDialogButton);
 
-    const dialogSpy = jest.spyOn((global).AJS, 'dialog2');
+    const dialogSpy = jest.spyOn(global.AJS, 'dialog2');
 
     // Act
     openDialogButton.addEventListener('click', () => openRecipientDialog());
