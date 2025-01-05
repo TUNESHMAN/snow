@@ -1,3 +1,4 @@
+import { CustomField } from "@dto/custom-field";
 
 export const createRAGOutput = (issues: any[] | undefined, ragField: string): string => {
   const totals: any = {
@@ -42,3 +43,22 @@ export const createSentimentOutput = (issues: any[] | undefined, sentimentField:
 <p>Negative: ${totals.Negative} tasks where the team is experiencing dissatisfaction or frustration.</p>
   `;
 };
+
+export const createCustomFieldsJSON = (issues: any[] | undefined, customFields: CustomField[]): string => {
+  const customFieldsOutput: any = {};
+  for (const issue of issues ?? []) {
+    for (const customField of customFields) {
+      if (issue.fields[`customfield_${customField.id}`]) {
+        if (!customFieldsOutput[customField.name]) {
+          customFieldsOutput[customField.name] = { description: customField.description };
+        }
+        if (!customFieldsOutput[customField.name][issue.fields[`customfield_${customField.id}`].value]) {
+          customFieldsOutput[customField.name][issue.fields[`customfield_${customField.id}`].value] = 0;
+        }
+        customFieldsOutput[customField.name][issue.fields[`customfield_${customField.id}`].value]++;
+      }
+    }
+  }
+
+  return JSON.stringify(customFieldsOutput, null, 2);
+}

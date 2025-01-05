@@ -48,6 +48,7 @@ const roleFormHtml = `
                      <option value='sprintGoal'>Sprint Goal</option>
                      <option value='RAG'>RAG</option>
                      <option value='SentimentV2'>SentimentV2</option>
+                     <option value='CustomFields'>Custom Fields</option>
                   </select>
                </div>
             </div>

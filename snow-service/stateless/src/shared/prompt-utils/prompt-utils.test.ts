@@ -1,5 +1,6 @@
 import {
   buildCommsPreferences,
+  sanitizeJsonData,
   sanitizeJsonDataAsString,
 } from './prompt-utils';
 
@@ -45,6 +46,21 @@ describe('prompt-utils', () => {
 
       // act
       const result = sanitizeJsonDataAsString(data);
+
+      // assert
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('sanitizeJsonData', () => {
+    it('should create the correct output', () => {
+      // arrange
+      const data = `{ "validKey": 'validValue', "controlChars": 'hello\x00world\x1F!', "deleteChar": 'test\x7Fstring', }`;
+
+      const expected = `{ "validKey": 'validValue', "controlChars": 'helloworld!', "deleteChar": 'teststring', }`;
+
+      // act
+      const result = sanitizeJsonData(data);
 
       // assert
       expect(result).toEqual(expected);

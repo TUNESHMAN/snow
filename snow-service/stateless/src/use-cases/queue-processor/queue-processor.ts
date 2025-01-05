@@ -24,10 +24,11 @@ import { logger } from '@shared/index';
 import { createProjectStatusRules } from '@shared/report-sections';
 import { createBlockersRules } from '@shared/report-sections/blockers';
 import { commentsReports } from '@shared/report-sections/comments-reports';
+import { customFieldsReports } from '@shared/report-sections/custom-fields-reports';
 import { createDependenciesRules } from '@shared/report-sections/dependencies';
 import { createIdentifiedRisksRules } from '@shared/report-sections/identified-risks';
 import { createKeyMilestonesRules } from '@shared/report-sections/key-milestones';
-import { createRAGOutput, createSentimentOutput } from '@shared/report-sections/report-templates';
+import { createCustomFieldsJSON, createRAGOutput, createSentimentOutput } from '@shared/report-sections/report-templates';
 import { createSentimentRules } from '@shared/report-sections/sentiment';
 import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
 import { sprintStatus } from '@shared/report-sections/sprint-status';
@@ -79,6 +80,7 @@ export async function queueProcessorUseCase(
     let filteredEpicData;
     let sprintRules = '';
     let epicRules = '';
+    let customFieldRules = '';
     let sprintData: SprintDataResponse | undefined;
     let filteredIssueData;
     if (
@@ -112,6 +114,7 @@ export async function queueProcessorUseCase(
         ContentTag.Sentiment,
         ContentTag.RAG,
         ContentTag.SentimentV2,
+        ContentTag.CustomFields,
       ].some((tag: ContentTag) => tags.includes(tag))
     ) {
       sprintData = await getPreviousSprintIssues(
@@ -176,6 +179,9 @@ export async function queueProcessorUseCase(
           const sentimentField = customFields.find((fields: CustomField) => fields.name === 'SentimentV2')
           reportContentOutput = createSentimentOutput(filteredIssueData, `customfield_${sentimentField?.id}`);
           break;
+        case ContentTag.CustomFields:
+          customFieldRules = createCustomFieldsJSON(filteredIssueData, customFields);
+          break;
         default:
           reportContentOutput = '';
           break;
@@ -200,7 +206,8 @@ export async function queueProcessorUseCase(
     }
     if (filteredIssueData && !(tags.length === 1 && [
       ContentTag.RAG,
-      ContentTag.SentimentV2
+      ContentTag.SentimentV2,
+      ContentTag.CustomFields,
     ].some((tag: ContentTag) => tags.includes(tag)))) {
       try {
         reportFragments.push(
@@ -216,6 +223,11 @@ export async function queueProcessorUseCase(
           `error creating report from comments using Bedrock: ${error}`,
         );
       }
+    }
+
+    if (customFieldRules) {
+      reportFragments.push(await customFieldsReports(customFieldRules, role.name,
+        user.communicationPreferences));
     }
   }
 
