@@ -15,10 +15,8 @@ export const schema = {
     },
     sk: {
       type: 'string',
-      pattern:
-        '^CUSTOMFIELD#.*$',
-      description:
-        'Sort key in the format CUSTOMFIELDE#<customFieldName>',
+      pattern: '^CUSTOMFIELD#.*$',
+      description: 'Sort key in the format CUSTOMFIELDE#<customFieldName>',
     },
     name: {
       type: 'string',

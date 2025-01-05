@@ -1,11 +1,7 @@
 import { invokeBedrockApi } from '@adapters/secondary/bedrock-adapter';
 import { ActionPromptDto } from '@dto/action-prompt';
 import { ModelActors } from '@dto/report';
-import {
-  buildCommsPreferences,
-  logger,
-  sanitizeJsonData,
-} from '@shared';
+import { buildCommsPreferences, logger, sanitizeJsonData } from '@shared';
 
 export function createCustomFieldsReportsPrompt(
   sanitizedData: string,

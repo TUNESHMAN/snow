@@ -28,7 +28,11 @@ import { customFieldsReports } from '@shared/report-sections/custom-fields-repor
 import { createDependenciesRules } from '@shared/report-sections/dependencies';
 import { createIdentifiedRisksRules } from '@shared/report-sections/identified-risks';
 import { createKeyMilestonesRules } from '@shared/report-sections/key-milestones';
-import { createCustomFieldsJSON, createRAGOutput, createSentimentOutput } from '@shared/report-sections/report-templates';
+import {
+  createCustomFieldsJSON,
+  createRAGOutput,
+  createSentimentOutput,
+} from '@shared/report-sections/report-templates';
 import { createSentimentRules } from '@shared/report-sections/sentiment';
 import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
 import { sprintStatus } from '@shared/report-sections/sprint-status';
@@ -126,7 +130,7 @@ export async function queueProcessorUseCase(
       );
       filteredIssueData = filterIssueData(sprintData.sprintIssues);
     }
-    console.log('TAGS', tags)
+    console.log('TAGS', tags);
     for (const reportContent of tags) {
       let reportContentOutput = '';
       switch (reportContent) {
@@ -172,15 +176,28 @@ export async function queueProcessorUseCase(
           sprintRules += createSentimentRules();
           break;
         case ContentTag.RAG:
-          const ragField = customFields.find((fields: CustomField) => fields.name === 'RAG')
-          reportContentOutput = createRAGOutput(filteredIssueData, `customfield_${ragField?.id}`);
+          const ragField = customFields.find(
+            (fields: CustomField) => fields.name === 'RAG',
+          );
+          reportContentOutput = createRAGOutput(
+            filteredIssueData,
+            `customfield_${ragField?.id}`,
+          );
           break;
         case ContentTag.SentimentV2:
-          const sentimentField = customFields.find((fields: CustomField) => fields.name === 'SentimentV2')
-          reportContentOutput = createSentimentOutput(filteredIssueData, `customfield_${sentimentField?.id}`);
+          const sentimentField = customFields.find(
+            (fields: CustomField) => fields.name === 'SentimentV2',
+          );
+          reportContentOutput = createSentimentOutput(
+            filteredIssueData,
+            `customfield_${sentimentField?.id}`,
+          );
           break;
         case ContentTag.CustomFields:
-          customFieldRules = createCustomFieldsJSON(filteredIssueData, customFields);
+          customFieldRules = createCustomFieldsJSON(
+            filteredIssueData,
+            customFields,
+          );
           break;
         default:
           reportContentOutput = '';
@@ -204,11 +221,15 @@ export async function queueProcessorUseCase(
         );
       }
     }
-    if (filteredIssueData && !(tags.length === 1 && [
-      ContentTag.RAG,
-      ContentTag.SentimentV2,
-      ContentTag.CustomFields,
-    ].some((tag: ContentTag) => tags.includes(tag)))) {
+    if (
+      filteredIssueData &&
+      !(
+        tags.length === 1 &&
+        [ContentTag.RAG, ContentTag.SentimentV2, ContentTag.CustomFields].some(
+          (tag: ContentTag) => tags.includes(tag),
+        )
+      )
+    ) {
       try {
         reportFragments.push(
           await commentsReports(
@@ -226,8 +247,13 @@ export async function queueProcessorUseCase(
     }
 
     if (customFieldRules) {
-      reportFragments.push(await customFieldsReports(customFieldRules, role.name,
-        user.communicationPreferences));
+      reportFragments.push(
+        await customFieldsReports(
+          customFieldRules,
+          role.name,
+          user.communicationPreferences,
+        ),
+      );
     }
   }
 

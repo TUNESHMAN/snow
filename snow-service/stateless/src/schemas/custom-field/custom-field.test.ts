@@ -4,20 +4,16 @@ import { schemaValidator } from '@shared';
 import { schema } from './custom-field';
 
 let customField: CustomField = {
-  "id": 10046,
-  "description": "Risk status of the project using Red, Amber, Green",
-  "pk": "CLIENT#123e4567-e89b-12d3-a456-426614174000",
-  "sk": "CUSTOMFIELD#RAG",
-  "name": "RAG",
-  "clientId": "123e4567-e89b-12d3-a456-426614174000",
-  "created": "2023-10-01T10:00:00Z",
-  "updated": "2023-10-20T12:30:00Z",
-  "type": Entity.CustomField,
-  "values": [
-    "Red",
-    "AMber",
-    "Green"
-  ]
+  id: 10046,
+  description: 'Risk status of the project using Red, Amber, Green',
+  pk: 'CLIENT#123e4567-e89b-12d3-a456-426614174000',
+  sk: 'CUSTOMFIELD#RAG',
+  name: 'RAG',
+  clientId: '123e4567-e89b-12d3-a456-426614174000',
+  created: '2023-10-01T10:00:00Z',
+  updated: '2023-10-20T12:30:00Z',
+  type: Entity.CustomField,
+  values: ['Red', 'AMber', 'Green'],
 };
 
 describe('custom-field-schema', () => {

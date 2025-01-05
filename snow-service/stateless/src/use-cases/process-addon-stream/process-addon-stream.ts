@@ -1,5 +1,9 @@
 import { upsert } from '@adapters/secondary/database-adapter';
-import { axiosGet, axiosPost, getConnectToken } from '@adapters/secondary/jira-adapter';
+import {
+  axiosGet,
+  axiosPost,
+  getConnectToken,
+} from '@adapters/secondary/jira-adapter';
 import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
 import { AddonSettings } from '@dto/addon-settings';
@@ -89,45 +93,70 @@ export async function processAddonStreamUseCase(
 
   await Promise.all(rolePromises);
 
-
   logger.debug(`all base roles created successfully for clientId ${client.id}`);
 
-  const connectTokenCreate = await getConnectToken('POST', 'rest/api/3/field', createdClientRecord);
+  const connectTokenCreate = await getConnectToken(
+    'POST',
+    'rest/api/3/field',
+    createdClientRecord,
+  );
 
   for (const customField of CustomFields) {
     const options = {
       headers: {
         Authorization: `JWT ${connectTokenCreate}`,
-      }
+      },
     };
 
-    const response = await axiosPost(createdClientRecord.baseUrl, 'rest/api/3/field', {
-      name: customField.name,
-      type: "com.atlassian.jira.plugin.system.customfieldtypes:select"
-    }, options);
-    const fieldId = response.id
+    const response = await axiosPost(
+      createdClientRecord.baseUrl,
+      'rest/api/3/field',
+      {
+        name: customField.name,
+        type: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
+      },
+      options,
+    );
+    const fieldId = response.id;
 
-    const connectTokenGet = await getConnectToken('GET', `rest/api/3/field/${fieldId}/contexts`, createdClientRecord);
+    const connectTokenGet = await getConnectToken(
+      'GET',
+      `rest/api/3/field/${fieldId}/contexts`,
+      createdClientRecord,
+    );
     const optionsGet = {
       headers: {
         Authorization: `JWT ${connectTokenGet}`,
-      }
+      },
     };
-    const contextResponse = await axiosGet(createdClientRecord.baseUrl, `rest/api/3/field/${fieldId}/contexts`, optionsGet);
-    const contextId = contextResponse.values[0].id
+    const contextResponse = await axiosGet(
+      createdClientRecord.baseUrl,
+      `rest/api/3/field/${fieldId}/contexts`,
+      optionsGet,
+    );
+    const contextId = contextResponse.values[0].id;
 
-    const connectTokenUpdate = await getConnectToken('POST', `rest/api/3/field/${fieldId}/context/${contextId}/option`, client);
+    const connectTokenUpdate = await getConnectToken(
+      'POST',
+      `rest/api/3/field/${fieldId}/context/${contextId}/option`,
+      client,
+    );
 
     const options2 = {
       headers: {
-        Authorization: `JWT ${connectTokenUpdate}`
+        Authorization: `JWT ${connectTokenUpdate}`,
       },
     };
     const values = customField.values.map((value) => ({ value }));
 
-    await axiosPost(client.baseUrl, `rest/api/3/field/${fieldId}/context/${contextId}/option`, {
-      options: values
-    }, options2);
+    await axiosPost(
+      client.baseUrl,
+      `rest/api/3/field/${fieldId}/context/${contextId}/option`,
+      {
+        options: values,
+      },
+      options2,
+    );
 
     const createCustomField: CustomField = {
       id: Number(fieldId.replace('customfield_', '')),
@@ -148,7 +177,11 @@ export async function processAddonStreamUseCase(
       `custom field record created for id ${customField.name} for clientId ${createCustomField.clientId}`,
     );
 
-    upsert<CustomField>(createCustomField, serviceTableName, createCustomField.id.toString());
+    upsert<CustomField>(
+      createCustomField,
+      serviceTableName,
+      createCustomField.id.toString(),
+    );
   }
 
   return createdClientRecord;
