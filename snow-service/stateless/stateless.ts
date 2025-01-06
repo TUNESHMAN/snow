@@ -11,6 +11,7 @@ import * as lambdaEventSources from 'aws-cdk-lib/aws-lambda-event-sources';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as scheduler from 'aws-cdk-lib/aws-scheduler';
 import * as sns from 'aws-cdk-lib/aws-sns';
+import * as snsSubs from 'aws-cdk-lib/aws-sns-subscriptions';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import * as path from 'path';
@@ -41,6 +42,7 @@ export interface SnowStatelessStackProps extends CustomStackProps {
     };
     email: {
       fromEmailAddress: string;
+      engineeringTeamEmailGroup: string;
     };
     atlassianAuthorizationUrl: string;
     dashboardName: string;
@@ -84,7 +86,7 @@ export class SnowStatelessStack extends CustomStack {
     const {
       shared: {
         stage,
-        email: { fromEmailAddress },
+        email: { fromEmailAddress, engineeringTeamEmailGroup },
         atlassianAuthorizationUrl,
         createDashboard,
       },
@@ -242,6 +244,10 @@ export class SnowStatelessStack extends CustomStack {
       topicName: `${stage}-snow-service-error-alarm-topic`,
     });
 
+    snowServiceTopic.addSubscription(
+      new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+    );
+
     const snowServiceLambdaApplication = new codeDeploy.LambdaApplication(
       this,
       'SnowServiceApplication',
@@ -359,6 +365,10 @@ export class SnowStatelessStack extends CustomStack {
         displayName: `${stage} Stream Processor Error Alarm Topic`,
         topicName: `${stage}-snow-stream-processor-error-alarm-topic`,
       },
+    );
+
+    streamProcessorTopic.addSubscription(
+      new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
     );
 
     const streamProcessorLambdaApplication = new codeDeploy.LambdaApplication(
@@ -598,6 +608,10 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
+    queueProcessorTopic.addSubscription(
+      new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+    );
+
     const queueProcessorLambdaApplication = new codeDeploy.LambdaApplication(
       this,
       'QueueProcessorApplication',
@@ -688,6 +702,10 @@ export class SnowStatelessStack extends CustomStack {
         displayName: `${stage} Email Processor Error Alarm Topic`,
         topicName: `${stage}-snow-email-processor-error-alarm-topic`,
       },
+    );
+
+    emailProcessorTopic.addSubscription(
+      new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
     );
 
     const emailProcessorLambdaApplication = new codeDeploy.LambdaApplication(
