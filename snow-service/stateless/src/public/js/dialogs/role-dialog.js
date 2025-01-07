@@ -30,11 +30,11 @@ const roleFormHtml = `
             </div>
             <div class='aui-item'>
                <div class='field-group'>
-                  <label for='roleContent'>
-                  Content
-                  <span class='aui-icon icon-required'>
-                  required
-                  </span>
+                  <label for='roleContent' id='roleContentLabel'>
+                    Content
+                    <span class='aui-icon icon-required'>
+                      required
+                    </span>
                   </label>
                   <select id='roleContent' name='roleContent' multiple required aria-required="true">
                      <option value='status'>Status</option>
@@ -49,6 +49,7 @@ const roleFormHtml = `
                      <option value='RAG'>RAG</option>
                      <option value='SentimentV2'>SentimentV2</option>
                      <option value='CustomFields'>Custom Fields</option>
+
                   </select>
                </div>
             </div>
@@ -387,6 +388,7 @@ export function openRoleDialog(roleData = null) {
 
   const resultsList = AJS.$('.select2-results'); // Select the container for the dropdown options
   resultsList.attr('role', 'listbox'); // Add role="listbox" to the dropdown container
+  resultsList.attr('aria-labelledby', 'roleContentLabel');
 
   // Ensure each result item is wrapped in a proper structure
   resultsList.find('.select2-result-label').each(function () {
