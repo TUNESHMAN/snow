@@ -84,6 +84,10 @@ export class SnowStatelessStack extends CustomStack {
     const {
       shared: {
         stage,
+        logging: {
+          logLevel,
+          logEvent
+        },
         email: { fromEmailAddress },
         atlassianAuthorizationUrl,
         createDashboard,
@@ -115,8 +119,8 @@ export class SnowStatelessStack extends CustomStack {
     const metricNamespace = `SnowService-${stage}`;
 
     const lambdaConfig = {
-      LOG_LEVEL: 'DEBUG',
-      POWERTOOLS_LOGGER_LOG_EVENT: 'true',
+      LOG_LEVEL: logLevel,
+      POWERTOOLS_LOGGER_LOG_EVENT: logEvent,
       POWERTOOLS_LOGGER_SAMPLE_RATE: '1',
       POWERTOOLS_TRACE_ENABLED: 'enabled',
       POWERTOOLS_TRACER_CAPTURE_HTTPS_REQUESTS: 'true',

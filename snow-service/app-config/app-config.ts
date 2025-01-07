@@ -83,7 +83,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         shared: {
           logging: {
             logLevel: 'DEBUG',
-            logEvent: 'true',
+            logEvent: 'false',
           },
           serviceName: `snow-service-${Stage.staging}`,
           metricNamespace: `snow-${Stage.staging}`,
@@ -121,7 +121,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         shared: {
           logging: {
             logLevel: 'INFO',
-            logEvent: 'true',
+            logEvent: 'false',
           },
           serviceName: `snow-service-${Stage.prod}`,
           metricNamespace: `snow-${Stage.prod}`,

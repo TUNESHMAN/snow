@@ -36,12 +36,12 @@ export const invokeBedrockApi = async ({
 
   const params = new ConverseCommand(input);
 
-  logger.debug(`converse params: ${{ params }}`);
+  logger.debug(`converse params: ${JSON.stringify(params)}`);
 
   try {
     const response = await client.send(params);
 
-    logger.debug(`converse response: ${{ response }}`);
+    logger.debug(`converse response: ${JSON.stringify(response)}`);
 
     if (!Array.isArray(response?.output?.message?.content))
       throw new Error('no response returned from model');
