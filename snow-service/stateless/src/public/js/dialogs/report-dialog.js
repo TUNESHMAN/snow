@@ -18,7 +18,7 @@ const reportFormHTML = `
         <form id='reportform' class='aui top-label' novalidate>
           <fieldset>
             <div class='field-group'>
-              <label for='userId' id='userIdLabel'>
+              <label for='userId'>
                 Recipient
                 <span class='aui-icon icon-required'>
                   required
@@ -47,7 +47,7 @@ const reportFormHTML = `
             <div class='aui-group aui-group-split'>
               <div class='aui-item ltn-align-left'>
                 <div class='field-group'>
-                  <label for='reminderDateCron' id='reminderDateCronLabel'>
+                  <label for='reminderDateCron'>
                     Report Frequency
                     <span class='aui-icon icon-required'>
                       required
@@ -65,7 +65,7 @@ const reportFormHTML = `
               </div>
               <div class='aui-item' id='report-frequency-date-container' style='display:none'>
                 <div class='field-group'>
-                  <label for='reminderDate' id='reminderDateLabel'>
+                  <label for='reminderDate'>
                     Report Date
                     <span class='aui-icon icon-required'>
                       required
@@ -89,7 +89,7 @@ const reportFormHTML = `
             <div class='aui-group aui-group-split'>
               <div class='aui-item'>
                 <div class='field-group'>
-                  <label for='roleTypeId' id='roleTypeIdLabel'>
+                  <label for='roleTypeId'>
                     Role
                     <span class='aui-icon icon-required'>
                       required
@@ -100,7 +100,7 @@ const reportFormHTML = `
               </div>
               <div class='aui-item'>
                 <div class='field-group'>
-                  <label for='projectIds' id="projectIdsLabel">
+                  <label for='projectIds'>
                     Projects
                     <span class='aui-icon icon-required'>
                       required
@@ -270,7 +270,7 @@ async function fetchData(apiUrl, token) {
  */
 
 function initializeAndFixSelect2(elementId) {
-  const selectElement = AJS.$(`#${elementId}`);
+  const selectElement = AJS.$(elementId);
   selectElement.auiSelect2();
 
   // Add aria-required to the container
@@ -285,7 +285,6 @@ function initializeAndFixSelect2(elementId) {
 
     if (resultsList.length) {
       resultsList.attr('role', 'listbox');
-      resultsList.attr('aria-labelledby', `${elementId}Label`);
 
       // Ensure each result item is wrapped in a proper structure
       resultsList.find('.select2-result-label').each(function () {
@@ -365,15 +364,15 @@ export function openReportDialog(reportData = null, makeCopy = false) {
   }
 
   // Initialize the AUI selects - using the initialiseAndFixSelect2 for accessiblity issues
-  const userIdSelect = initializeAndFixSelect2('userId');
+  const userIdSelect = initializeAndFixSelect2('#userId');
   recipientOptions.forEach((option) => userIdSelect.append(option));
   userIdSelect.val('');
 
-  const projectIdsSelect = initializeAndFixSelect2('projectIds');
+  const projectIdsSelect = initializeAndFixSelect2('#projectIds');
   projectOptions.forEach((option) => projectIdsSelect.append(option));
   projectIdsSelect.val([]);
 
-  const reminderDateCronSelect = initializeAndFixSelect2('reminderDateCron');
+  const reminderDateCronSelect = initializeAndFixSelect2('#reminderDateCron');
   reminderDateCronSelect.on('change', function (e) {
     const selectedOption = e.target.value;
 
@@ -398,8 +397,9 @@ export function openReportDialog(reportData = null, makeCopy = false) {
         break;
     }
   });
+  reminderDateCronSelect.val('');
 
-  const roleTypeIdSelect = initializeAndFixSelect2('roleTypeId');
+  const roleTypeIdSelect = initializeAndFixSelect2('#roleTypeId');
   roleOptions.forEach((option) => roleTypeIdSelect.append(option));
   roleTypeIdSelect.val('');
 

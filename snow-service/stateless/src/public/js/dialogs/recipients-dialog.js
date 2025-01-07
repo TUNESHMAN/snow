@@ -12,7 +12,7 @@ const recipientFormHTML = `
         <form style="width:100%" id='recipientform' class='aui top-label' novalidate>
           <fieldset>
             <div class='field-group'>
-              <label for='jiraUserId' id="jiraUserIdLabel">
+              <label for='jiraUserId'>
                User ID
                 <span class='aui-icon icon-required'>
                   required
@@ -22,7 +22,7 @@ const recipientFormHTML = `
               type='text' id='jiraUserId' name='jiraUserId' required aria-required="true" {{#if editMode}}readonly{{/if}}></input>
             </div>
             <div class='field-group'>
-              <label for='email' id="emailLabel">
+              <label for='email'>
                 Email
                 <span class='aui-icon icon-required'>
                   required
@@ -41,7 +41,7 @@ const recipientFormHTML = `
             </div>
 
             <div class='field-group'>
-              <label for='firstName' id="firstNameLabel">
+              <label for='firstName'>
                 First Name
                 <span class='aui-icon icon-required'>
                   required
@@ -60,7 +60,7 @@ const recipientFormHTML = `
             </div>
 
             <div class='field-group'>
-              <label for='surname' id="surnameLabel">
+              <label for='surname'>
                 Surname
                 <span class='aui-icon icon-required'>
                   required
@@ -79,7 +79,7 @@ const recipientFormHTML = `
             </div>
 
             <div class="field-group">
-              <label for="communicationPreferences" id="communicationPreferencesLabel">
+              <label for="communicationPreferences">
                 Communication Preferences
                 <span class='aui-icon icon-required'>
                   required
@@ -268,17 +268,17 @@ export function openRecipientDialog(recipientData = null) {
 
   const dialogTemplateProps = recipientData
     ? {
-        title: 'Edit Recipient',
-        buttonLabel: 'Update Recipient',
-        editMode: true,
-        recipientId: recipientData.id,
-        deleteLabel: 'Delete Recipient',
-      }
+      title: 'Edit Recipient',
+      buttonLabel: 'Update Recipient',
+      editMode: true,
+      recipientId: recipientData.id,
+      deleteLabel: 'Delete Recipient',
+    }
     : {
-        title: 'Create Recipient',
-        buttonLabel: 'Submit Recipient',
-        editMode: false,
-      };
+      title: 'Create Recipient',
+      buttonLabel: 'Submit Recipient',
+      editMode: false,
+    };
 
   const dialogHtml = dialogTemplate(dialogTemplateProps);
   document.body.insertAdjacentHTML('beforeend', dialogHtml);
@@ -318,7 +318,6 @@ export function openRecipientDialog(recipientData = null) {
 
   const resultsList = AJS.$('.select2-results'); // Select the container for the dropdown options
   resultsList.attr('role', 'listbox'); // Add role="listbox" to the dropdown container
-  resultsList.attr('aria-labelledby', 'communicationPreferencesLabel');
 
   // Ensure each result item is wrapped in a proper structure
   resultsList.find('.select2-result-label').each(function () {
