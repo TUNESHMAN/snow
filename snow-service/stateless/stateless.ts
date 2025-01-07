@@ -84,10 +84,7 @@ export class SnowStatelessStack extends CustomStack {
     const {
       shared: {
         stage,
-        logging: {
-          logLevel,
-          logEvent
-        },
+        logging: { logLevel, logEvent },
         email: { fromEmailAddress },
         atlassianAuthorizationUrl,
         createDashboard,
