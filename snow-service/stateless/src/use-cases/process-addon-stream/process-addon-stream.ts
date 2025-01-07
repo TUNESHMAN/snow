@@ -1,8 +1,6 @@
 import { upsert } from '@adapters/secondary/database-adapter';
 import {
-  axiosGet,
-  axiosPost,
-  getConnectToken,
+  createCustomFieldAndOptions
 } from '@adapters/secondary/jira-adapter';
 import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
@@ -95,70 +93,10 @@ export async function processAddonStreamUseCase(
 
   logger.debug(`all base roles created successfully for clientId ${client.id}`);
 
-  const connectTokenCreate = await getConnectToken(
-    'POST',
-    'rest/api/3/field',
-    createdClientRecord,
-  );
-
   for (const customField of CustomFields) {
-    const options = {
-      headers: {
-        Authorization: `JWT ${connectTokenCreate}`,
-      },
-    };
+    const fieldId = await createCustomFieldAndOptions(createdClientRecord, customField, client);
 
-    const response = await axiosPost(
-      createdClientRecord.baseUrl,
-      'rest/api/3/field',
-      {
-        name: customField.name,
-        type: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
-      },
-      options,
-    );
-    const fieldId = response.id;
-
-    const connectTokenGet = await getConnectToken(
-      'GET',
-      `rest/api/3/field/${fieldId}/contexts`,
-      createdClientRecord,
-    );
-    const optionsGet = {
-      headers: {
-        Authorization: `JWT ${connectTokenGet}`,
-      },
-    };
-    const contextResponse = await axiosGet(
-      createdClientRecord.baseUrl,
-      `rest/api/3/field/${fieldId}/contexts`,
-      optionsGet,
-    );
-    const contextId = contextResponse.values[0].id;
-
-    const connectTokenUpdate = await getConnectToken(
-      'POST',
-      `rest/api/3/field/${fieldId}/context/${contextId}/option`,
-      client,
-    );
-
-    const options2 = {
-      headers: {
-        Authorization: `JWT ${connectTokenUpdate}`,
-      },
-    };
-    const values = customField.values.map((value) => ({ value }));
-
-    await axiosPost(
-      client.baseUrl,
-      `rest/api/3/field/${fieldId}/context/${contextId}/option`,
-      {
-        options: values,
-      },
-      options2,
-    );
-
-    const createCustomField: CustomField = {
+    const createCustomFieldRecord: CustomField = {
       id: Number(fieldId.replace('customfield_', '')),
       pk: `CLIENT#${client.id}`,
       sk: `CUSTOMFIELD#${customField.name.toUpperCase().replace(/ /g, '_')}`,
@@ -171,18 +109,20 @@ export async function processAddonStreamUseCase(
       updated: createdDate,
     };
 
-    schemaValidator(customFieldSchema, createCustomField);
+    schemaValidator(customFieldSchema, createCustomFieldRecord);
 
     logger.info(
-      `custom field record created for id ${customField.name} for clientId ${createCustomField.clientId}`,
+      `custom field record created for id ${customField.name} for clientId ${createCustomFieldRecord.clientId}`,
     );
 
     upsert<CustomField>(
-      createCustomField,
+      createCustomFieldRecord,
       serviceTableName,
-      createCustomField.id.toString(),
+      createCustomFieldRecord.id.toString(),
     );
   }
 
   return createdClientRecord;
 }
+
+

@@ -130,7 +130,7 @@ export async function queueProcessorUseCase(
       );
       filteredIssueData = filterIssueData(sprintData.sprintIssues);
     }
-    console.log('TAGS', tags);
+
     for (const reportContent of tags) {
       let reportContentOutput = '';
       switch (reportContent) {

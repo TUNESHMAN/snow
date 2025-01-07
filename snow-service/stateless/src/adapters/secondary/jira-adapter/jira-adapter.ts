@@ -1,5 +1,6 @@
 import { config } from '@config';
 import { Client } from '@dto/client';
+import { BaseCustomField } from '@dto/custom-field';
 import { BoardsResponse, Epic, EpicsResponse, Issue, Sprint } from '@dto/jira';
 import { SprintDataResponse, SprintInformation } from '@dto/sprint';
 import { logger } from '@shared';
@@ -367,3 +368,86 @@ export const getPreviousSprintGoal = async (
     throw error;
   }
 };
+
+
+export const createCustomFieldAndOptions = async (createdClientRecord: Client, customField: BaseCustomField, client: Client) => {
+
+  const fieldId = await createCustomField(createdClientRecord, customField);
+
+  return await createCustomFieldOptions(fieldId, createdClientRecord, client, customField);
+}
+
+const createCustomField = async (createdClientRecord: Client, customField: BaseCustomField) => {
+  const connectTokenCreate = await getConnectToken(
+    'POST',
+    'rest/api/3/field',
+    createdClientRecord
+  );
+
+  const options = {
+    headers: {
+      Authorization: `JWT ${connectTokenCreate}`,
+    },
+  };
+
+  const response = await axiosPost(
+    createdClientRecord.baseUrl,
+    'rest/api/3/field',
+    {
+      name: customField.name,
+      type: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
+    },
+    options
+  );
+
+  return response.id;
+}
+const createCustomFieldOptions = async (fieldId: any, createdClientRecord: Client, client: Client, customField: BaseCustomField) => {
+  const contextId = await getCustomFieldContext(fieldId, createdClientRecord);
+
+  const connectTokenUpdate = await getConnectToken(
+    'POST',
+    `rest/api/3/field/${fieldId}/context/${contextId}/option`,
+    client
+  );
+
+  const optionsPost = {
+    headers: {
+      Authorization: `JWT ${connectTokenUpdate}`,
+    },
+  };
+  const values = customField.values.map((value) => ({ value }));
+
+  await axiosPost(
+    client.baseUrl,
+    `rest/api/3/field/${fieldId}/context/${contextId}/option`,
+    {
+      options: values,
+    },
+    optionsPost
+  );
+
+  return fieldId;
+}
+
+const getCustomFieldContext = async (fieldId: any, createdClientRecord: Client) => {
+  const connectTokenGet = await getConnectToken(
+    'GET',
+    `rest/api/3/field/${fieldId}/contexts`,
+    createdClientRecord
+  );
+  const optionsGet = {
+    headers: {
+      Authorization: `JWT ${connectTokenGet}`,
+    },
+  };
+  const contextResponse = await axiosGet(
+    createdClientRecord.baseUrl,
+    `rest/api/3/field/${fieldId}/contexts`,
+    optionsGet
+  );
+  const contextId = contextResponse.values[0].id;
+
+  return contextId;
+}
+
