@@ -116,7 +116,7 @@ export class SnowStatelessStack extends CustomStack {
     const metricNamespace = `SnowService-${stage}`;
 
     const lambdaConfig = {
-      LOG_LEVEL: logLevel,
+      POWERTOOLS_LOG_LEVEL: logLevel,
       POWERTOOLS_LOGGER_LOG_EVENT: logEvent,
       POWERTOOLS_LOGGER_SAMPLE_RATE: '1',
       POWERTOOLS_TRACE_ENABLED: 'enabled',
