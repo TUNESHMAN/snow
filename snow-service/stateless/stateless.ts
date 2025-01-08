@@ -118,7 +118,7 @@ export class SnowStatelessStack extends CustomStack {
     const lambdaConfig = {
       POWERTOOLS_LOG_LEVEL: logLevel,
       POWERTOOLS_LOGGER_LOG_EVENT: logEvent,
-      POWERTOOLS_LOGGER_SAMPLE_RATE: '1',
+      POWERTOOLS_LOGGER_SAMPLE_RATE: '0',
       POWERTOOLS_TRACE_ENABLED: 'enabled',
       POWERTOOLS_TRACER_CAPTURE_HTTPS_REQUESTS: 'true',
       POWERTOOLS_SERVICE_NAME: serviceName,
