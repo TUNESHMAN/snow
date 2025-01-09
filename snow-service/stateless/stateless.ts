@@ -42,7 +42,7 @@ export interface SnowStatelessStackProps extends CustomStackProps {
     };
     email: {
       fromEmailAddress: string;
-      engineeringTeamEmailGroup: string;
+      engineeringTeamEmailGroup?: string;
     };
     atlassianAuthorizationUrl: string;
     dashboardName: string;
@@ -244,9 +244,11 @@ export class SnowStatelessStack extends CustomStack {
       topicName: `${stage}-snow-service-error-alarm-topic`,
     });
 
-    snowServiceTopic.addSubscription(
-      new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
-    );
+    if (engineeringTeamEmailGroup !== undefined) {
+      snowServiceTopic.addSubscription(
+        new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+      );
+    }
 
     const snowServiceLambdaApplication = new codeDeploy.LambdaApplication(
       this,
@@ -367,10 +369,11 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
-    streamProcessorTopic.addSubscription(
-      new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
-    );
-
+    if (engineeringTeamEmailGroup !== undefined) {
+      streamProcessorTopic.addSubscription(
+        new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+      );
+    }
     const streamProcessorLambdaApplication = new codeDeploy.LambdaApplication(
       this,
       'StreamProcessorApplication',
@@ -608,10 +611,11 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
-    queueProcessorTopic.addSubscription(
-      new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
-    );
-
+    if (engineeringTeamEmailGroup !== undefined) {
+      queueProcessorTopic.addSubscription(
+        new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+      );
+    }
     const queueProcessorLambdaApplication = new codeDeploy.LambdaApplication(
       this,
       'QueueProcessorApplication',
@@ -704,9 +708,11 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
-    emailProcessorTopic.addSubscription(
-      new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
-    );
+    if (engineeringTeamEmailGroup !== undefined) {
+      emailProcessorTopic.addSubscription(
+        new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+      );
+    }
 
     const emailProcessorLambdaApplication = new codeDeploy.LambdaApplication(
       this,
