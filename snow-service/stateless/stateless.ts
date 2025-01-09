@@ -89,6 +89,7 @@ export class SnowStatelessStack extends CustomStack {
         email: { fromEmailAddress, engineeringTeamEmailGroup },
         atlassianAuthorizationUrl,
         createDashboard,
+        metricNamespace,
       },
       stateful: { addonTableName, forgeTableName, installationTableName },
       stateless: {
@@ -114,7 +115,6 @@ export class SnowStatelessStack extends CustomStack {
     };
 
     const serviceName = `SnowService-${stage}`;
-    const metricNamespace = `SnowService-${stage}`;
 
     const lambdaConfig = {
       LOG_LEVEL: 'DEBUG',
