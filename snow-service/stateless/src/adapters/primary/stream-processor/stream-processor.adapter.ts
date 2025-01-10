@@ -22,7 +22,9 @@ enum Action {
   Delete = 'delete',
 }
 
-const processStreamRecord = async (record: DynamoDBRecord): Promise<void> => {
+const processStreamRecord = async (
+  record: DynamoDBRecord,
+): Promise<Report | void> => {
   const { dynamodb, eventName } = record;
 
   if (!dynamodb || !dynamodb.Keys || !eventName) return;
@@ -41,21 +43,19 @@ const processStreamRecord = async (record: DynamoDBRecord): Promise<void> => {
   const streamRecord = (NewImage || OldImage) as StreamRecord;
   const report = unmarshall(streamRecord) as Report;
 
-  switch (eventName) {
-    case 'INSERT':
-      await processStreamUseCase(report, Action.Create);
-      metrics.addMetric('CreateScheduledReportSuccess', MetricUnit.Count, 1);
-      break;
-    case 'MODIFY':
-      await processStreamUseCase(report, Action.Update);
-      metrics.addMetric('UpdateScheduledReportSuccess', MetricUnit.Count, 1);
-      break;
-    case 'REMOVE':
-      await processStreamUseCase(report, Action.Delete);
-      metrics.addMetric('DeleteScheduledReportSuccess', MetricUnit.Count, 1);
-      break;
-    default:
-      logger.warn(`Unhandled eventName: ${eventName}`);
+  try {
+    switch (eventName) {
+      case 'INSERT':
+        return await processStreamUseCase(report, Action.Create);
+      case 'MODIFY':
+        return await processStreamUseCase(report, Action.Update);
+      case 'REMOVE':
+        return await processStreamUseCase(report, Action.Delete);
+      default:
+        logger.warn(`Unhandled eventName: ${eventName}`);
+    }
+  } catch (error) {
+    throw error;
   }
 };
 
@@ -63,12 +63,22 @@ export const processStreamAdapter = async (
   event: DynamoDBStreamEvent,
 ): Promise<void> => {
   try {
-    await Promise.all(event.Records.map(processStreamRecord));
+    const results = await Promise.allSettled(
+      event.Records.map(processStreamRecord),
+    );
+    results.forEach((result) => {
+      if (result.status === 'fulfilled') {
+        metrics.addMetric('ProcessStreamSuccess', MetricUnit.Count, 1);
+      } else if (result.status === 'rejected') {
+        logger.error(`QueueProcessor failed: ${result.reason}`);
+        metrics.addMetric('ProcessStreamError', MetricUnit.Count, 1);
+      }
+    });
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
     logger.error(errorMessage);
-    metrics.addMetric('ProcessStreamError', MetricUnit.Count, 1);
+    metrics.addMetric('ProcessStreamError', MetricUnit.Count, 1); // < No metric called ProcessStreamError I
     throw error;
   }
 };
