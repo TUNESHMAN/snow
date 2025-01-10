@@ -15,7 +15,7 @@ export interface EnvironmentConfig {
     };
     email: {
       fromEmailAddress: string;
-      engineeringTeamEmailGroup?: string;
+      engineeringTeamEmailGroup: string;
     };
     atlassianAuthorizationUrl: string;
     dataPath?: string;
@@ -212,6 +212,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: stage,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',

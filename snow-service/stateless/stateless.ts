@@ -42,7 +42,7 @@ export interface SnowStatelessStackProps extends CustomStackProps {
     };
     email: {
       fromEmailAddress: string;
-      engineeringTeamEmailGroup?: string;
+      engineeringTeamEmailGroup: string;
     };
     atlassianAuthorizationUrl: string;
     dashboardName: string;
@@ -244,7 +244,12 @@ export class SnowStatelessStack extends CustomStack {
       topicName: `${stage}-snow-service-error-alarm-topic`,
     });
 
-    if (engineeringTeamEmailGroup !== undefined) {
+    if (
+      stage === Stage.develop ||
+      stage === Stage.test ||
+      stage === Stage.staging ||
+      stage === Stage.prod
+    ) {
       snowServiceTopic.addSubscription(
         new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
       );
@@ -369,7 +374,12 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
-    if (engineeringTeamEmailGroup !== undefined) {
+    if (
+      stage === Stage.develop ||
+      stage === Stage.test ||
+      stage === Stage.staging ||
+      stage === Stage.prod
+    ) {
       streamProcessorTopic.addSubscription(
         new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
       );
@@ -419,12 +429,12 @@ export class SnowStatelessStack extends CustomStack {
       alarmEnabled: true,
       snsTopic: streamProcessorTopic,
       createWidget: true,
-      metricName: 'SnowStreamProcessor',
+      metricName: 'Process',
       namespace: metricNamespace,
-      metricErrorName: 'CreateScheduledReportError',
-      metricErrorNameTitle: 'Create Scheduled Report Errors',
-      metricSuccessName: 'CreateScheduledReportSuccess',
-      metricSuccessNameTitle: 'Create Scheduled Report Success',
+      metricErrorName: 'ProcessStreamError',
+      metricErrorNameTitle: 'Stream Process Errors',
+      metricSuccessName: 'ProcessStreamSuccess',
+      metricSuccessNameTitle: 'Stream Process Success',
       serviceName: lambdaConfig.POWERTOOLS_SERVICE_NAME,
       region: cdk.Stack.of(this).region,
       initialPolicy: [
@@ -611,7 +621,12 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
-    if (engineeringTeamEmailGroup !== undefined) {
+    if (
+      stage === Stage.develop ||
+      stage === Stage.test ||
+      stage === Stage.staging ||
+      stage === Stage.prod
+    ) {
       queueProcessorTopic.addSubscription(
         new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
       );
@@ -708,7 +723,12 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
-    if (engineeringTeamEmailGroup !== undefined) {
+    if (
+      stage === Stage.develop ||
+      stage === Stage.test ||
+      stage === Stage.staging ||
+      stage === Stage.prod
+    ) {
       emailProcessorTopic.addSubscription(
         new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
       );
