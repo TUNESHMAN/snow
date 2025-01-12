@@ -1,8 +1,0 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
-
-exports[`sentiment create-rules should create the correct rules 1`] = `
-"
-  <rule>Add an h3 heading of 'Team Sentiment' on a new line</rule>
-  <rule>Using all of the comments in the issue describe the team sentiment where possible</rule>
-  "
-`;
