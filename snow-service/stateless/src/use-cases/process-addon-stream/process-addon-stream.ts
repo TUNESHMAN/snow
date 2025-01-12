@@ -1,7 +1,5 @@
 import { upsert } from '@adapters/secondary/database-adapter';
-import {
-  createCustomFieldAndOptions
-} from '@adapters/secondary/jira-adapter';
+import { createCustomFieldAndOptions } from '@adapters/secondary/jira-adapter';
 import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
 import { AddonSettings } from '@dto/addon-settings';
@@ -94,7 +92,11 @@ export async function processAddonStreamUseCase(
   logger.debug(`all base roles created successfully for clientId ${client.id}`);
 
   for (const customField of CustomFields) {
-    const fieldId = await createCustomFieldAndOptions(createdClientRecord, customField, client);
+    const fieldId = await createCustomFieldAndOptions(
+      createdClientRecord,
+      customField,
+      client,
+    );
 
     const createCustomFieldRecord: CustomField = {
       id: Number(fieldId.replace('customfield_', '')),
@@ -124,5 +126,3 @@ export async function processAddonStreamUseCase(
 
   return createdClientRecord;
 }
-
-

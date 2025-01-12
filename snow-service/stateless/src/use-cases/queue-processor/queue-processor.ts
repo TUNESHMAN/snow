@@ -1,7 +1,7 @@
 import { getById, query, upsert } from '@adapters/secondary/database-adapter';
 import {
   getOAuthToken,
-  getPreviousSprintIssues
+  getPreviousSprintIssues,
 } from '@adapters/secondary/jira-adapter';
 import { publishMessage } from '@adapters/secondary/queue-adapter';
 import { putObject } from '@adapters/secondary/s3-adapter';
@@ -84,9 +84,7 @@ export async function queueProcessorUseCase(
     );
     const customFields = items;
     if (
-      [
-        ContentTag.CustomFields,
-      ].some((tag: ContentTag) => tags.includes(tag))
+      [ContentTag.CustomFields].some((tag: ContentTag) => tags.includes(tag))
     ) {
       sprintData = await getPreviousSprintIssues(
         oauthToken,

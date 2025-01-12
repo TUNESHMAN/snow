@@ -369,19 +369,29 @@ export const getPreviousSprintGoal = async (
   }
 };
 
-
-export const createCustomFieldAndOptions = async (createdClientRecord: Client, customField: BaseCustomField, client: Client) => {
-
+export const createCustomFieldAndOptions = async (
+  createdClientRecord: Client,
+  customField: BaseCustomField,
+  client: Client,
+) => {
   const fieldId = await createCustomField(createdClientRecord, customField);
 
-  return await createCustomFieldOptions(fieldId, createdClientRecord, client, customField);
-}
+  return await createCustomFieldOptions(
+    fieldId,
+    createdClientRecord,
+    client,
+    customField,
+  );
+};
 
-const createCustomField = async (createdClientRecord: Client, customField: BaseCustomField) => {
+const createCustomField = async (
+  createdClientRecord: Client,
+  customField: BaseCustomField,
+) => {
   const connectTokenCreate = await getConnectToken(
     'POST',
     'rest/api/3/field',
-    createdClientRecord
+    createdClientRecord,
   );
 
   const options = {
@@ -397,18 +407,23 @@ const createCustomField = async (createdClientRecord: Client, customField: BaseC
       name: customField.name,
       type: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
     },
-    options
+    options,
   );
 
   return response.id;
-}
-const createCustomFieldOptions = async (fieldId: any, createdClientRecord: Client, client: Client, customField: BaseCustomField) => {
+};
+const createCustomFieldOptions = async (
+  fieldId: any,
+  createdClientRecord: Client,
+  client: Client,
+  customField: BaseCustomField,
+) => {
   const contextId = await getCustomFieldContext(fieldId, createdClientRecord);
 
   const connectTokenUpdate = await getConnectToken(
     'POST',
     `rest/api/3/field/${fieldId}/context/${contextId}/option`,
-    client
+    client,
   );
 
   const optionsPost = {
@@ -424,17 +439,20 @@ const createCustomFieldOptions = async (fieldId: any, createdClientRecord: Clien
     {
       options: values,
     },
-    optionsPost
+    optionsPost,
   );
 
   return fieldId;
-}
+};
 
-const getCustomFieldContext = async (fieldId: any, createdClientRecord: Client) => {
+const getCustomFieldContext = async (
+  fieldId: any,
+  createdClientRecord: Client,
+) => {
   const connectTokenGet = await getConnectToken(
     'GET',
     `rest/api/3/field/${fieldId}/contexts`,
-    createdClientRecord
+    createdClientRecord,
   );
   const optionsGet = {
     headers: {
@@ -444,10 +462,9 @@ const getCustomFieldContext = async (fieldId: any, createdClientRecord: Client) 
   const contextResponse = await axiosGet(
     createdClientRecord.baseUrl,
     `rest/api/3/field/${fieldId}/contexts`,
-    optionsGet
+    optionsGet,
   );
   const contextId = contextResponse.values[0].id;
 
   return contextId;
-}
-
+};
