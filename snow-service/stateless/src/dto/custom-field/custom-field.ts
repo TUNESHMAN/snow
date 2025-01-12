@@ -12,13 +12,13 @@ export const CustomFields: BaseCustomFields = [
   {
     name: 'RAG',
     values: ['Red', 'Amber', 'Green'],
-    description: 'Risk status of the project using Red, Amber, Green',
+    description: 'This is the risk status of this individual issue in the project using Red, Amber, Green, and is used to specify the risk level of the issue',
   },
   {
     name: 'SentimentV2',
     values: ['Positive', 'Negative', 'Neutral'],
     description:
-      'Team sentiment towards the project using Positive, Negative, Neutral',
+      'This is the team sentiment towards this individual issue in the project using Positive, Negative, Neutral, and is used to specify how the team is feeling towards this issue',
   },
 ];
 

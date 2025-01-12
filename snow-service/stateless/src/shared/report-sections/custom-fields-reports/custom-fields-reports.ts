@@ -10,10 +10,23 @@ export function createCustomFieldsReportsPrompt(
 ): string {
   return `
         ${ModelActors.HUMAN}
-        As a ${roleName ? roleName : 'Jira user'} who likes their communication preferences to be ${builtPreferences ? builtPreferences : 'concise paragraphs'}, 
-        from the data given below, process it to produce the desired output. The data is a JSON object consisting of total counts for different fields and a description of the data. 
-        Use the description and the users communication preferences to summarize the data, using the number of values for each field, using HTML <p> tags or <ul> depending on the users communication preferences. Do not output the content of the description field.
-        Only return the results without any explanations or preamble but do describe the variables being asked for
+        As a user who likes their communication preferences to be ${builtPreferences ? builtPreferences : 'concise paragraphs'}, 
+        from the data given below, process it to produce the desired output. 
+        The data is a JSON object consisting of multiple fields types, for example RAG and SentimentV2, each being an object containing total counts for different fields and a description of the data. 
+        Use the description for each field type to summarize the count of data for each field type, using HTML <p> tags or <ul> depending on the users communication preferences. 
+        Do not output the content of the description field directly, but do use it to give a text summary of the count values.
+        Only return the results without any explanations or preamble but do describe the variables being asked for.
+        For example, if the data contains a field type "RAG" with a description "Red, Amber, Green status counts" and counts { "Red": 5, "Amber": 3, "Green": 7 }, 
+        you could summarize it as follows:
+        <p>RAG status counts:</p>
+        <ul>
+          <li>Red: 5</li>
+          <li>Amber: 3</li>
+          <li>Green: 7</li>
+        </ul>
+        <p>There are 5 issues that are Red, 3 issues that are Amber, and 7 issues that are Green. The project is in a below average state with over half the issues Amber or Red.</p>
+
+        But always use the users communication preferences of ${builtPreferences ? builtPreferences : 'concise paragraphs'} to determine how to output the data, the above could be the result of a user who prefers concise paragraphs with bullet points, but the output should be longer if the user prefers detailed paragraphs, and there would be no bullet points used if they are not asked for.
 
         Data: ${sanitizedData}
         ${ModelActors.ASSISTANT}
