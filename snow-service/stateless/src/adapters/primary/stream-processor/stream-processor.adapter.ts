@@ -70,7 +70,7 @@ export const processStreamAdapter = async (
       if (result.status === 'fulfilled') {
         metrics.addMetric('ProcessStreamSuccess', MetricUnit.Count, 1);
       } else if (result.status === 'rejected') {
-        logger.error(`QueueProcessor failed: ${result.reason}`);
+        logger.error(`StreamProcessor failed: ${result.reason}`);
         metrics.addMetric('ProcessStreamError', MetricUnit.Count, 1);
       }
     });
@@ -78,7 +78,7 @@ export const processStreamAdapter = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
     logger.error(errorMessage);
-    metrics.addMetric('ProcessStreamError', MetricUnit.Count, 1); // < No metric called ProcessStreamError I
+    metrics.addMetric('ProcessStreamError', MetricUnit.Count, 1);
     throw error;
   }
 };
