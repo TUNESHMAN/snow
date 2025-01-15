@@ -11,6 +11,7 @@ import * as lambdaEventSources from 'aws-cdk-lib/aws-lambda-event-sources';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as scheduler from 'aws-cdk-lib/aws-scheduler';
 import * as sns from 'aws-cdk-lib/aws-sns';
+import * as snsSubs from 'aws-cdk-lib/aws-sns-subscriptions';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
 import * as path from 'path';
@@ -42,6 +43,7 @@ export interface SnowStatelessStackProps extends CustomStackProps {
     };
     email: {
       fromEmailAddress: string;
+      engineeringTeamEmailGroup: string;
     };
     atlassianAuthorizationUrl: string;
     dashboardName: string;
@@ -85,10 +87,11 @@ export class SnowStatelessStack extends CustomStack {
     const {
       shared: {
         stage,
+        email: { fromEmailAddress, engineeringTeamEmailGroup },
         logging: { logLevel, logEvent, sampleRate },
-        email: { fromEmailAddress },
         atlassianAuthorizationUrl,
         createDashboard,
+        metricNamespace,
       },
       stateful: { addonTableName, forgeTableName, installationTableName },
       stateless: {
@@ -114,7 +117,6 @@ export class SnowStatelessStack extends CustomStack {
     };
 
     const serviceName = `SnowService-${stage}`;
-    const metricNamespace = `SnowService-${stage}`;
 
     const lambdaConfig = {
       POWERTOOLS_LOG_LEVEL: logLevel,
@@ -244,6 +246,17 @@ export class SnowStatelessStack extends CustomStack {
       topicName: `${stage}-snow-service-error-alarm-topic`,
     });
 
+    if (
+      stage === Stage.develop ||
+      stage === Stage.test ||
+      stage === Stage.staging ||
+      stage === Stage.prod
+    ) {
+      snowServiceTopic.addSubscription(
+        new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+      );
+    }
+
     const snowServiceLambdaApplication = new codeDeploy.LambdaApplication(
       this,
       'SnowServiceApplication',
@@ -363,6 +376,16 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
+    if (
+      stage === Stage.develop ||
+      stage === Stage.test ||
+      stage === Stage.staging ||
+      stage === Stage.prod
+    ) {
+      streamProcessorTopic.addSubscription(
+        new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+      );
+    }
     const streamProcessorLambdaApplication = new codeDeploy.LambdaApplication(
       this,
       'StreamProcessorApplication',
@@ -408,12 +431,12 @@ export class SnowStatelessStack extends CustomStack {
       alarmEnabled: true,
       snsTopic: streamProcessorTopic,
       createWidget: true,
-      metricName: 'SnowStreamProcessor',
+      metricName: 'Process',
       namespace: metricNamespace,
-      metricErrorName: 'CreateScheduledReportError',
-      metricErrorNameTitle: 'Create Scheduled Report Errors',
-      metricSuccessName: 'CreateScheduledReportSuccess',
-      metricSuccessNameTitle: 'Create Scheduled Report Success',
+      metricErrorName: 'ProcessStreamError',
+      metricErrorNameTitle: 'Stream Process Errors',
+      metricSuccessName: 'ProcessStreamSuccess',
+      metricSuccessNameTitle: 'Stream Process Success',
       serviceName: lambdaConfig.POWERTOOLS_SERVICE_NAME,
       region: cdk.Stack.of(this).region,
       initialPolicy: [
@@ -600,6 +623,16 @@ export class SnowStatelessStack extends CustomStack {
       },
     );
 
+    if (
+      stage === Stage.develop ||
+      stage === Stage.test ||
+      stage === Stage.staging ||
+      stage === Stage.prod
+    ) {
+      queueProcessorTopic.addSubscription(
+        new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+      );
+    }
     const queueProcessorLambdaApplication = new codeDeploy.LambdaApplication(
       this,
       'QueueProcessorApplication',
@@ -691,6 +724,17 @@ export class SnowStatelessStack extends CustomStack {
         topicName: `${stage}-snow-email-processor-error-alarm-topic`,
       },
     );
+
+    if (
+      stage === Stage.develop ||
+      stage === Stage.test ||
+      stage === Stage.staging ||
+      stage === Stage.prod
+    ) {
+      emailProcessorTopic.addSubscription(
+        new snsSubs.EmailSubscription(engineeringTeamEmailGroup),
+      );
+    }
 
     const emailProcessorLambdaApplication = new codeDeploy.LambdaApplication(
       this,

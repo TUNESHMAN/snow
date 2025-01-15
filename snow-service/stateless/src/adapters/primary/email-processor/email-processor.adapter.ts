@@ -20,7 +20,18 @@ export const emailProcessorAdapter = async ({
     const recordPromises = Records.map(async (record: SQSRecord) => {
       return await emailProcessorUseCase(record);
     });
-    return Promise.allSettled(recordPromises);
+
+    const results = await Promise.allSettled(recordPromises);
+
+    results.forEach((result) => {
+      if (result.status === 'fulfilled') {
+        metrics.addMetric('EmailEventProcessorSuccess', MetricUnit.Count, 1);
+      } else if (result.status === 'rejected') {
+        logger.error(`EmailEvent failed: ${result.reason}`);
+        metrics.addMetric('EmailEventProcessorError', MetricUnit.Count, 1);
+      }
+    });
+    return results;
   } catch (error) {
     let errorMessage = 'Unknown error';
     if (error instanceof Error) errorMessage = error.message;

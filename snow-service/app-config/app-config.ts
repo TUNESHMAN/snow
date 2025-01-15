@@ -16,6 +16,7 @@ export interface EnvironmentConfig {
     };
     email: {
       fromEmailAddress: string;
+      engineeringTeamEmailGroup: string;
     };
     atlassianAuthorizationUrl: string;
     dataPath?: string;
@@ -57,6 +58,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: Stage.test,
           email: {
             fromEmailAddress: 'noreply@test.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
@@ -96,6 +98,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: Stage.staging,
           email: {
             fromEmailAddress: 'noreply@staging.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
@@ -135,6 +138,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: Stage.prod,
           email: {
             fromEmailAddress: 'noreply@snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowprodengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
@@ -174,6 +178,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: Stage.develop,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
@@ -213,6 +218,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: stage,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
