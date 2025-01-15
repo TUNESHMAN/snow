@@ -12,6 +12,7 @@ export interface EnvironmentConfig {
     logging: {
       logLevel: 'DEBUG' | 'INFO' | 'ERROR';
       logEvent: 'true' | 'false';
+      sampleRate: string;
     };
     email: {
       fromEmailAddress: string;
@@ -46,6 +47,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           logging: {
             logLevel: 'DEBUG',
             logEvent: 'true',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${Stage.test}`,
           metricNamespace: `snow-${Stage.test}`,
@@ -83,7 +85,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         shared: {
           logging: {
             logLevel: 'DEBUG',
-            logEvent: 'true',
+            logEvent: 'false',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${Stage.staging}`,
           metricNamespace: `snow-${Stage.staging}`,
@@ -121,7 +124,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         shared: {
           logging: {
             logLevel: 'INFO',
-            logEvent: 'true',
+            logEvent: 'false',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${Stage.prod}`,
           metricNamespace: `snow-${Stage.prod}`,
@@ -160,6 +164,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           logging: {
             logLevel: 'DEBUG',
             logEvent: 'true',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${Stage.develop}`,
           metricNamespace: `snow-${Stage.develop}`,
@@ -198,6 +203,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           logging: {
             logLevel: 'DEBUG',
             logEvent: 'true',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${stage}`,
           metricNamespace: `snow-${stage}`,
