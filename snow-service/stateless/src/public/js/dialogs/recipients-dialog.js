@@ -12,7 +12,7 @@ const recipientFormHTML = `
         <form style="width:100%" id='recipientform' class='aui top-label' novalidate>
           <fieldset>
             <div class='field-group'>
-              <label for='jiraUserId'>
+              <label for='jiraUserId' id="jiraUserIdLabel">
                User ID
                 <span class='aui-icon icon-required'>
                   required
@@ -22,7 +22,7 @@ const recipientFormHTML = `
               type='text' id='jiraUserId' name='jiraUserId' required aria-required="true" {{#if editMode}}readonly{{/if}}></input>
             </div>
             <div class='field-group'>
-              <label for='email'>
+              <label for='email' id="emailLabel">
                 Email
                 <span class='aui-icon icon-required'>
                   required
@@ -41,7 +41,7 @@ const recipientFormHTML = `
             </div>
 
             <div class='field-group'>
-              <label for='firstName'>
+              <label for='firstName' id="firstNameLabel">
                 First Name
                 <span class='aui-icon icon-required'>
                   required
@@ -60,7 +60,7 @@ const recipientFormHTML = `
             </div>
 
             <div class='field-group'>
-              <label for='surname'>
+              <label for='surname' id="surnameLabel">
                 Surname
                 <span class='aui-icon icon-required'>
                   required
@@ -79,7 +79,7 @@ const recipientFormHTML = `
             </div>
 
             <div class="field-group">
-              <label for="communicationPreferences">
+              <label for="communicationPreferences" id="communicationPreferencesLabel">
                 Communication Preferences
                 <span class='aui-icon icon-required'>
                   required
@@ -318,6 +318,7 @@ export function openRecipientDialog(recipientData = null) {
 
   const resultsList = AJS.$('.select2-results'); // Select the container for the dropdown options
   resultsList.attr('role', 'listbox'); // Add role="listbox" to the dropdown container
+  resultsList.attr('aria-labelledby', 'communicationPreferencesLabel');
 
   // Ensure each result item is wrapped in a proper structure
   resultsList.find('.select2-result-label').each(function () {
