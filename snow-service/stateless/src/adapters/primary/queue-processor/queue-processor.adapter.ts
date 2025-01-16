@@ -17,13 +17,21 @@ export const queueProcessorAdapter = async ({
   Records,
 }: SQSEvent): Promise<PromiseSettledResult<SQSRecord>[]> => {
   try {
-    const recordPromises = Records.map(async (record: SQSRecord) => {
-      return await queueProcessorUseCase(record);
+    const recordPromises = Records.map((record: SQSRecord) =>
+      queueProcessorUseCase(record),
+    );
+
+    const results = await Promise.allSettled(recordPromises);
+
+    results.forEach((result) => {
+      if (result.status === 'fulfilled') {
+        metrics.addMetric('QueueProcessorSuccess', MetricUnit.Count, 1);
+      } else if (result.status === 'rejected') {
+        logger.error(`QueueProcessor failed: ${result.reason}`);
+        metrics.addMetric('QueueProcessorError', MetricUnit.Count, 1);
+      }
     });
-
-    metrics.addMetric('QueueProcessorSuccess', MetricUnit.Count, 1);
-
-    return Promise.allSettled(recordPromises);
+    return results;
   } catch (error) {
     let errorMessage = 'Unknown error';
     if (error instanceof Error) errorMessage = error.message;

@@ -32,8 +32,7 @@ const processStreamRecord = async (record: DynamoDBRecord): Promise<void> => {
       dynamoDBRecord?.NewImage as StreamRecord,
     ) as AddonSettings;
 
-    logger.info('DynamoDB Record:', addon);
-
+    logger.debug('DynamoDB Record:', addon);
     await processAddonStreamUseCase(addon);
 
     metrics.addMetric('CreateClientSuccess', MetricUnit.Count, 1);

@@ -12,9 +12,11 @@ export interface EnvironmentConfig {
     logging: {
       logLevel: 'DEBUG' | 'INFO' | 'ERROR';
       logEvent: 'true' | 'false';
+      sampleRate: string;
     };
     email: {
       fromEmailAddress: string;
+      engineeringTeamEmailGroup: string;
     };
     atlassianAuthorizationUrl: string;
     dataPath?: string;
@@ -46,6 +48,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           logging: {
             logLevel: 'DEBUG',
             logEvent: 'true',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${Stage.test}`,
           metricNamespace: `snow-${Stage.test}`,
@@ -55,6 +58,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: Stage.test,
           email: {
             fromEmailAddress: 'noreply@test.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
@@ -83,7 +87,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         shared: {
           logging: {
             logLevel: 'DEBUG',
-            logEvent: 'true',
+            logEvent: 'false',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${Stage.staging}`,
           metricNamespace: `snow-${Stage.staging}`,
@@ -93,6 +98,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: Stage.staging,
           email: {
             fromEmailAddress: 'noreply@staging.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
@@ -121,7 +127,8 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
         shared: {
           logging: {
             logLevel: 'INFO',
-            logEvent: 'true',
+            logEvent: 'false',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${Stage.prod}`,
           metricNamespace: `snow-${Stage.prod}`,
@@ -131,6 +138,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: Stage.prod,
           email: {
             fromEmailAddress: 'noreply@snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowprodengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
@@ -160,6 +168,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           logging: {
             logLevel: 'DEBUG',
             logEvent: 'true',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${Stage.develop}`,
           metricNamespace: `snow-${Stage.develop}`,
@@ -169,6 +178,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: Stage.develop,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',
@@ -198,6 +208,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           logging: {
             logLevel: 'DEBUG',
             logEvent: 'true',
+            sampleRate: '0'
           },
           serviceName: `snow-service-${stage}`,
           metricNamespace: `snow-${stage}`,
@@ -207,6 +218,7 @@ export const getEnvironmentConfig = (stage: Stage): EnvironmentConfig => {
           stage: stage,
           email: {
             fromEmailAddress: 'noreply@develop.snow.leightonlabs.com',
+            engineeringTeamEmailGroup: 'snowdevengineeringteam@leighton.com',
           },
           atlassianAuthorizationUrl:
             'https://oauth-2-authorization-server.services.atlassian.com',

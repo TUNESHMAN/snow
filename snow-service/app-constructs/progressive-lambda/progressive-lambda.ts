@@ -104,7 +104,7 @@ export class ProgressiveLambda extends Construct {
       actionsEnabled: props.alarmEnabled,
       treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING, // ensure the alarm is only triggered for a period
       metric: new cloudwatch.Metric({
-        metricName: props.metricName,
+        metricName: props.metricErrorName,
         namespace: props.namespace,
         statistic: cloudwatch.Stats.SUM,
         dimensionsMap: {
