@@ -58,14 +58,20 @@ export const createCustomFieldsJSON = (
   for (const issue of issues ?? []) {
     for (const customField of customFields) {
       if (issue.fields[`customfield_${customField.id}`]) {
+
         if (!customFieldsOutput[customField.name]) {
           customFieldsOutput[customField.name] = {
             description: customField.description,
+            issues: []
           };
         }
+        customFieldsOutput[customField.name].issues = [...customFieldsOutput[customField.name].issues, {
+          value: issue.fields[`customfield_${customField.id}`].value,
+          summary: issue.summary
+        }];
         if (
           !customFieldsOutput[customField.name][
-            issue.fields[`customfield_${customField.id}`].value
+          issue.fields[`customfield_${customField.id}`].value
           ]
         ) {
           customFieldsOutput[customField.name][
