@@ -10,9 +10,11 @@ import * as atlassianJwt from 'atlassian-jwt';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Request, Response } from 'express';
 import * as jwt from 'jsonwebtoken';
+import { Stage } from 'types';
 import { decryptField } from '../kms-adapter';
 
 const atlassianAuthorizationUrl = config.get('atlassianAuthorizationUrl');
+const stageName = config.get('stageName');
 
 export const getOAuthToken = async (
   { sharedSecret, oauthClientId, baseUrl }: Client,
@@ -400,11 +402,17 @@ const createCustomField = async (
     },
   };
 
+  let fieldName = customField.name;
+
+  if (Stage.prod !== stageName) {
+    `${stageName}-${customField.name}`;
+  }
+
   const response = await axiosPost(
     createdClientRecord.baseUrl,
     'rest/api/3/field',
     {
-      name: customField.name,
+      name: fieldName,
       type: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
     },
     options,

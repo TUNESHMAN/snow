@@ -182,6 +182,7 @@ export class SnowStatelessStack extends CustomStack {
         ACCOUNT_ID: account,
         REGION: region,
         SERVICE_TABLE_KMS_KEY: serviceTableKMSKey.keyArn,
+        STAGE_NAME: stage
       },
       stageName: stage,
       application: addonStreamProcessorLambdaApplication,
