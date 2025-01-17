@@ -103,6 +103,7 @@ export async function processAddonStreamUseCase(
       pk: `CLIENT#${client.id}`,
       sk: `CUSTOMFIELD#${customField.name.toUpperCase().replace(/ /g, '_')}`,
       type: Entity.CustomField,
+      fieldType: customField.fieldType,
       name: customField.name,
       values: customField.values,
       description: customField.description,

@@ -378,12 +378,15 @@ export const createCustomFieldAndOptions = async (
 ) => {
   const fieldId = await createCustomField(createdClientRecord, customField);
 
-  return await createCustomFieldOptions(
-    fieldId,
-    createdClientRecord,
-    client,
-    customField,
-  );
+  if (customField.values) {
+    return await createCustomFieldOptions(
+      fieldId,
+      createdClientRecord,
+      client,
+      customField,
+    );
+  }
+  return fieldId;
 };
 
 const createCustomField = async (
@@ -405,7 +408,7 @@ const createCustomField = async (
   let fieldName = customField.name;
 
   if (Stage.prod !== stageName) {
-    `${stageName}-${customField.name}`;
+    fieldName = `${stageName}-${customField.name}`;
   }
 
   const response = await axiosPost(
@@ -413,7 +416,7 @@ const createCustomField = async (
     'rest/api/3/field',
     {
       name: fieldName,
-      type: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
+      type: customField.fieldType,
     },
     options,
   );
@@ -439,7 +442,7 @@ const createCustomFieldOptions = async (
       Authorization: `JWT ${connectTokenUpdate}`,
     },
   };
-  const values = customField.values.map((value) => ({ value }));
+  const values = customField.values?.map((value) => ({ value }));
 
   await axiosPost(
     client.baseUrl,

@@ -2,7 +2,8 @@ import { Entity } from '@dto/entity';
 
 export type BaseCustomField = {
   name: string;
-  values: string[];
+  values?: string[];
+  fieldType: string;
   description: string;
 };
 
@@ -12,14 +13,28 @@ export const CustomFields: BaseCustomFields = [
   {
     name: 'RAG',
     values: ['Red', 'Amber', 'Green'],
+    fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
     description:
       'This is the risk status of this individual issue in the project using Red, Amber, Green, and is used to specify the risk level of the issue',
   },
   {
     name: 'SentimentV2',
     values: ['Positive', 'Negative', 'Neutral'],
+    fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
     description:
       'This is the team sentiment towards this individual issue in the project using Positive, Negative, Neutral, and is used to specify how the team is feeling towards this issue',
+  },
+  {
+    name: 'Blockers',
+    fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:textfield',
+    description:
+      'Any blockers that affect the progress of this issue',
+  },
+  {
+    name: 'Milestones',
+    fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:textfield',
+    description:
+      'Any milestones that have happened related to this issue',
   },
 ];
 
@@ -28,19 +43,21 @@ export type CustomField = {
   pk: string;
   sk: string;
   name: string;
+  fieldType: string;
   description: string;
   clientId: string;
   created: string;
   updated: string;
   type: Entity;
-  values: string[];
+  values?: string[];
 };
 
 export type CustomFieldResult = {
   id: number;
   name: string;
+  fieldType: string;
   description: string;
   created: string;
   updated: string;
-  values: string[];
+  values?: string[];
 };

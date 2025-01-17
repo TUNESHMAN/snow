@@ -22,6 +22,10 @@ export const schema = {
       type: 'string',
       description: 'Name of the custom field',
     },
+    fieldType: {
+      type: 'string',
+      description: 'Jira field type of the custom field',
+    },
     description: {
       type: 'string',
       description: 'Description of the custom field',
@@ -65,9 +69,9 @@ export const schema = {
     'created',
     'updated',
     'type',
-    'values',
+    'fieldType',
   ],
   additionalProperties: false,
   minProperties: 10,
-  maxProperties: 10,
+  maxProperties: 11,
 };

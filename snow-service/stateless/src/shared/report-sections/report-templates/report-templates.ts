@@ -66,21 +66,24 @@ export const createCustomFieldsJSON = (
           };
         }
         customFieldsOutput[customField.name].issues = [...customFieldsOutput[customField.name].issues, {
-          value: issue.fields[`customfield_${customField.id}`].value,
-          summary: issue.summary
+          summary: issue.summary,
+          value: typeof issue.fields[`customfield_${customField.id}`] === 'string' ? issue.fields[`customfield_${customField.id}`] : ''
         }];
-        if (
-          !customFieldsOutput[customField.name][
-          issue.fields[`customfield_${customField.id}`].value
-          ]
-        ) {
+
+        if (customField.fieldType === 'com.atlassian.jira.plugin.system.customfieldtypes:select') {
+          if (
+            !customFieldsOutput[customField.name][
+            issue.fields[`customfield_${customField.id}`].value
+            ]
+          ) {
+            customFieldsOutput[customField.name][
+              issue.fields[`customfield_${customField.id}`].value
+            ] = 0;
+          }
           customFieldsOutput[customField.name][
             issue.fields[`customfield_${customField.id}`].value
-          ] = 0;
+          ]++;
         }
-        customFieldsOutput[customField.name][
-          issue.fields[`customfield_${customField.id}`].value
-        ]++;
       }
     }
   }
