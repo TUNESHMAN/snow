@@ -13,7 +13,7 @@ let customField: CustomField = {
   created: '2023-10-01T10:00:00Z',
   updated: '2023-10-20T12:30:00Z',
   type: Entity.CustomField,
-  fieldType: "com.atlassian.jira.plugin.system.customfieldtypes:select",
+  fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
   values: ['Red', 'AMber', 'Green'],
 };
 

@@ -58,22 +58,30 @@ export const createCustomFieldsJSON = (
   for (const issue of issues ?? []) {
     for (const customField of customFields) {
       if (issue.fields[`customfield_${customField.id}`]) {
-
         if (!customFieldsOutput[customField.name]) {
           customFieldsOutput[customField.name] = {
             description: customField.description,
-            issues: []
+            issues: [],
           };
         }
-        customFieldsOutput[customField.name].issues = [...customFieldsOutput[customField.name].issues, {
-          summary: issue.summary,
-          value: typeof issue.fields[`customfield_${customField.id}`] === 'string' ? issue.fields[`customfield_${customField.id}`] : ''
-        }];
+        customFieldsOutput[customField.name].issues = [
+          ...customFieldsOutput[customField.name].issues,
+          {
+            summary: issue.summary,
+            value:
+              typeof issue.fields[`customfield_${customField.id}`] === 'string'
+                ? issue.fields[`customfield_${customField.id}`]
+                : '',
+          },
+        ];
 
-        if (customField.fieldType === 'com.atlassian.jira.plugin.system.customfieldtypes:select') {
+        if (
+          customField.fieldType ===
+          'com.atlassian.jira.plugin.system.customfieldtypes:select'
+        ) {
           if (
             !customFieldsOutput[customField.name][
-            issue.fields[`customfield_${customField.id}`].value
+              issue.fields[`customfield_${customField.id}`].value
             ]
           ) {
             customFieldsOutput[customField.name][

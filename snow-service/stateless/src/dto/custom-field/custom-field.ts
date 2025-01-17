@@ -27,14 +27,12 @@ export const CustomFields: BaseCustomFields = [
   {
     name: 'Blockers',
     fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:textfield',
-    description:
-      'Any blockers that affect the progress of this issue',
+    description: 'Any blockers that affect the progress of this issue',
   },
   {
     name: 'Milestones',
     fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:textfield',
-    description:
-      'Any milestones that have happened related to this issue',
+    description: 'Any milestones that have happened related to this issue',
   },
 ];
 
