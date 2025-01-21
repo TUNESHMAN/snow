@@ -248,7 +248,7 @@ export default function routes(app: Express, addon: AddOn) {
     async (req: JiraRequest, res: Response) => {
       await deleteClientInstall(req.context?.clientKey as string);
 
-      res.send(204)
+      res.send(204);
     },
   );
 
