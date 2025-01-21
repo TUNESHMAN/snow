@@ -52,9 +52,7 @@ export const deleteClientInstall = async (clientId: string): Promise<void> => {
       try {
         await deleteCustomField(item.id, client);
       } catch (error) {
-        logger.error(
-          `Error deleting custom field ${item.id}: ${error}`,
-        );
+        logger.error(`Error deleting custom field ${item.id}: ${error}`);
       }
     }
   }

@@ -492,14 +492,11 @@ const getCustomFieldContext = async (
   return contextId;
 };
 
-export const deleteCustomField = async (
-  fieldId: string,
-  client: Client,
-) => {
+export const deleteCustomField = async (fieldId: string, client: Client) => {
   const connectTokenDelete = await getConnectToken(
     'DELETE',
     `rest/api/3/field/customfield_${fieldId}`,
-    client
+    client,
   );
   const optionsDelete = {
     headers: {
