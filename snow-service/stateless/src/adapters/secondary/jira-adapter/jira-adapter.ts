@@ -116,6 +116,18 @@ export const axiosPost = async (
   return response.data;
 };
 
+export const axiosDelete = async (
+  baseUrl: string,
+  path: string,
+  options: AxiosRequestConfig,
+) => {
+  const response: AxiosResponse = await axios.delete(
+    `${baseUrl}/${path}`,
+    options,
+  );
+  return response.data;
+};
+
 export const axiosPut = async (
   baseUrl: string,
   path: string,
@@ -478,4 +490,25 @@ const getCustomFieldContext = async (
   const contextId = contextResponse.values[0].id;
 
   return contextId;
+};
+
+export const deleteCustomField = async (
+  fieldId: string,
+  client: Client,
+) => {
+  const connectTokenDelete = await getConnectToken(
+    'DELETE',
+    `rest/api/3/field/customfield_${fieldId}`,
+    client
+  );
+  const optionsDelete = {
+    headers: {
+      Authorization: `JWT ${connectTokenDelete}`,
+    },
+  };
+  await axiosDelete(
+    client.baseUrl,
+    `rest/api/3/field/customfield_${fieldId}`,
+    optionsDelete,
+  );
 };

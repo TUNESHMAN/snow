@@ -337,6 +337,8 @@ export class SnowStatelessStack extends CustomStack {
 
     createDashboard && this.addWidgets(snowServiceWidgets);
 
+    serviceTableKMSKey.grantEncryptDecrypt(snowServiceLambda);
+
     this.serviceTable.grantReadWriteData(snowServiceLambda);
 
     this.serviceTable.grantReadWriteData(snowServiceLambda);
