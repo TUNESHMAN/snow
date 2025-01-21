@@ -7,7 +7,10 @@ import {
   QueryCommandInput,
   QueryCommandOutput,
 } from '@aws-sdk/client-dynamodb';
-import { BatchWriteCommand, DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
+import {
+  BatchWriteCommand,
+  DynamoDBDocumentClient,
+} from '@aws-sdk/lib-dynamodb';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 import { logger } from '@shared';
 
@@ -134,9 +137,9 @@ export async function list<T>(
 ): Promise<{ items: T[]; lastEvaluatedKey?: KeySchema }> {
   const exclusiveStartKey: Record<string, any> | undefined = lastEvaluatedKey
     ? marshall({
-      pk: lastEvaluatedKey.pk,
-      ...(lastEvaluatedKey.sk && { sk: lastEvaluatedKey.sk }),
-    })
+        pk: lastEvaluatedKey.pk,
+        ...(lastEvaluatedKey.sk && { sk: lastEvaluatedKey.sk }),
+      })
     : undefined;
   const keyConditionExpression = key.sk ? 'pk = :pk and sk = :sk' : 'pk = :pk';
   const expressionAttributeValues = marshall({
@@ -224,9 +227,8 @@ export async function query<T>(
 
 export async function deleteItemCustom(
   tableName: string,
-  keyParams: { [key: string]: any; sk?: string }
+  keyParams: { [key: string]: any; sk?: string },
 ): Promise<void> {
-
   const params = {
     TableName: tableName,
     Key: keyParams,
@@ -235,9 +237,7 @@ export async function deleteItemCustom(
   try {
     await dynamoDb.send(new DeleteItemCommand(params));
 
-    logger.debug(
-      `Item with keys ${keyParams} deleted successfully`,
-    );
+    logger.debug(`Item with keys ${keyParams} deleted successfully`);
   } catch (error) {
     logger.error(
       `Error deleting item with keys ${JSON.stringify(keyParams)}: ${error}`,
@@ -288,9 +288,9 @@ export async function deleteItems(
         Key: {
           pk: item.pk,
           sk: item.sk,
-        }
-      }
-    })
+        },
+      },
+    });
   }
 
   batchDeleteItems(tableName, itemsToDelete);
@@ -302,8 +302,8 @@ async function batchDeleteItems(tableName: string, itemsToDelete: any[]) {
     const batch = itemsToDelete.slice(0, 25);
     const params = {
       RequestItems: {
-        [tableName]: batch
-      }
+        [tableName]: batch,
+      },
     };
 
     try {
