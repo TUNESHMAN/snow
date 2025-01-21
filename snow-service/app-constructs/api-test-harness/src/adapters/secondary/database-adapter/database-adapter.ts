@@ -3,6 +3,7 @@ import {
   DynamoDBClient,
   ScanCommand,
 } from '@aws-sdk/client-dynamodb';
+import { BatchWriteCommand, DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 
 import { unmarshall } from '@aws-sdk/util-dynamodb';
 import { logger } from '@shared';
