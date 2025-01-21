@@ -12,6 +12,7 @@ const atlassianConnectConfig = {
   },
   lifecycle: {
     installed: '/installed',
+    uninstalled: '/uninstalled',
   },
   scopes: ['ADMIN', 'ACT_AS_USER', 'READ', 'WRITE'],
   apiMigrations: {
