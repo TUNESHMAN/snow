@@ -83,11 +83,9 @@ export async function queueProcessorUseCase(
       true,
     );
 
-    const customFields = items.filter(f => tags.includes(f.name));
+    const customFields = items.filter((f) => tags.includes(f.name));
 
-    if (
-      tags.length
-    ) {
+    if (tags.length) {
       sprintData = await getPreviousSprintIssues(
         oauthToken,
         client,
@@ -98,10 +96,7 @@ export async function queueProcessorUseCase(
       filteredIssueData = filterIssueData(sprintData.sprintIssues);
     }
 
-    customFieldRules = createCustomFieldsJSON(
-      filteredIssueData,
-      customFields,
-    );
+    customFieldRules = createCustomFieldsJSON(filteredIssueData, customFields);
     if (customFieldRules) {
       reportFragments.push(
         await customFieldsReports(
