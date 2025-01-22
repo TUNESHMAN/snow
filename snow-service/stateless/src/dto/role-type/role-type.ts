@@ -3,15 +3,15 @@ import { Entity } from '@dto/entity';
 export enum ContentTag {
   Status = 'status',
   Risks = 'risks',
-  Blockers = 'blockers',
+  Blockers = 'Blockers',
   Dependencies = 'dependencies',
   Sentiment = 'sentiment',
-  Milestones = 'milestones',
+  Milestones = 'Milestones',
   Budget = 'budget',
   SprintStatus = 'sprintStatus',
   SprintGoal = 'sprintGoal',
   RAG = 'RAG',
-  SentimentV2 = 'sentimentV2',
+  SentimentV2 = 'SentimentV2',
   CustomFields = 'CustomFields',
 }
 

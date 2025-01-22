@@ -37,19 +37,10 @@ const roleFormHtml = `
                     </span>
                   </label>
                   <select id='roleContent' name='roleContent' multiple required aria-required="true">
-                     <option value='status'>Status</option>
-                     <option value='risks'>Risks</option>
-                     <option value='blockers'>Blockers</option>
-                     <option value='dependencies'>Dependencies</option>
-                     <option value='sentiment'>Sentiment</option>
-                     <option value='milestones'>Milestones</option>
-                     <option value='budget'>Budget</option>
-                     <option value='sprintStatus'>Sprint Status</option>
-                     <option value='sprintGoal'>Sprint Goal</option>
+                     <option value='Blockers'>Blockers</option>
+                     <option value='Milestones'>Milestones</option>
                      <option value='RAG'>RAG</option>
                      <option value='SentimentV2'>SentimentV2</option>
-                     <option value='CustomFields'>Custom Fields</option>
-
                   </select>
                </div>
             </div>

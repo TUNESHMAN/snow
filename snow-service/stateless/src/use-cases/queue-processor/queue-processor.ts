@@ -11,7 +11,7 @@ import { CustomField } from '@dto/custom-field';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
-import { ContentTag, RoleType } from '@dto/role-type';
+import { RoleType } from '@dto/role-type';
 import { SprintDataResponse } from '@dto/sprint';
 import { User } from '@dto/user';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
@@ -48,7 +48,7 @@ export async function queueProcessorUseCase(
     serviceTableName,
   );
 
-  const tags = role.content;
+  const tags: string[] = role.content;
 
   const userId = report.userId;
 
@@ -82,9 +82,11 @@ export async function queueProcessorUseCase(
       undefined,
       true,
     );
-    const customFields = items;
+
+    const customFields = items.filter(f => tags.includes(f.name));
+
     if (
-      [ContentTag.CustomFields].some((tag: ContentTag) => tags.includes(tag))
+      tags.length
     ) {
       sprintData = await getPreviousSprintIssues(
         oauthToken,
@@ -96,21 +98,10 @@ export async function queueProcessorUseCase(
       filteredIssueData = filterIssueData(sprintData.sprintIssues);
     }
 
-    for (const reportContent of tags) {
-      let reportContentOutput = '';
-      switch (reportContent) {
-        case ContentTag.CustomFields:
-          customFieldRules = createCustomFieldsJSON(
-            filteredIssueData,
-            customFields,
-          );
-          break;
-        default:
-          reportContentOutput = '';
-          break;
-      }
-      reportFragments.push(reportContentOutput);
-    }
+    customFieldRules = createCustomFieldsJSON(
+      filteredIssueData,
+      customFields,
+    );
     if (customFieldRules) {
       reportFragments.push(
         await customFieldsReports(

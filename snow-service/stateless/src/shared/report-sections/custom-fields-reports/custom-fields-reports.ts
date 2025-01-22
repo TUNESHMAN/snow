@@ -16,7 +16,7 @@ export function createCustomFieldsReportsPrompt(
         Use the description for each field type to summarize the either the text value or the count of data for each field type, using HTML <p> tags or <ul> depending on the users communication preferences. 
         Use the issues array for each field type to summarize the results for every issue, using the issue summary to link the value and not the field name, using HTML <h4> <p> tags or <ul> depending on the users communication preferences. 
         Do not output the content of the description field directly, but do use it to give a text summary of the count values.
-        Only return the results without any explanations or preamble but do describe the variables being asked for.
+        
         For example, if the data contains a field type "RAG" with a description "Red, Amber, Green status counts" and counts { "Red": 5, "Amber": 3, "Green": 7 } and an issues array of ["value": "Red", "summary": "Connect to database"], 
         you could summarize it as follows:
         <h4>RAG status</h4>
@@ -34,7 +34,8 @@ export function createCustomFieldsReportsPrompt(
         <p>The issue "Connect to database" has a dependency on getting the development environment running again</p>
 
         But always use the users communication preferences of ${builtPreferences ? builtPreferences : 'concise paragraphs'} to determine how to output the data, the above could be the result of a user who prefers concise paragraphs with bullet points, but the output should be longer if the user prefers detailed paragraphs, and there would be no bullet points used if they are not asked for.
-
+        Only return the results without any explanations or preamble.
+        
         Data: ${sanitizedData}
         ${ModelActors.ASSISTANT}
         `;
