@@ -930,11 +930,12 @@ async function getProjects() {
   return JSON.parse(response.body);
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+  await initialiseArrays();
   document
     .getElementById('open-create-report-dialog')
     .addEventListener('click', function () {
       openReportDialog();
     });
-  initialiseArrays();
 });
+
