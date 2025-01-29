@@ -7,6 +7,10 @@ import {
   QueryCommandInput,
   QueryCommandOutput,
 } from '@aws-sdk/client-dynamodb';
+import {
+  BatchWriteCommand,
+  DynamoDBDocumentClient,
+} from '@aws-sdk/lib-dynamodb';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 import { logger } from '@shared';
 
@@ -18,6 +22,8 @@ interface KeySchema {
 }
 
 const dynamoDb = new DynamoDBClient({});
+
+const client = DynamoDBDocumentClient.from(dynamoDb);
 
 export async function checkClientExists<Client>(
   clientId: string,
@@ -219,6 +225,27 @@ export async function query<T>(
   }
 }
 
+export async function deleteItemCustom(
+  tableName: string,
+  keyParams: { [key: string]: any; sk?: string },
+): Promise<void> {
+  const params = {
+    TableName: tableName,
+    Key: keyParams,
+  };
+
+  try {
+    await dynamoDb.send(new DeleteItemCommand(params));
+
+    logger.debug(`Item with keys ${keyParams} deleted successfully`);
+  } catch (error) {
+    logger.error(
+      `Error deleting item with keys ${JSON.stringify(keyParams)}: ${error}`,
+    );
+    throw error;
+  }
+}
+
 export async function deleteItem(
   tableName: string,
   keys: { pk: string; sk?: string },
@@ -247,5 +274,53 @@ export async function deleteItem(
       `Error deleting item with keys pk: ${keys.pk}, sk: ${keys.sk}: ${error}`,
     );
     throw error;
+  }
+}
+
+export async function deleteItems(
+  tableName: string,
+  items: { pk: string; sk?: string }[],
+): Promise<void> {
+  const itemsToDelete = [];
+  for (const item of items) {
+    itemsToDelete.push({
+      DeleteRequest: {
+        Key: {
+          pk: item.pk,
+          sk: item.sk,
+        },
+      },
+    });
+  }
+
+  batchDeleteItems(tableName, itemsToDelete);
+}
+
+async function batchDeleteItems(tableName: string, itemsToDelete: any[]) {
+  let count = 0;
+  while (itemsToDelete.length > 0 && count < 10) {
+    const batch = itemsToDelete.slice(0, 25);
+    const params = {
+      RequestItems: {
+        [tableName]: batch,
+      },
+    };
+
+    try {
+      const command = new BatchWriteCommand(params);
+      const response = await client.send(command);
+
+      logger.debug(
+        `Items ${JSON.stringify(itemsToDelete)} deleted successfully`,
+      );
+      itemsToDelete = response.UnprocessedItems?.[tableName] || [];
+    } catch (error) {
+      logger.error(
+        `Error deleting items ${JSON.stringify(itemsToDelete)}: ${error}`,
+      );
+      itemsToDelete = [];
+    } finally {
+      count++;
+    }
   }
 }

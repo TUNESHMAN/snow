@@ -10,6 +10,7 @@ import { logger, serviceErrorHandler } from '@shared';
 import { createReport } from '@use-cases/create-report';
 import { createRole } from '@use-cases/create-role';
 import { createUser } from '@use-cases/create-user';
+import { deleteClientInstall } from '@use-cases/delete-client-install';
 import { deleteReport } from '@use-cases/delete-report';
 import { deleteRole } from '@use-cases/delete-role';
 import { deleteUser } from '@use-cases/delete-user';
@@ -240,6 +241,16 @@ export default function routes(app: Express, addon: AddOn) {
     res.set('Content-Type', 'application/json');
     res.send(atlassianConnectSrc);
   });
+
+  app.post(
+    '/uninstalled',
+    addon.authenticateInstall(),
+    async (req: JiraRequest, res: Response) => {
+      await deleteClientInstall(req.context?.clientKey as string);
+
+      res.send(204);
+    },
+  );
 
   // used for the healthcheck
   app.get('/health', async (req: JiraRequest, res: Response) => {
