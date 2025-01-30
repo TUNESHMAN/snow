@@ -931,6 +931,10 @@ async function getProjects() {
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
+  
+  const submitButton = document.getElementById('open-create-report-dialog');
+  submitButton.disabled = true;
+
   await initialiseArrays();
   document
     .getElementById('open-create-report-dialog')
