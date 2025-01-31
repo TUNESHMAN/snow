@@ -118,7 +118,7 @@ export async function processAddonStreamUseCase(
       `custom field record created for id ${customField.name} for clientId ${createCustomFieldRecord.clientId}`,
     );
 
-    upsert<CustomField>(
+    await upsert<CustomField>(
       createCustomFieldRecord,
       serviceTableName,
       createCustomFieldRecord.id.toString(),

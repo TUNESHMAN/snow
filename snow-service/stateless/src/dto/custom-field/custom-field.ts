@@ -34,6 +34,21 @@ export const CustomFields: BaseCustomFields = [
     fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:textfield',
     description: 'Any milestones that have happened related to this issue',
   },
+  {
+    name: 'Dependencies',
+    fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:textfield',
+    description: 'Any dependencies that this issue has',
+  },
+  {
+    name: 'Budget',
+    fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:textfield',
+    description: 'Any comments related to the budget that this issue has',
+  },
+  {
+    name: 'Risks',
+    fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:textfield',
+    description: 'Any risks that this issue has',
+  },
 ];
 
 export type CustomField = {
