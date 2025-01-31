@@ -250,7 +250,7 @@ async function fetchData(apiUrl, token) {
     });
     return response;
   } catch (error) {
-    console.error('Error fetching data:', error);
+    throw new Error('Error fetching data:', error);
     return [];
   }
 }
@@ -774,16 +774,12 @@ function renderReports() {
 
     reports.forEach((report) => {
       let projectHtml = parseProjects(report.projectIds, 'ltn-project-label');
-      // let recipientsHtml = parseRecipients(report.userId);
-
       $tbody.append(`
         <tr>
           <td class="report-title">${report.emailSubject}</td>
           <td class="report-frequency">${report.reminderDateCron ? report.reminderDateCron[0].toUpperCase() + report.reminderDateCron.substring(1) : new Date(report.reminderDate).toLocaleDateString('en-GB')}</td>
-          <td class="report-role">
-            <label class='aui-label ltn-label ltn-role-label'>  
-              ${report.rolesLabel}
-            </label>
+            <td class="report-role">
+          ${report.rolesLabel ? `<label class='aui-label ltn-label ltn-role-label'>${report.rolesLabel}</label>` : ''}
           </td>
           <td class="report-projects">
             ${projectHtml}
@@ -857,8 +853,8 @@ async function initialiseArrays() {
     );
     const rolesOptionBuilder = (role) => {
       const option = document.createElement('option');
-      option.value = role.id; // Set the value to post ID
-      option.textContent = role.name; // Set the display text to post title
+      option.value = role.id; 
+      option.textContent = role.name;
       return option;
     };
 
@@ -934,11 +930,16 @@ async function getProjects() {
   return JSON.parse(response.body);
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+  
+  const submitButton = document.getElementById('open-create-report-dialog');
+  submitButton.disabled = true;
+
+  await initialiseArrays();
   document
     .getElementById('open-create-report-dialog')
     .addEventListener('click', function () {
       openReportDialog();
     });
-  initialiseArrays();
 });
+

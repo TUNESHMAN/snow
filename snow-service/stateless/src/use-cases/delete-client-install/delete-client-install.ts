@@ -20,6 +20,10 @@ export const deleteClientInstall = async (clientId: string): Promise<void> => {
     { pk: `CLIENT#${clientId}`, sk: '#CLIENT' },
     serviceTableName,
   );
+  await deleteItemCustom(addonTableName, {
+    clientKey: { S: clientId },
+    key: { S: 'clientInfo' },
+  });
 
   let allItems: any[] = [];
   let startKey;
@@ -56,11 +60,6 @@ export const deleteClientInstall = async (clientId: string): Promise<void> => {
       }
     }
   }
-
-  await deleteItemCustom(addonTableName, {
-    clientKey: { S: clientId },
-    key: { S: 'clientInfo' },
-  });
 
   await deleteItems(serviceTableName, allItems);
 };

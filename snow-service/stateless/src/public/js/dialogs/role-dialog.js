@@ -380,6 +380,7 @@ export function openRoleDialog(roleData = null) {
   const resultsList = AJS.$('.select2-results'); // Select the container for the dropdown options
   resultsList.attr('role', 'listbox'); // Add role="listbox" to the dropdown container
   resultsList.attr('aria-labelledby', 'roleContentLabel');
+  resultsList.attr('tabindex', '0');
 
   // Ensure each result item is wrapped in a proper structure
   resultsList.find('.select2-result-label').each(function () {
