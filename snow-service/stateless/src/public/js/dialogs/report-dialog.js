@@ -169,7 +169,7 @@ const deleteReportDialogHTML = `
   </section>
 `;
 
-function resetForm() {
+export function resetForm() {
   if (AJS.$('#report-dialog').length) {
     AJS.$('#reportform')[0].reset();
   }
@@ -233,7 +233,7 @@ function populateForm(data, makeCopy = false) {
   }
 }
 
-async function fetchData(apiUrl, token) {
+export async function fetchData(apiUrl, token) {
   try {
     const response = await new Promise((resolve, reject) => {
       $.ajax({
@@ -250,7 +250,7 @@ async function fetchData(apiUrl, token) {
     });
     return response;
   } catch (error) {
-    throw new Error('Error fetching data:', error);
+    throw new Error(`Error fetching data: ${error.message}`);
     return [];
   }
 }
@@ -269,7 +269,7 @@ async function fetchData(apiUrl, token) {
  * @param {jQuery} selectElement - The jQuery object representing the select element to be initialized with Select2.
  */
 
-function initializeAndFixSelect2(elementId) {
+export function initializeAndFixSelect2(elementId) {
   const selectElement = AJS.$(`#${elementId}`);
   selectElement.auiSelect2();
 
@@ -564,7 +564,7 @@ const deleteReport = (reportId) => {
   });
 };
 
-const submitForm = (data, reportId) => {
+export const submitForm = (data, reportId) => {
   const method = reportId ? 'PATCH' : 'POST';
   AP.context.getToken().then(function (token) {
     const decodedToken = jwtDecode(token);
@@ -809,7 +809,7 @@ function renderReports() {
   }
 }
 
-function jwtDecode(t) {
+export function jwtDecode(t) {
   let token = {};
   token.raw = t;
   token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -853,7 +853,7 @@ async function initialiseArrays() {
     );
     const rolesOptionBuilder = (role) => {
       const option = document.createElement('option');
-      option.value = role.id; 
+      option.value = role.id;
       option.textContent = role.name;
       return option;
     };
@@ -938,4 +938,3 @@ document.addEventListener('DOMContentLoaded', async function () {
       openReportDialog();
     });
 });
-

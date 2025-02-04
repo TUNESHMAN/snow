@@ -2,19 +2,12 @@ import { fireEvent, screen } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import Handlebars from 'handlebars';
 import {
+  fetchData,
   openDeleteReportDialog,
   openReportDialog,
 } from '../../stateless/src/public/js/dialogs/report-dialog.js';
 
-if (typeof global !== 'undefined') {
-  global.AP = global.AP || {};
-}
-
 global.Handlebars = Handlebars;
-
-global.$ = jest.fn(() => ({
-  click: jest.fn(),
-}));
 
 jest.mock('jquery', () => ({
   ajax: jest.fn(),
@@ -134,6 +127,90 @@ global.AJS = {
   }),
   flag: jest.fn(),
 };
+
+if (typeof global !== 'undefined') {
+  global.$ = jest.fn((selector) => {
+    const mockElement = {
+      auiSelect2: jest.fn(),
+      data: jest.fn(() => ({
+        container: { attr: jest.fn() },
+        dropdown: {
+          find: jest.fn((subSelector) => {
+            if (subSelector === '.select2-results') {
+              return {
+                attr: jest.fn(),
+                length: 1,
+                find: jest.fn(() => [
+                  {
+                    parent: jest.fn(() => ({ attr: jest.fn() })),
+                  },
+                ]),
+              };
+            }
+            if (subSelector === '.select2-input') {
+              return {
+                attr: jest.fn(),
+                length: 1,
+              };
+            }
+            return {};
+          }),
+        },
+      })),
+      on: jest.fn(),
+      trigger: jest.fn(),
+    };
+    return mockElement;
+  });
+}
+
+describe('fetchData function', () => {
+  const apiUrl = 'https://api.example.com/data';
+  const token = 'test-token';
+
+  beforeEach(() => {
+    global.$.ajax = jest.fn((options) => {
+      return {
+        done: (callback) => {
+          callback({ key: 'value' });
+          return { fail: jest.fn() };
+        },
+        fail: (callback) => {
+          return { done: jest.fn() };
+        },
+      };
+    });
+    jest.clearAllMocks();
+  });
+
+  test('fetches data successfully', async () => {
+    const mockData = { key: 'value' };
+    global.$.ajax.mockImplementation(() => ({
+      done: (callback) => {
+        callback(mockData);
+        return { fail: jest.fn() };
+      },
+    }));
+
+    const data = await fetchData(apiUrl, token);
+    expect(data).toEqual(mockData);
+    expect(global.$.ajax).toHaveBeenCalledTimes(1);
+  });
+
+  test('handles errors correctly', async () => {
+    global.$.ajax.mockImplementation(() => ({
+      fail: (callback) => {
+        callback('Error fetching');
+        return { done: jest.fn() };
+      },
+    }));
+
+    await expect(fetchData(apiUrl, token)).rejects.toThrow(
+      'Error fetching data:',
+    );
+    expect(global.$.ajax).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('Report Dialog', () => {
   beforeEach(() => {
