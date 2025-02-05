@@ -27,7 +27,7 @@ export const baseRoleTypes: BaseRoleType[] = [
   {
     id: '99d81e02-c751-4019-9b55-ab20c29986fe',
     name: 'CTO',
-    content: [ContentTag.Dependencies, ContentTag.Risks],
+    content: [ContentTag.Status, ContentTag.Dependencies, ContentTag.Risks],
   },
   {
     id: 'dd4358c4-3d14-4fd0-a89d-80689148d6c1',
@@ -37,7 +37,7 @@ export const baseRoleTypes: BaseRoleType[] = [
   {
     id: '2a58b07c-ab03-4199-888d-401cca567467',
     name: 'CEO',
-    content: [ContentTag.Milestones, ContentTag.Budget, ContentTag.SentimentV2],
+    content: [ContentTag.Status, ContentTag.Milestones, ContentTag.Budget, ContentTag.SentimentV2],
   },
   {
     id: 'ae25979c-f0a1-4162-bed1-2866770f255d',

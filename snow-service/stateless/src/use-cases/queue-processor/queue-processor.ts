@@ -1,6 +1,8 @@
 import { getById, query, upsert } from '@adapters/secondary/database-adapter';
 import {
+  getEpics,
   getOAuthToken,
+  getPreviousSprintGoal,
   getPreviousSprintIssues,
 } from '@adapters/secondary/jira-adapter';
 import { publishMessage } from '@adapters/secondary/queue-adapter';
@@ -11,15 +13,20 @@ import { CustomField } from '@dto/custom-field';
 import { Entity } from '@dto/entity';
 import { Report } from '@dto/report';
 import { ReportAudit, ReportAuditStatuses } from '@dto/report-audit';
-import { RoleType } from '@dto/role-type';
+import { ContentTag, RoleType } from '@dto/role-type';
 import { SprintDataResponse } from '@dto/sprint';
 import { User } from '@dto/user';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
 import { getISOString, schemaValidator } from '@shared';
+import { filterEpicData } from '@shared/filters/filter-epics';
 import { filterIssueData } from '@shared/filters/filter-issues';
 import { logger } from '@shared/index';
+import { commentsReports } from '@shared/report-sections/comments-reports';
 import { customFieldsReports } from '@shared/report-sections/custom-fields-reports';
+import { createProjectStatusRules } from '@shared/report-sections/project-status';
 import { createCustomFieldsJSON } from '@shared/report-sections/report-templates';
+import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
+import { sprintStatus } from '@shared/report-sections/sprint-status';
 import { reportTemplate } from '@shared/templates/report-template';
 import { SQSRecord } from 'aws-lambda';
 import { v4 as uuid } from 'uuid';
@@ -68,6 +75,10 @@ export async function queueProcessorUseCase(
     let customFieldRules = '';
     let sprintData: SprintDataResponse | undefined;
     let filteredIssueData;
+    let epicData;
+    let sprintRules = '';
+    let epicRules = '';
+
 
     const { items } = await query<CustomField>(
       serviceTableName,
@@ -85,7 +96,25 @@ export async function queueProcessorUseCase(
 
     const customFields = items.filter((f) => tags.includes(f.name));
 
-    if (tags.length) {
+    if ([ContentTag.Status].some((tag: ContentTag) =>
+      tags.includes(tag),
+    )) {
+      epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
+      filteredEpicData = filterEpicData(epicData);
+    }
+    if (
+      [
+        ContentTag.Risks,
+        ContentTag.SprintStatus,
+        ContentTag.Dependencies,
+        ContentTag.Blockers,
+        ContentTag.SentimentV2,
+        ContentTag.RAG,
+        ContentTag.Milestones,
+        ContentTag.Budget
+      ].some((tag: ContentTag) => tags.includes(tag))
+    ) {
+
       sprintData = await getPreviousSprintIssues(
         oauthToken,
         client,
@@ -96,7 +125,80 @@ export async function queueProcessorUseCase(
       filteredIssueData = filterIssueData(sprintData.sprintIssues);
     }
 
-    customFieldRules = createCustomFieldsJSON(filteredIssueData, customFields);
+    for (const reportContent of tags) {
+      let reportContentOutput = '';
+      switch (reportContent) {
+        case ContentTag.Status:
+          epicRules += createProjectStatusRules();
+          break;
+
+        case ContentTag.SprintGoal:
+          const sprintGoal = await getPreviousSprintGoal(
+            oauthToken,
+            client,
+            projectId,
+            jiraUserId,
+          );
+          sprintRules += createSprintGoalRules(
+            `Sprint Goal: ` + (sprintGoal ? sprintGoal : 'None'),
+          );
+          break;
+        case ContentTag.SprintStatus:
+          reportContentOutput += await sprintStatus(
+            {
+              issues: filteredIssueData?.map((issue) => ({
+                summary: issue.summary,
+                status: issue.status,
+              })),
+            },
+            role.name,
+            user.communicationPreferences,
+          );
+          break;
+        default:
+          reportContentOutput = '';
+          break;
+      }
+      reportFragments.push(reportContentOutput);
+    }
+
+    if (filteredEpicData) {
+      try {
+        reportFragments.push(
+          await commentsReports(
+            filteredEpicData,
+            epicRules,
+            role.name,
+            user.communicationPreferences,
+          ),
+        );
+      } catch (error) {
+        logger.error(
+          `error creating report from comments using Bedrock: ${error}`,
+        );
+      }
+    }
+
+    if (filteredIssueData) {
+      try {
+        reportFragments.push(
+          await commentsReports(
+            filteredIssueData,
+            sprintRules,
+            role.name,
+            user.communicationPreferences,
+          ),
+        );
+      } catch (error) {
+        logger.error(
+          `error creating report from comments using Bedrock: ${error}`,
+        );
+      }
+    }
+
+    if (customFields.length) {
+      customFieldRules = createCustomFieldsJSON(filteredIssueData, customFields);
+    }
     if (customFieldRules) {
       reportFragments.push(
         await customFieldsReports(
