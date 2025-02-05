@@ -874,11 +874,7 @@ async function initialiseArrays() {
       token,
     );
     const submitButton = document.getElementById('open-create-report-dialog');
-    if (recipients.length > 0) {
-      submitButton.disabled = false;
-    } else {
-      submitButton.disabled = true;
-    }
+   
     const recipientsOptionBuilder = (recipient) => {
       const option = document.createElement('option');
       option.value = recipient.id;
@@ -898,6 +894,12 @@ async function initialiseArrays() {
     });
 
     const projects = await getProjects();
+
+    if (recipients.length > 0) {
+      submitButton.disabled = false;
+    } else {
+      submitButton.disabled = true;
+    }
 
     const projectsOptionBuilder = (project) => {
       const option = document.createElement('option');
@@ -931,10 +933,6 @@ async function getProjects() {
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
-  
-  const submitButton = document.getElementById('open-create-report-dialog');
-  submitButton.disabled = true;
-
   await initialiseArrays();
   document
     .getElementById('open-create-report-dialog')
