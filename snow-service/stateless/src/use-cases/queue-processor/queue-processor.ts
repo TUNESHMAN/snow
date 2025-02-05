@@ -79,7 +79,6 @@ export async function queueProcessorUseCase(
     let sprintRules = '';
     let epicRules = '';
 
-
     const { items } = await query<CustomField>(
       serviceTableName,
       '#pk = :pk AND begins_with(#sk, :skPrefix)',
@@ -96,9 +95,7 @@ export async function queueProcessorUseCase(
 
     const customFields = items.filter((f) => tags.includes(f.name));
 
-    if ([ContentTag.Status].some((tag: ContentTag) =>
-      tags.includes(tag),
-    )) {
+    if ([ContentTag.Status].some((tag: ContentTag) => tags.includes(tag))) {
       epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
       filteredEpicData = filterEpicData(epicData);
     }
@@ -111,10 +108,9 @@ export async function queueProcessorUseCase(
         ContentTag.SentimentV2,
         ContentTag.RAG,
         ContentTag.Milestones,
-        ContentTag.Budget
+        ContentTag.Budget,
       ].some((tag: ContentTag) => tags.includes(tag))
     ) {
-
       sprintData = await getPreviousSprintIssues(
         oauthToken,
         client,
@@ -197,7 +193,10 @@ export async function queueProcessorUseCase(
     }
 
     if (customFields.length) {
-      customFieldRules = createCustomFieldsJSON(filteredIssueData, customFields);
+      customFieldRules = createCustomFieldsJSON(
+        filteredIssueData,
+        customFields,
+      );
     }
     if (customFieldRules) {
       reportFragments.push(
