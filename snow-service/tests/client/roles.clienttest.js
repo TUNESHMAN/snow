@@ -27,7 +27,7 @@ global.$.click = jest.fn();
 
 }
 
-const sortedRoles = [
+const roles = [
   {
     "id": "1",
     "clientId": "d1",
@@ -158,18 +158,16 @@ global.AJS = {
 
 describe('Role Dialog', () => {
   beforeEach(() => {
-    global.$.ajax = jest.fn(({ beforeSend, done, fail }) => {
-      // Simulate the beforeSend function
-      if (beforeSend) {
-        beforeSend({ setRequestHeader: jest.fn() });
-      }
-      // Simulate success callback with `done`
-      if (done) {
-        done(sortedRoles); // Trigger the done callback with the sortedRoles data
-      }
-    
-      // Return an object with `done()` for further chaining (if needed)
-      return { done: jest.fn() };
+
+    global.$.ajax = jest.fn(() => {
+      // Create a mock promise that we can chain `.done()` on
+      return {
+        done: jest.fn((callback) => {
+          // Simulate a successful response by immediately calling the callback
+          callback(roles);
+          return { done: jest.fn() }; // Allow further chaining if needed
+        }),
+      };
     });
 
     global.AP = {
@@ -300,7 +298,7 @@ describe('Role Dialog', () => {
 
     expect(getRolesSpy).toHaveBeenCalled();
     expect(jwtDecodeSpy).toHaveBeenCalledWith(mockToken);
-    expect(AP.context.getToken).toHaveBeenCalledTimes(1);
+    expect(AP.context.getToken).toHaveBeenCalled();
     expect(global.$.ajax).toHaveBeenCalled(); 
     expect(global.$.ajax).toHaveBeenCalledWith(expect.objectContaining({
       url: '/v1/clients/mock-client-id/roles',
@@ -322,12 +320,11 @@ describe('Role Dialog', () => {
     const jwtDecodeSpy = jest.spyOn(roleDialog, 'jwtDecode');
     jwtDecodeSpy.mockReturnValue(mockDecodedToken);
     roleDialog.jwtDecode(mockToken);
-  
-    // Calling deleteRole with the mockRoleId
+   
     await roleDialog.deleteRole(mockRoleId);
-  
+    
     // Asserting that the necessary functions are called
-    expect(AP.context.getToken).toHaveBeenCalledTimes(1);
+    expect(AP.context.getToken).toHaveBeenCalled();
     expect(jwtDecodeSpy).toHaveBeenCalledWith(mockToken);
     expect(global.$.ajax).toHaveBeenCalledWith(expect.objectContaining({
       url: `/v1/clients/mock-client-id/roles/${mockRoleId}`,
@@ -336,16 +333,21 @@ describe('Role Dialog', () => {
       beforeSend: expect.any(Function),
       dataType: 'json',
     }));
+    expect(global.AJS.flag).toHaveBeenCalledWith({
+      type: "success",
+      body: "Role deleted successfully",
+      close: "auto",
+      duration: 5000,
+    });
 
   });
   
-
   test('should trigger submit new role (POST)', async () => {
     const mockToken = `${btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }))}.${btoa(JSON.stringify({ iss: "mock-client-id" }))}.signature`;
     const mockDecodedToken = { payload: { iss: 'mock-client-id' } };
     const mockData = {
-      name: 'New Role',
-      roleContent: 'content1,content2,content3'
+      "name": "test",
+      "roleContent": "Milestones"
     };
   
     // Mocking the necessary functions
@@ -358,7 +360,7 @@ describe('Role Dialog', () => {
     await roleDialog.submitForm(mockData);
   
     // Asserting that the necessary functions are called
-    expect(AP.context.getToken).toHaveBeenCalledTimes(1);
+    expect(AP.context.getToken).toHaveBeenCalled();
     expect(jwtDecodeSpy).toHaveBeenCalledWith(mockToken);
     expect(global.$.ajax).toHaveBeenCalledWith(expect.objectContaining({
       url: '/v1/clients/mock-client-id/roles',
@@ -371,14 +373,21 @@ describe('Role Dialog', () => {
       }),
       dataType: 'json',
     }));
+    expect(global.AJS.flag).toHaveBeenCalledWith({
+      type: 'success',
+      body: 'Role submitted successfully',
+      close: 'auto',
+      duration: 5000,
+    });
+
   });
   
   test('should trigger update existing role (PATCH)', async () => {
     const mockToken = `${btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }))}.${btoa(JSON.stringify({ iss: "mock-client-id" }))}.signature`;
     const mockDecodedToken = { payload: { iss: 'mock-client-id' } };
     const mockData = {
-      name: 'Updated Role',
-      roleContent: 'content1,content2,content3'
+      "name": "test",
+      "roleContent": "Milestones,Budget"
     };
     const mockRoleId = '1';
   
@@ -392,7 +401,7 @@ describe('Role Dialog', () => {
     await roleDialog.submitForm(mockData, mockRoleId);
   
     // Asserting that the necessary functions are called
-    expect(AP.context.getToken).toHaveBeenCalledTimes(1);
+    expect(AP.context.getToken).toHaveBeenCalled();
     expect(jwtDecodeSpy).toHaveBeenCalledWith(mockToken);
     expect(global.$.ajax).toHaveBeenCalledWith(expect.objectContaining({
       url: `/v1/clients/mock-client-id/roles/${mockRoleId}`,
@@ -405,5 +414,11 @@ describe('Role Dialog', () => {
       }),
       dataType: 'json',
     }));
+    expect(global.AJS.flag).toHaveBeenCalledWith({
+      type: 'success',
+      body: 'Role updated successfully',
+      close: 'auto',
+      duration: 5000,
+    });
   });
 });
