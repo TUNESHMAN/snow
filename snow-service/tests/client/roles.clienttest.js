@@ -5,30 +5,27 @@ import * as roleDialog from '../../stateless/src/public/js/dialogs/role-dialog.j
 
 if (typeof global !== 'undefined') {
   global.AP = global.AP || {};
-}
+
 
 global.Handlebars = Handlebars;
 
 global.$ = global.jQuery = jest.fn(() => ({
   empty: jest.fn(),
   append: jest.fn(),
-  find: jest.fn(() => ({
-    append: jest.fn(), // Ensure `find('tbody')` returns an object with append()
-  })),
+  find: jest.fn((selector) => {
+    if (selector === 'tbody') {
+      return {
+        append: jest.fn(),
+      };
+    }
+    return global.$();
+  }),
 }));
 
 global.$.ajax = jest.fn();
 global.$.click = jest.fn();
-global.$.empty = jest.fn();
-global.$.append = jest.fn();  
-global.$.find = jest.fn((selector) => {
-  if (selector === 'tbody') {
-    return {
-      append: jest.fn(),
-    };
-  }
-  return global.$();
-});
+
+}
 
 const sortedRoles = [
   {
@@ -44,20 +41,6 @@ const sortedRoles = [
     "name": "Test2"
   }
 ];
-
-global.$.ajax = jest.fn(({ beforeSend, done, fail }) => {
-  // Simulate the beforeSend function (like in your original code)
-  if (beforeSend) {
-    beforeSend({ setRequestHeader: jest.fn() });
-  }
-  // Simulate success callback with `done`
-  if (done) {
-    done(sortedRoles); // Trigger the done callback with the sortedRoles data
-  }
-
-  // Return an object with `done()` for further chaining (if needed)
-  return { done: jest.fn() };
-});
 
 global.AJS = {
   dialog2: jest.fn(() => ({
@@ -175,8 +158,19 @@ global.AJS = {
 
 describe('Role Dialog', () => {
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    global.$.ajax = jest.fn(({ beforeSend, done, fail }) => {
+      // Simulate the beforeSend function
+      if (beforeSend) {
+        beforeSend({ setRequestHeader: jest.fn() });
+      }
+      // Simulate success callback with `done`
+      if (done) {
+        done(sortedRoles); // Trigger the done callback with the sortedRoles data
+      }
+    
+      // Return an object with `done()` for further chaining (if needed)
+      return { done: jest.fn() };
+    });
 
     global.AP = {
       context: {
@@ -185,6 +179,11 @@ describe('Role Dialog', () => {
     };
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     document.body.innerHTML = '';
+  });
+
+  afterEach(() => {
+    jest.resetModules();
+    jest.clearAllMocks();
   });
 
   test('should open the role creation dialog', async () => {
