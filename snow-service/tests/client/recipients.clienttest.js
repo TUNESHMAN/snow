@@ -463,8 +463,8 @@ describe('Delete Recipient', () => {
   it('should make an AJAX DELETE request with the correct URL', async () => {
     // Arrange
     const recipientId = 1;
-    const mockToken = `${btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))}.${btoa(JSON.stringify({ iss: 'client-id' }))}.signature`;
-    const mockDecodedToken = { payload: { iss: 'client-id' } };
+    const mockToken = `${btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))}.${btoa(JSON.stringify({ iss: 'mock-client-id' }))}.signature`;
+    const mockDecodedToken = { payload: { iss: 'mock-client-id' } };
 
     AP.context.getToken.mockResolvedValue(mockToken);
     const jwtDecodeSpy = jest.spyOn(recipientDialog, 'jwtDecode');
