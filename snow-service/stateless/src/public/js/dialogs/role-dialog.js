@@ -192,12 +192,12 @@ function renderRoles() {
   }
 }
 
-function updateRoles(newRoles) {
+export function updateRoles(newRoles) {
   roles = newRoles;
   renderRoles();
 }
 
-function jwtDecode(t) {
+export function jwtDecode(t) {
   let token = {};
   token.raw = t;
   token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -206,7 +206,7 @@ function jwtDecode(t) {
   return token;
 }
 
-const deleteRole = (roleId) => {
+export const deleteRole = (roleId) => {
   AP.context.getToken().then(function (token) {
     const decodedToken = jwtDecode(token);
     $.ajax({
@@ -229,7 +229,7 @@ const deleteRole = (roleId) => {
   });
 };
 
-const getRoles = () => {
+export const getRoles = () => {
   AP.context.getToken().then(function (token) {
     const decodedToken = jwtDecode(token);
     $.ajax({
@@ -247,7 +247,7 @@ const getRoles = () => {
   });
 };
 
-const submitForm = (data, roleId) => {
+export const submitForm = (data, roleId) => {
   const method = roleId ? 'PATCH' : 'POST';
   AP.context.getToken().then(function (token) {
     const decodedToken = jwtDecode(token);
