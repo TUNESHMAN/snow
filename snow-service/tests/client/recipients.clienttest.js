@@ -4,14 +4,32 @@ import Handlebars from 'handlebars';
 import {
   openRecipientDialog,
   renderRecipients,
+  deleteRecipient,
 } from '../../stateless/src/public/js/dialogs/recipients-dialog.js';
 import { describe } from 'node:test';
+import * as recipientDialog from '../../stateless/src/public/js/dialogs/recipients-dialog.js';
 
 if (typeof global !== 'undefined') {
   global.AP = global.AP || {};
 }
 
 global.Handlebars = Handlebars;
+
+global.$ = global.jQuery = jest.fn(() => ({
+  empty: jest.fn(),
+  append: jest.fn(),
+  find: jest.fn((selector) => {
+    if (selector === 'tbody') {
+      return {
+        append: jest.fn(),
+      };
+    }
+    return global.$();
+  }),
+}));
+
+global.$.ajax = jest.fn();
+global.$.click = jest.fn();
 
 global.$ = jest.fn(() => ({
   click: jest.fn(),
@@ -80,9 +98,12 @@ global.$ = jest.fn(() => ({
   }),
 }));
 
-jest.mock('jquery', () => ({
-  ajax: jest.fn(),
-}));
+// jest.mock('jquery', () => ({
+//   ajax: jest.fn(),
+
+// }));
+
+// jest.mock('jwt-decode', () => jest.fn());
 
 global.AJS = {
   dialog2: jest.fn(() => ({
@@ -397,5 +418,61 @@ describe('Recipient List', () => {
 
     // Assert
     expect($container.find('.recipients-table tbody tr').length).toBe(2);
+  });
+});
+
+describe('Delete Recipient', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    global.$.ajax = jest.fn(() => {
+      // Create a mock promise that we can chain `.done()` on
+      return {
+        done: jest.fn((callback) => {
+          // Simulate a successful response by immediately calling the callback
+          callback(roles);
+          return { done: jest.fn() }; // Allow further chaining if needed
+        }),
+      };
+    });
+  });
+
+  it('should retrieve the token', async () => {
+    // Arrange
+    const recipientId = 1;
+    const token = 'mock-token';
+    AP.context.getToken.mockResolvedValue(token);
+
+    // Act
+    await deleteRecipient(recipientId);
+
+    // Assert
+    expect(AP.context.getToken).toHaveBeenCalled();
+  });
+
+  it('should make an AJAX DELETE request with the correct URL', async () => {
+    // Arrange
+    const recipientId = 1;
+    const mockToken = `${btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))}.${btoa(JSON.stringify({ iss: 'client-id' }))}.signature`;
+    const mockDecodedToken = { payload: { iss: 'client-id' } };
+
+    AP.context.getToken.mockResolvedValue(mockToken);
+    const jwtDecodeSpy = jest.spyOn(recipientDialog, 'jwtDecode');
+    jwtDecodeSpy.mockReturnValue(mockDecodedToken);
+    recipientDialog.jwtDecode(mockToken);
+
+    // Act
+    await deleteRecipient(recipientId);
+
+    // Assert
+    expect($.ajax).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: `/v1/clients/${mockDecodedToken.payload.iss}/users/${recipientId}`,
+        contentType: 'application/json; charset=utf-8',
+        type: 'DELETE',
+        beforeSend: expect.any(Function),
+        dataType: 'json',
+      }),
+    );
   });
 });

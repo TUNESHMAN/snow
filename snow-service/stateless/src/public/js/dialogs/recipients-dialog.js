@@ -221,7 +221,7 @@ function populateForm(data) {
   checkAndDisplayConflicts(data.communicationPreferences);
 }
 
-function jwtDecode(t) {
+export function jwtDecode(t) {
   let token = {};
   token.raw = t;
   token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -600,7 +600,7 @@ export function renderRecipients() {
     attachDeleteRecipientIdClickHandler();
   }
 }
-const deleteRecipient = (recipientId) => {
+export const deleteRecipient = (recipientId) => {
   {
     AP.context.getToken().then((token) => {
       const decodedToken = jwtDecode(token);
