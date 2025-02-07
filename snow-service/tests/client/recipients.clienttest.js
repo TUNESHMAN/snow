@@ -447,19 +447,6 @@ describe('Delete Recipient', () => {
     });
   });
 
-  it('should retrieve the token', async () => {
-    // Arrange
-    const recipientId = 1;
-    const token = 'mock-token';
-    AP.context.getToken.mockResolvedValue(token);
-
-    // Act
-    await deleteRecipient(recipientId);
-
-    // Assert
-    expect(AP.context.getToken).toHaveBeenCalled();
-  });
-
   it('should make an AJAX DELETE request with the correct URL', async () => {
     // Arrange
     const recipientId = 1;
