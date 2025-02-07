@@ -1,9 +1,8 @@
 import { getById, query, upsert } from '@adapters/secondary/database-adapter';
 import {
-  getEpics,
   getOAuthToken,
   getPreviousSprintGoal,
-  getPreviousSprintIssues,
+  getPreviousSprintIssues
 } from '@adapters/secondary/jira-adapter';
 import { publishMessage } from '@adapters/secondary/queue-adapter';
 import { putObject } from '@adapters/secondary/s3-adapter';
@@ -18,12 +17,10 @@ import { SprintDataResponse } from '@dto/sprint';
 import { User } from '@dto/user';
 import { schema as reportAuditSchema } from '@schemas/report-audit';
 import { getISOString, schemaValidator } from '@shared';
-import { filterEpicData } from '@shared/filters/filter-epics';
 import { filterIssueData } from '@shared/filters/filter-issues';
 import { logger } from '@shared/index';
 import { commentsReports } from '@shared/report-sections/comments-reports';
 import { customFieldsReports } from '@shared/report-sections/custom-fields-reports';
-import { createProjectStatusRules } from '@shared/report-sections/project-status';
 import { createCustomFieldsJSON } from '@shared/report-sections/report-templates';
 import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
 import { sprintStatus } from '@shared/report-sections/sprint-status';
@@ -71,13 +68,13 @@ export async function queueProcessorUseCase(
 
   for (const projectId of report.projectIds) {
     reportFragments.push(`<h3>${projectId}</h3>`);
-    let filteredEpicData;
+    // let filteredEpicData;
     let customFieldRules = '';
     let sprintData: SprintDataResponse | undefined;
     let filteredIssueData;
-    let epicData;
+    // let epicData;
     let sprintRules = '';
-    let epicRules = '';
+    // let epicRules = '';
 
     const { items } = await query<CustomField>(
       serviceTableName,
@@ -95,10 +92,10 @@ export async function queueProcessorUseCase(
 
     const customFields = items.filter((f) => tags.includes(f.name));
 
-    if ([ContentTag.Status].some((tag: ContentTag) => tags.includes(tag))) {
-      epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
-      filteredEpicData = filterEpicData(epicData);
-    }
+    // if ([ContentTag.Status].some((tag: ContentTag) => tags.includes(tag))) {
+    //   epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
+    //   filteredEpicData = filterEpicData(epicData);
+    // }
     if (
       [
         ContentTag.Risks,
@@ -109,6 +106,7 @@ export async function queueProcessorUseCase(
         ContentTag.RAG,
         ContentTag.Milestones,
         ContentTag.Budget,
+        ContentTag.Status,
       ].some((tag: ContentTag) => tags.includes(tag))
     ) {
       sprintData = await getPreviousSprintIssues(
@@ -124,9 +122,9 @@ export async function queueProcessorUseCase(
     for (const reportContent of tags) {
       let reportContentOutput = '';
       switch (reportContent) {
-        case ContentTag.Status:
-          epicRules += createProjectStatusRules();
-          break;
+        // case ContentTag.Status:
+        //   epicRules += createProjectStatusRules();
+        //   break;
 
         case ContentTag.SprintGoal:
           const sprintGoal = await getPreviousSprintGoal(
@@ -158,22 +156,22 @@ export async function queueProcessorUseCase(
       reportFragments.push(reportContentOutput);
     }
 
-    if (filteredEpicData) {
-      try {
-        reportFragments.push(
-          await commentsReports(
-            filteredEpicData,
-            epicRules,
-            role.name,
-            user.communicationPreferences,
-          ),
-        );
-      } catch (error) {
-        logger.error(
-          `error creating report from comments using Bedrock: ${error}`,
-        );
-      }
-    }
+    // if (filteredEpicData) {
+    //   try {
+    //     reportFragments.push(
+    //       await commentsReports(
+    //         filteredEpicData,
+    //         epicRules,
+    //         role.name,
+    //         user.communicationPreferences,
+    //       ),
+    //     );
+    //   } catch (error) {
+    //     logger.error(
+    //       `error creating report from comments using Bedrock: ${error}`,
+    //     );
+    //   }
+    // }
 
     if (filteredIssueData) {
       try {

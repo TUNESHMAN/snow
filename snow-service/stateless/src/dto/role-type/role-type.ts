@@ -1,7 +1,7 @@
 import { Entity } from '@dto/entity';
 
 export enum ContentTag {
-  Status = 'status',
+  Status = 'Status',
   Risks = 'risks',
   Blockers = 'Blockers',
   Dependencies = 'Dependencies',

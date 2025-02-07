@@ -18,6 +18,13 @@ export const CustomFields: BaseCustomFields = [
       'This is the risk status of this individual issue in the project using Red, Amber, Green, and is used to specify the risk level of the issue',
   },
   {
+    name: 'Status',
+    values: ['On Schedule', 'Behind Schedule', 'Ahead of Schedule'],
+    fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
+    description:
+      'This is the project health status, indicating whether it is On Schedule, Behind Schedule, or Ahead of Schedule',
+  },
+  {
     name: 'SentimentV2',
     values: ['Positive', 'Negative', 'Neutral'],
     fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
