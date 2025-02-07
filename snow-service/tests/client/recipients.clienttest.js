@@ -421,6 +421,16 @@ describe('Recipient List', () => {
   });
 });
 
+const recipient = [
+  {
+    jiraUserId: '712020:5a74eabb-f89c-4345-a82a-4964140db52ci',
+    email: 'test@test.com',
+    firstName: 'Babs',
+    surname: 'Ade',
+    communicationPreferences: ['detailed'],
+  },
+];
+
 describe('Delete Recipient', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -430,7 +440,7 @@ describe('Delete Recipient', () => {
       return {
         done: jest.fn((callback) => {
           // Simulate a successful response by immediately calling the callback
-          callback(roles);
+          callback(recipient);
           return { done: jest.fn() }; // Allow further chaining if needed
         }),
       };
