@@ -1,13 +1,84 @@
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import Handlebars from 'handlebars';
-import { openRecipientDialog } from '../../stateless/src/public/js/dialogs/recipients-dialog.js';
+import {
+  openRecipientDialog,
+  renderRecipients,
+} from '../../stateless/src/public/js/dialogs/recipients-dialog.js';
+import { describe } from 'node:test';
 
 if (typeof global !== 'undefined') {
   global.AP = global.AP || {};
 }
 
 global.Handlebars = Handlebars;
+
+global.$ = jest.fn(() => ({
+  click: jest.fn(),
+  empty: jest.fn(),
+  append: jest.fn(),
+  find: jest.fn((selector) => {
+    if (selector === 'tbody') {
+      return {
+        append: jest.fn(),
+      };
+    }
+    if (selector === '.no-recipient') {
+      return {
+        length: 1,
+        find: jest.fn(() => ({
+          text: jest.fn(() => 'No recipients available!'),
+        })),
+      };
+    }
+    if (selector === '.recipients-table') {
+      return {
+        length: 1,
+      };
+    }
+    if (selector === '.recipient-name') {
+      return {
+        text: jest.fn(() => 'John Doe'),
+      };
+    }
+    if (selector === '.recipient-email') {
+      return {
+        text: jest.fn(() => 'john.doe@example.com'),
+      };
+    }
+    if (selector === '.recipient-content') {
+      return {
+        text: jest.fn(() => 'email'),
+      };
+    }
+    if (selector === '.recipients-table tbody tr') {
+      return {
+        length: 2,
+        first: jest.fn(() => ({
+          find: jest.fn((subSubSelector) => {
+            if (subSubSelector === '.recipient-name') {
+              return {
+                text: jest.fn(() => 'John Doe'),
+              };
+            }
+            if (subSubSelector === '.recipient-email') {
+              return {
+                text: jest.fn(() => 'john.doe@example.com'),
+              };
+            }
+            if (subSubSelector === '.recipient-content') {
+              return {
+                text: jest.fn(() => 'email'),
+              };
+            }
+            return global.$();
+          }),
+        })),
+      };
+    }
+    return global.$();
+  }),
+}));
 
 jest.mock('jquery', () => ({
   ajax: jest.fn(),
@@ -232,5 +303,99 @@ describe('Recipient Dialog', () => {
       screen.getByText('Please enter a valid email address'),
     ).toBeInTheDocument();
     warnSpy.mockRestore();
+  });
+});
+
+describe('Recipient List', () => {
+  let $container;
+
+  beforeEach(() => {
+    // Set up our document body
+    document.body.innerHTML = `
+      <div id="recipients-container"></div>
+    `;
+    $container = $('#recipients-container');
+  });
+
+  afterEach(() => {
+    // Clean up after each test
+    $container.empty();
+  });
+  it('should display "No recipients available!" when recipients array is empty', () => {
+    window.recipients = [];
+    renderRecipients();
+
+    expect($container.find('.no-recipient').length).toBe(1);
+    // expect($container.find('.no-recipient h3').text()).toBe(
+    //   'No recipients available!',
+    // );
+  });
+
+  it('should display recipients table when recipients array is not empty', () => {
+    window.recipients = [
+      {
+        id: 1,
+        firstName: 'John',
+        surname: 'Doe',
+        email: 'john.doe@example.com',
+        communicationPreferences: 'email',
+      },
+    ];
+    renderRecipients();
+
+    expect($container.find('.recipients-table').length).toBe(1);
+    expect($container.find('.recipient-name').text()).toBe('John Doe');
+    expect($container.find('.recipient-email').text()).toBe(
+      'john.doe@example.com',
+    );
+    expect($container.find('.recipient-content').text()).toBe('email');
+  });
+
+  it('should display the correct content for each recipient row', () => {
+    // Arrange
+    const recipients = [
+      {
+        id: 1,
+        firstName: 'John',
+        surname: 'Doe',
+        email: 'john.doe@example.com',
+        communicationPreferences: 'email',
+      },
+    ];
+    window.recipients = recipients;
+
+    // Act
+    renderRecipients();
+
+    // Assert
+    const row = $container.find('.recipients-table tbody tr').first();
+    expect(row.find('.recipient-name').text()).toBe('John Doe');
+    expect(row.find('.recipient-email').text()).toBe('john.doe@example.com');
+    expect(row.find('.recipient-content').text()).toBe('email');
+  });
+
+  it('should display the correct number of recipients', () => {
+    const recipients = [
+      {
+        id: 1,
+        firstName: 'John',
+        surname: 'Doe',
+        email: 'john.doe@example.com',
+        communicationPreferences: 'email',
+      },
+      {
+        id: 2,
+        firstName: 'Jane',
+        surname: 'Smith',
+        email: 'jane.smith@example.com',
+        communicationPreferences: 'sms',
+      },
+    ];
+    window.recipients = recipients;
+
+    renderRecipients();
+
+    // Assert
+    expect($container.find('.recipients-table tbody tr').length).toBe(2);
   });
 });

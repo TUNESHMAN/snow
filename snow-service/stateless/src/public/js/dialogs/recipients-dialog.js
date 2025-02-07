@@ -540,7 +540,7 @@ function parseCommunicationPreferences(items, className) {
     )
     .join('');
 }
-function renderRecipients() {
+export function renderRecipients() {
   const $container = $('#recipients-container');
   if (recipients.length === 0) {
     $container.empty();
