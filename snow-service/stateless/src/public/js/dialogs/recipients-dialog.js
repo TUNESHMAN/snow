@@ -640,7 +640,7 @@ function updateRecipients(newRecipients) {
   renderRecipients();
 }
 
-const getRecipients = () => {
+export const getRecipients = () => {
   AP.context.getToken().then(function (token) {
     const decodedToken = jwtDecode(token);
     $.ajax({
