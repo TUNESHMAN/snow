@@ -2,7 +2,7 @@ import { getById, query, upsert } from '@adapters/secondary/database-adapter';
 import {
   getOAuthToken,
   getPreviousSprintGoal,
-  getPreviousSprintIssues
+  getPreviousSprintIssues,
 } from '@adapters/secondary/jira-adapter';
 import { publishMessage } from '@adapters/secondary/queue-adapter';
 import { putObject } from '@adapters/secondary/s3-adapter';
