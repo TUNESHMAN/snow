@@ -311,25 +311,25 @@ export function openReportDialog(reportData = null, makeCopy = false) {
   // Set template props based on whether we are editing or creating
   const dialogTemplateProps = !reportData
     ? {
-        title: 'Create Report',
-        buttonLabel: 'Submit Report',
-        editMode: false,
-        dateToday,
-      }
+      title: 'Create Report',
+      buttonLabel: 'Submit Report',
+      editMode: false,
+      dateToday,
+    }
     : makeCopy
       ? {
-          title: 'Copy Report',
-          buttonLabel: 'Submit Report',
-          editMode: false,
-        }
+        title: 'Copy Report',
+        buttonLabel: 'Submit Report',
+        editMode: false,
+      }
       : {
-          title: 'Edit Report',
-          buttonLabel: 'Update Report',
-          editMode: true,
-          reportId: reportData.id,
-          deleteLabel: 'Delete Report',
-          dateToday,
-        };
+        title: 'Edit Report',
+        buttonLabel: 'Update Report',
+        editMode: true,
+        reportId: reportData.id,
+        deleteLabel: 'Delete Report',
+        dateToday,
+      };
 
   // Render dialog HTML and append to the body
   const dialogHtml = dialogTemplate(dialogTemplateProps);

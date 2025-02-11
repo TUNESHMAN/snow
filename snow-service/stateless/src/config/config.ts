@@ -113,4 +113,10 @@ export const config = convict({
     default: false,
     env: 'DEVELOPMENT_MODE',
   },
+  stageName: {
+    doc: 'the stage name of the deployment',
+    format: String,
+    default: '',
+    env: 'STAGE_NAME',
+  },
 }).validate({ allowed: 'strict' });

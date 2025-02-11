@@ -37,15 +37,17 @@ const roleFormHtml = `
                     </span>
                   </label>
                   <select id='roleContent' name='roleContent' multiple required aria-required="true">
-                     <option value='status'>Status</option>
-                     <option value='risks'>Risks</option>
-                     <option value='blockers'>Blockers</option>
-                     <option value='dependencies'>Dependencies</option>
-                     <option value='sentiment'>Sentiment</option>
-                     <option value='milestones'>Milestones</option>
-                     <option value='budget'>Budget</option>
+                     <option value='Blockers'>Blockers</option>
+                     <option value='Milestones'>Milestones</option>
+                     <option value='RAG'>RAG</option>
+                     <option value='Sentiment'>Sentiment</option>
+                     <option value='Dependencies'>Dependencies</option>
+                     <option value='Budget'>Budget</option>
+                     <option value='Risks'>Risks</option>
+                     <option value='Status'>Status</option>
                      <option value='sprintStatus'>Sprint Status</option>
                      <option value='sprintGoal'>Sprint Goal</option>
+              
                   </select>
                </div>
             </div>
@@ -332,17 +334,17 @@ export function openRoleDialog(roleData = null) {
 
   const dialogTemplateProps = roleData
     ? {
-        title: 'Edit Role',
-        buttonLabel: 'Save Role',
-        editMode: true,
-        roleId: roleData.id,
-        deleteLabel: 'Delete Role',
-      }
+      title: 'Edit Role',
+      buttonLabel: 'Save Role',
+      editMode: true,
+      roleId: roleData.id,
+      deleteLabel: 'Delete Role',
+    }
     : {
-        title: 'Create Role',
-        buttonLabel: 'Create Role',
-        editMode: false,
-      };
+      title: 'Create Role',
+      buttonLabel: 'Create Role',
+      editMode: false,
+    };
 
   const dialogHtml = dialogTemplate(dialogTemplateProps);
 

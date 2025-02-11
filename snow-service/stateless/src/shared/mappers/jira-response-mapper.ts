@@ -2,6 +2,7 @@ import { SprintDataResponse } from '@dto/sprint';
 
 export function transformSprintData(
   sprintIssues: Record<string, any>,
+  customFields: string[] = [],
 ): SprintDataResponse {
   const { issues } = sprintIssues;
   const data = {
@@ -29,7 +30,7 @@ export function transformSprintData(
       comment,
     } = issueField.fields;
 
-    return {
+    const updatedFields: any = {
       statuscategorychangedate,
       timespent,
       created,
@@ -171,6 +172,11 @@ export function transformSprintData(
           }
         : undefined,
     };
+    for (const customField of customFields) {
+      updatedFields[customField] = issueField.fields[customField];
+    }
+
+    return updatedFields;
   };
 
   data.sprintIssues = issues.map(

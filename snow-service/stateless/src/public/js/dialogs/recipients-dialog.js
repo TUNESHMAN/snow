@@ -221,7 +221,7 @@ function populateForm(data) {
   checkAndDisplayConflicts(data.communicationPreferences);
 }
 
-function jwtDecode(t) {
+export function jwtDecode(t) {
   let token = {};
   token.raw = t;
   token.header = JSON.parse(window.atob(t.split('.')[0]));
@@ -268,17 +268,17 @@ export function openRecipientDialog(recipientData = null) {
 
   const dialogTemplateProps = recipientData
     ? {
-        title: 'Edit Recipient',
-        buttonLabel: 'Update Recipient',
-        editMode: true,
-        recipientId: recipientData.id,
-        deleteLabel: 'Delete Recipient',
-      }
+      title: 'Edit Recipient',
+      buttonLabel: 'Update Recipient',
+      editMode: true,
+      recipientId: recipientData.id,
+      deleteLabel: 'Delete Recipient',
+    }
     : {
-        title: 'Create Recipient',
-        buttonLabel: 'Submit Recipient',
-        editMode: false,
-      };
+      title: 'Create Recipient',
+      buttonLabel: 'Submit Recipient',
+      editMode: false,
+    };
 
   const dialogHtml = dialogTemplate(dialogTemplateProps);
   document.body.insertAdjacentHTML('beforeend', dialogHtml);
@@ -540,7 +540,7 @@ function parseCommunicationPreferences(items, className) {
     )
     .join('');
 }
-function renderRecipients() {
+export function renderRecipients() {
   const $container = $('#recipients-container');
   if (recipients.length === 0) {
     $container.empty();
@@ -600,7 +600,7 @@ function renderRecipients() {
     attachDeleteRecipientIdClickHandler();
   }
 }
-const deleteRecipient = (recipientId) => {
+export const deleteRecipient = (recipientId) => {
   {
     AP.context.getToken().then((token) => {
       const decodedToken = jwtDecode(token);
@@ -640,7 +640,7 @@ function updateRecipients(newRecipients) {
   renderRecipients();
 }
 
-const getRecipients = () => {
+export const getRecipients = () => {
   AP.context.getToken().then(function (token) {
     const decodedToken = jwtDecode(token);
     $.ajax({

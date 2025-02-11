@@ -14,7 +14,7 @@ export const reportTemplate = (name: string, content: string): string => {
 
   <!-- Add a hyperlink here -->
   <p>
-    <a href="https://www.google.com" style="color: #1A6ECE; text-decoration: underline;">
+    <a href="https://forms.office.com/e/Xta7WR5XgT" style="color: #1A6ECE; text-decoration: underline;">
       Share your feedback >
     </a>
   </p>

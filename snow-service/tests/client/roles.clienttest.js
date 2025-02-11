@@ -175,7 +175,9 @@ describe('Role Dialog', () => {
         getToken: jest.fn(),
       },
     };
-    jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    jest.spyOn(console, 'warn').mockImplementation(() => { });
+
     document.body.innerHTML = '';
   });
 
