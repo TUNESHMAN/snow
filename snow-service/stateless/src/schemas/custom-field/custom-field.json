@@ -1,0 +1,16 @@
+{
+  "id": 10046,
+  "pk": "CLIENT#123e4567-e89b-12d3-a456-426614174000",
+  "sk": "CUSTOMFIELD#RAG",
+  "name": "RAG",
+  "clientId": "123e4567-e89b-12d3-a456-426614174000",
+  "created": "2023-10-01T10:00:00Z",
+  "updated": "2023-10-20T12:30:00Z",
+  "type": "CUSTOMFIELD",
+  "fieldType": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+  "values": [
+    "Red",
+    "Amber",
+    "Green"
+  ]
+}

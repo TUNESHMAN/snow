@@ -1,5 +1,6 @@
 import { config } from '@config';
 import { Client } from '@dto/client';
+import { BaseCustomField } from '@dto/custom-field';
 import { BoardsResponse, Epic, EpicsResponse, Issue, Sprint } from '@dto/jira';
 import { SprintDataResponse, SprintInformation } from '@dto/sprint';
 import { logger } from '@shared';
@@ -9,9 +10,11 @@ import * as atlassianJwt from 'atlassian-jwt';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Request, Response } from 'express';
 import * as jwt from 'jsonwebtoken';
+import { Stage } from 'types';
 import { decryptField } from '../kms-adapter';
 
 const atlassianAuthorizationUrl = config.get('atlassianAuthorizationUrl');
+const stageName = config.get('stageName');
 
 export const getOAuthToken = async (
   { sharedSecret, oauthClientId, baseUrl }: Client,
@@ -56,13 +59,13 @@ export const getConnectToken = async (
 ): Promise<string> => {
   const nowInSeconds = Math.floor(Date.now() / 1000);
 
-  const req = atlassianJwt.fromMethodAndUrl(method, +'/' + path);
+  const req = atlassianJwt.fromMethodAndUrl(method, path);
   const decryptedSharedSecret = await decryptField(sharedSecret);
 
   const tokenData = {
     iss: key,
     iat: nowInSeconds,
-    exp: nowInSeconds + 120,
+    exp: nowInSeconds + 240,
     qsh: atlassianJwt.createQueryStringHash(req),
   };
 
@@ -86,13 +89,54 @@ export const getWithConnect = <T>(
   });
 };
 
-const axiosGet = async (
+export const axiosGet = async (
   baseUrl: string,
   path: string,
   options: AxiosRequestConfig,
 ) => {
   const response: AxiosResponse = await axios.get(
     `${baseUrl}/${path}`,
+    options,
+  );
+
+  return response.data;
+};
+
+export const axiosPost = async (
+  baseUrl: string,
+  path: string,
+  data: any,
+  options: AxiosRequestConfig,
+) => {
+  const response: AxiosResponse = await axios.post(
+    `${baseUrl}/${path}`,
+    data,
+    options,
+  );
+  return response.data;
+};
+
+export const axiosDelete = async (
+  baseUrl: string,
+  path: string,
+  options: AxiosRequestConfig,
+) => {
+  const response: AxiosResponse = await axios.delete(
+    `${baseUrl}/${path}`,
+    options,
+  );
+  return response.data;
+};
+
+export const axiosPut = async (
+  baseUrl: string,
+  path: string,
+  data: any,
+  options: AxiosRequestConfig,
+) => {
+  const response: AxiosResponse = await axios.put(
+    `${baseUrl}/${path}`,
+    data,
     options,
   );
 
@@ -149,17 +193,20 @@ export const getSprint = async (
   boardId: number,
   sprintId: number,
   jiraUserId: string,
+  customFields: number[],
 ): Promise<SprintDataResponse> => {
   try {
+    const customFieldKeys = customFields.map(
+      (field: number) => `customfield_${field}`,
+    );
     const sprintResponse: Record<string, any> = await get(
       token,
-      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status`,
+      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status,${customFieldKeys.join(',')}`,
       client,
       0,
       jiraUserId,
     );
-
-    return transformSprintData(sprintResponse);
+    return transformSprintData(sprintResponse, customFieldKeys);
   } catch (error) {
     logger.error(`error fetching sprints: ${error}`);
     throw error;
@@ -171,6 +218,7 @@ export const getPreviousSprintIssues = async (
   client: Client,
   projectKey: string,
   jiraUserId: string,
+  customFields: number[],
 ): Promise<SprintDataResponse> => {
   try {
     const boardId: number = await getBoardId(
@@ -192,6 +240,7 @@ export const getPreviousSprintIssues = async (
       boardId,
       previousSprint?.id,
       jiraUserId,
+      customFields,
     );
   } catch (error) {
     logger.error(`error fetching sprints: ${error}`);
@@ -332,4 +381,131 @@ export const getPreviousSprintGoal = async (
     logger.error(`error fetching sprints: ${error}`);
     throw error;
   }
+};
+
+export const createCustomFieldAndOptions = async (
+  createdClientRecord: Client,
+  customField: BaseCustomField,
+  client: Client,
+) => {
+  const fieldId = await createCustomField(createdClientRecord, customField);
+
+  if (customField.values) {
+    return await createCustomFieldOptions(
+      fieldId,
+      createdClientRecord,
+      client,
+      customField,
+    );
+  }
+  return fieldId;
+};
+
+const createCustomField = async (
+  createdClientRecord: Client,
+  customField: BaseCustomField,
+) => {
+  const connectTokenCreate = await getConnectToken(
+    'POST',
+    'rest/api/3/field',
+    createdClientRecord,
+  );
+
+  const options = {
+    headers: {
+      Authorization: `JWT ${connectTokenCreate}`,
+    },
+  };
+
+  let fieldName = customField.name;
+
+  if (Stage.prod !== stageName) {
+    fieldName = `${stageName}-${customField.name}`;
+  }
+
+  const response = await axiosPost(
+    createdClientRecord.baseUrl,
+    'rest/api/3/field',
+    {
+      name: fieldName,
+      type: customField.fieldType,
+    },
+    options,
+  );
+
+  return response.id;
+};
+const createCustomFieldOptions = async (
+  fieldId: any,
+  createdClientRecord: Client,
+  client: Client,
+  customField: BaseCustomField,
+) => {
+  const contextId = await getCustomFieldContext(fieldId, createdClientRecord);
+
+  const connectTokenUpdate = await getConnectToken(
+    'POST',
+    `rest/api/3/field/${fieldId}/context/${contextId}/option`,
+    client,
+  );
+
+  const optionsPost = {
+    headers: {
+      Authorization: `JWT ${connectTokenUpdate}`,
+    },
+  };
+  const values = customField.values?.map((value) => ({ value }));
+
+  await axiosPost(
+    client.baseUrl,
+    `rest/api/3/field/${fieldId}/context/${contextId}/option`,
+    {
+      options: values,
+    },
+    optionsPost,
+  );
+
+  return fieldId;
+};
+
+const getCustomFieldContext = async (
+  fieldId: any,
+  createdClientRecord: Client,
+) => {
+  const connectTokenGet = await getConnectToken(
+    'GET',
+    `rest/api/3/field/${fieldId}/contexts`,
+    createdClientRecord,
+  );
+  const optionsGet = {
+    headers: {
+      Authorization: `JWT ${connectTokenGet}`,
+    },
+  };
+  const contextResponse = await axiosGet(
+    createdClientRecord.baseUrl,
+    `rest/api/3/field/${fieldId}/contexts`,
+    optionsGet,
+  );
+  const contextId = contextResponse.values[0].id;
+
+  return contextId;
+};
+
+export const deleteCustomField = async (fieldId: string, client: Client) => {
+  const connectTokenDelete = await getConnectToken(
+    'DELETE',
+    `rest/api/3/field/customfield_${fieldId}`,
+    client,
+  );
+  const optionsDelete = {
+    headers: {
+      Authorization: `JWT ${connectTokenDelete}`,
+    },
+  };
+  await axiosDelete(
+    client.baseUrl,
+    `rest/api/3/field/customfield_${fieldId}`,
+    optionsDelete,
+  );
 };

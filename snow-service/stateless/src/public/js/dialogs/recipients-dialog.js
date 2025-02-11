@@ -268,17 +268,17 @@ export function openRecipientDialog(recipientData = null) {
 
   const dialogTemplateProps = recipientData
     ? {
-        title: 'Edit Recipient',
-        buttonLabel: 'Update Recipient',
-        editMode: true,
-        recipientId: recipientData.id,
-        deleteLabel: 'Delete Recipient',
-      }
+      title: 'Edit Recipient',
+      buttonLabel: 'Update Recipient',
+      editMode: true,
+      recipientId: recipientData.id,
+      deleteLabel: 'Delete Recipient',
+    }
     : {
-        title: 'Create Recipient',
-        buttonLabel: 'Submit Recipient',
-        editMode: false,
-      };
+      title: 'Create Recipient',
+      buttonLabel: 'Submit Recipient',
+      editMode: false,
+    };
 
   const dialogHtml = dialogTemplate(dialogTemplateProps);
   document.body.insertAdjacentHTML('beforeend', dialogHtml);

@@ -99,7 +99,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"PD\",\n  \"content\": [\"status\", \"risks\"]\n}",
+              "raw": "{\n  \"name\": \"PD\",\n  \"content\": [\"Status\", \"Risks\"]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -230,7 +230,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"name\": \"PD\",\r\n  \"content\": [\"status\", \"risks\"]\r\n}",
+              "raw": "{\r\n  \"name\": \"PD\",\r\n  \"content\": [\"Status\", \"Risks\"]\r\n}",
               "options": {
                 "raw": {
                   "language": "json"

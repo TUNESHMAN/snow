@@ -169,6 +169,7 @@ export class SnowStatelessStack extends CustomStack {
         '../stateless/src/adapters/primary/addon-stream-processor/addon-stream-processor.adapter.ts',
       ),
       memorySize: 1024,
+      timeout: cdk.Duration.minutes(1),
       handler: 'handler',
       tracing: lambda.Tracing.ACTIVE,
       bundling: {
@@ -182,6 +183,7 @@ export class SnowStatelessStack extends CustomStack {
         ACCOUNT_ID: account,
         REGION: region,
         SERVICE_TABLE_KMS_KEY: serviceTableKMSKey.keyArn,
+        STAGE_NAME: stage,
       },
       stageName: stage,
       application: addonStreamProcessorLambdaApplication,
@@ -335,6 +337,8 @@ export class SnowStatelessStack extends CustomStack {
       });
 
     createDashboard && this.addWidgets(snowServiceWidgets);
+
+    serviceTableKMSKey.grantEncryptDecrypt(snowServiceLambda);
 
     this.serviceTable.grantReadWriteData(snowServiceLambda);
 

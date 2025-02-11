@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`reg create-rag-output should create the correct output 1`] = `
+"
+  <h4>RAG Status:</h4>
+
+<p>Red: 0 tasks are in critical condition and require immediate attention.</p>
+
+<p>Amber: 0 tasks are facing issues that could escalate if not addressed.</p>
+
+<p>Green: 0 tasks are on track and progressing as planned.</p>
+  "
+`;
+
+exports[`sentiment create-sentiment-output should create the correct output 1`] = `
+"
+  <h4>Sentiment:</h4>
+
+<p>Positive: 0 tasks where the team feels good about their work and the project.</p>
+
+<p>Neutral: 0 tasks where the team is functioning adequately but not fully engaged.</p>
+
+<p>Negative: 0 tasks where the team is experiencing dissatisfaction or frustration.</p>
+  "
+`;

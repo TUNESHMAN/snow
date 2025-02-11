@@ -1,11 +1,14 @@
 import { upsert } from '@adapters/secondary/database-adapter';
+import { createCustomFieldAndOptions } from '@adapters/secondary/jira-adapter';
 import { encryptField } from '@adapters/secondary/kms-adapter';
 import { config } from '@config';
 import { AddonSettings } from '@dto/addon-settings';
 import { Client } from '@dto/client';
+import { CustomField, CustomFields } from '@dto/custom-field';
 import { Entity } from '@dto/entity';
 import { BaseRoleType, baseRoleTypes, RoleType } from '@dto/role-type';
 import { schema as clientSchema } from '@schemas/client';
+import { schema as customFieldSchema } from '@schemas/custom-field';
 import { schema as roleTypeSchema } from '@schemas/role-type';
 import { getISOString, logger, schemaValidator } from '@shared';
 import { v4 as uuid } from 'uuid';
@@ -87,6 +90,40 @@ export async function processAddonStreamUseCase(
   await Promise.all(rolePromises);
 
   logger.debug(`all base roles created successfully for clientId ${client.id}`);
+
+  for (const customField of CustomFields) {
+    const fieldId = await createCustomFieldAndOptions(
+      createdClientRecord,
+      customField,
+      client,
+    );
+
+    const createCustomFieldRecord: CustomField = {
+      id: Number(fieldId.replace('customfield_', '')),
+      pk: `CLIENT#${client.id}`,
+      sk: `CUSTOMFIELD#${customField.name.toUpperCase().replace(/ /g, '_')}`,
+      type: Entity.CustomField,
+      fieldType: customField.fieldType,
+      name: customField.name,
+      values: customField.values,
+      description: customField.description,
+      clientId: client.id,
+      created: createdDate,
+      updated: createdDate,
+    };
+
+    schemaValidator(customFieldSchema, createCustomFieldRecord);
+
+    logger.info(
+      `custom field record created for id ${customField.name} for clientId ${createCustomFieldRecord.clientId}`,
+    );
+
+    await upsert<CustomField>(
+      createCustomFieldRecord,
+      serviceTableName,
+      createCustomFieldRecord.id.toString(),
+    );
+  }
 
   return createdClientRecord;
 }

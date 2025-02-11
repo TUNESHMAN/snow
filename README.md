@@ -241,6 +241,22 @@ The following diagram shows at a high level the conceptual links between entitie
 | Get audit by ID              | `Query`    | `PK = REPORT#<reportId> AND SK = REPORTAUDIT#<auditId>`      | N/A               | `/v1/reports/{reportId}/audits/{auditId}` |
 | List all audits for a report | `Query`    | `PK = REPORT#<reportId> AND begins_with(SK, 'REPORTAUDIT#')` | N/A               | `/v1/reports/{reportId}/audits`           |
 
+---
+
+#### 8. Custom Fields for a Client (we can have 1..n)
+
+| Field   | Type     | Description                     |
+| ------- | -------- | ------------------------------- |
+| PK      | `string` | `CLIENT#<clientId>`             |
+| SK      | `string` | `CUSTOMFIELD#<customFieldName>` |
+| created | `string` | ISO 8601 Date/Time              |
+| updated | `string` | ISO 8601 Date/Time              |
+
+| Access Pattern                    | Query Type | Key Condition Expression                                         | Filter Expression | Resource URL                |
+| --------------------------------- | ---------- | ---------------------------------------------------------------- | ----------------- | --------------------------- |
+| Get custom field by Name          | `Query`    | `PK = CLIENT#<clientId> AND SK = CUSTOMFIELD#<customFieldName>`  | N/A               | N/A                         |
+| List all custom fields for client | `Query`    | `PK = CLIENT#<clientId> AND begins_with(SK, 'CUSTOMFIELD#')`     | N/A               | N/A                         |
+
 ### Example Data for Client and children records
 
 The following shows the data for a given client with two users and multiple reports

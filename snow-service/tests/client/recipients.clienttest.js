@@ -269,7 +269,7 @@ describe('Recipient Dialog', () => {
   });
 
   it('should validate required fields when submitting the form', async () => {
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => { });
     // Arrange
     const openDialogButton = document.createElement('button');
     openDialogButton.id = 'open-create-recipient-dialog';
@@ -302,7 +302,7 @@ describe('Recipient Dialog', () => {
   });
 
   it('should display error message for invalid email format', () => {
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => { });
     const openDialogButton = document.createElement('button');
     openDialogButton.id = 'open-create-recipient-dialog';
     document.body.appendChild(openDialogButton);

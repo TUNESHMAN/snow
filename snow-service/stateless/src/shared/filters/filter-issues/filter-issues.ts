@@ -9,6 +9,7 @@ export const filterIssueData = (issueData: Issue[]) => {
     return {
       summary: issue.fields.summary,
       comments,
+      fields: issue.fields,
       status: { name: issue.fields?.status?.name },
     };
   });
