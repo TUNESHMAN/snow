@@ -68,13 +68,10 @@ export async function queueProcessorUseCase(
 
   for (const projectId of report.projectIds) {
     reportFragments.push(`<h3>${projectId}</h3>`);
-    // let filteredEpicData;
     let customFieldRules = '';
     let sprintData: SprintDataResponse | undefined;
     let filteredIssueData;
-    // let epicData;
     let sprintRules = '';
-    // let epicRules = '';
 
     const { items } = await query<CustomField>(
       serviceTableName,
@@ -92,10 +89,6 @@ export async function queueProcessorUseCase(
 
     const customFields = items.filter((f) => tags.includes(f.name));
 
-    // if ([ContentTag.Status].some((tag: ContentTag) => tags.includes(tag))) {
-    //   epicData = await getEpics(oauthToken, client, projectId, jiraUserId);
-    //   filteredEpicData = filterEpicData(epicData);
-    // }
     if (
       [
         ContentTag.Risks,
@@ -122,10 +115,6 @@ export async function queueProcessorUseCase(
     for (const reportContent of tags) {
       let reportContentOutput = '';
       switch (reportContent) {
-        // case ContentTag.Status:
-        //   epicRules += createProjectStatusRules();
-        //   break;
-
         case ContentTag.SprintGoal:
           const sprintGoal = await getPreviousSprintGoal(
             oauthToken,
@@ -155,23 +144,6 @@ export async function queueProcessorUseCase(
       }
       reportFragments.push(reportContentOutput);
     }
-
-    // if (filteredEpicData) {
-    //   try {
-    //     reportFragments.push(
-    //       await commentsReports(
-    //         filteredEpicData,
-    //         epicRules,
-    //         role.name,
-    //         user.communicationPreferences,
-    //       ),
-    //     );
-    //   } catch (error) {
-    //     logger.error(
-    //       `error creating report from comments using Bedrock: ${error}`,
-    //     );
-    //   }
-    // }
 
     if (filteredIssueData) {
       try {
