@@ -25,7 +25,7 @@ export const CustomFields: BaseCustomFields = [
       'This is the project health status, indicating whether it is On Schedule, Behind Schedule, or Ahead of Schedule',
   },
   {
-    name: 'SentimentV2',
+    name: 'Sentiment',
     values: ['Positive', 'Negative', 'Neutral'],
     fieldType: 'com.atlassian.jira.plugin.system.customfieldtypes:select',
     description:

@@ -102,7 +102,7 @@ export async function queueProcessorUseCase(
         ContentTag.SprintStatus,
         ContentTag.Dependencies,
         ContentTag.Blockers,
-        ContentTag.SentimentV2,
+        ContentTag.Sentiment,
         ContentTag.RAG,
         ContentTag.Milestones,
         ContentTag.Budget,

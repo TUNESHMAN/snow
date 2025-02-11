@@ -5,13 +5,12 @@ export enum ContentTag {
   Risks = 'Risks',
   Blockers = 'Blockers',
   Dependencies = 'Dependencies',
-  Sentiment = 'sentiment',
   Milestones = 'Milestones',
   Budget = 'Budget',
   SprintStatus = 'sprintStatus',
   SprintGoal = 'sprintGoal',
   RAG = 'RAG',
-  SentimentV2 = 'SentimentV2',
+  Sentiment = 'Sentiment',
   CustomFields = 'CustomFields',
 }
 
@@ -41,7 +40,7 @@ export const baseRoleTypes: BaseRoleType[] = [
       ContentTag.Status,
       ContentTag.Milestones,
       ContentTag.Budget,
-      ContentTag.SentimentV2,
+      ContentTag.Sentiment,
     ],
   },
   {
