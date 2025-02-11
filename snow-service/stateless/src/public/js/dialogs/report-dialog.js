@@ -541,7 +541,7 @@ export function openReportDialog(reportData = null, makeCopy = false) {
     });
 }
 
-const deleteReport = (reportId) => {
+export const deleteReport = (reportId) => {
   AP.context.getToken().then(function (token) {
     const decodedToken = jwtDecode(token);
     $.ajax({
@@ -683,7 +683,7 @@ function attachDeleteReportIdClickHandler() {
   });
 }
 
-function updateReports(newReports) {
+export function updateReports(newReports) {
   const processedReports = newReports.map((r) => {
     let userLabel = '';
     let rolesLabel = '';
@@ -818,7 +818,7 @@ export function jwtDecode(t) {
   return token;
 }
 
-const getReports = () => {
+export const getReports = () => {
   AP.context.getToken().then(function (token) {
     const decodedToken = jwtDecode(token);
     $.ajax({
@@ -874,7 +874,7 @@ async function initialiseArrays() {
       token,
     );
     const submitButton = document.getElementById('open-create-report-dialog');
-   
+
     const recipientsOptionBuilder = (recipient) => {
       const option = document.createElement('option');
       option.value = recipient.id;
@@ -923,7 +923,7 @@ async function initialiseArrays() {
   }
 }
 
-async function getProjects() {
+export async function getProjects() {
   const response = await AP.request({
     url: '/rest/api/3/project',
     type: 'GET',
