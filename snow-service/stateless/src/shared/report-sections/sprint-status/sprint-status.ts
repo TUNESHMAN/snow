@@ -75,30 +75,18 @@ export const sprintStatus = async (
 function processIssues(data: Record<string, any>) {
   let issues: Record<string, any>[] = data.issues ?? [];
 
-  let toDoCount = issues.filter(
-    (issue) => (issue.status?.name ?? '').toLowerCase() === 'to do',
-  ).length;
-  let inProgressCount = issues.filter(
-    (issue) => (issue.status?.name ?? '').toLowerCase() === 'in progress',
-  ).length;
-  let inReviewCount = issues.filter(
-    (issue) => (issue.status?.name ?? '').toLowerCase() === 'in review',
-  ).length;
-  let inTestingCount = issues.filter(
-    (issue) => (issue.status?.name ?? '').toLowerCase() === 'qa testing',
-  ).length;
-  let doneCount = issues.filter(
-    (issue) => (issue.status?.name ?? '').toLowerCase() === 'done',
-  ).length;
+  const statuses = ['to do', 'in progress', 'in review', 'qa testing', 'done'];
 
-  return {
-    issueCounts: {
-      totalCount: issues.length ?? 0,
-      toDoCount: toDoCount,
-      inProgressCount: inProgressCount,
-      inReviewCount: inReviewCount,
-      inTestingCount: inTestingCount,
-      doneCount: doneCount,
+  const issueCounts = statuses.reduce<Record<string, number>>(
+    (acc, status) => {
+      const key = `${status.replace(/\s+/g, '')}Count`;
+      acc[key] = issues.filter(
+        (issue) => (issue.status?.name ?? '').toLowerCase() === status,
+      ).length;
+      return acc;
     },
-  };
+    { totalCount: issues.length ?? 0 },
+  );
+
+  return { issueCounts };
 }
