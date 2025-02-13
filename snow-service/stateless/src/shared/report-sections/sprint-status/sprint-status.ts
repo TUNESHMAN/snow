@@ -72,14 +72,24 @@ export const sprintStatus = async (
 
 /* Workaround solution for MVP. If new columns are added or renamed to the Jira board,
    this function must be updated accordingly to ensure accurate status counts. */
-export function processIssues(data: Record<string, any>) {
+function processIssues(data: Record<string, any>) {
   let issues: Record<string, any>[] = data.issues ?? [];
 
-  let toDoCount = issues.filter(issue => (issue.status?.name ?? "").toLowerCase() === "to do").length;
-  let inProgressCount = issues.filter(issue => (issue.status?.name ?? "").toLowerCase() === "in progress").length;
-  let inReviewCount = issues.filter(issue => (issue.status?.name ?? "").toLowerCase() === "in review").length;
-  let inTestingCount = issues.filter(issue => (issue.status?.name ?? "").toLowerCase() === "qa testing").length;
-  let doneCount = issues.filter(issue => (issue.status?.name ?? "").toLowerCase() === "done").length;
+  let toDoCount = issues.filter(
+    (issue) => (issue.status?.name ?? '').toLowerCase() === 'to do',
+  ).length;
+  let inProgressCount = issues.filter(
+    (issue) => (issue.status?.name ?? '').toLowerCase() === 'in progress',
+  ).length;
+  let inReviewCount = issues.filter(
+    (issue) => (issue.status?.name ?? '').toLowerCase() === 'in review',
+  ).length;
+  let inTestingCount = issues.filter(
+    (issue) => (issue.status?.name ?? '').toLowerCase() === 'qa testing',
+  ).length;
+  let doneCount = issues.filter(
+    (issue) => (issue.status?.name ?? '').toLowerCase() === 'done',
+  ).length;
 
   return {
     issueCounts: {
@@ -88,7 +98,7 @@ export function processIssues(data: Record<string, any>) {
       inProgressCount: inProgressCount,
       inReviewCount: inReviewCount,
       inTestingCount: inTestingCount,
-      doneCount: doneCount
-    }
+      doneCount: doneCount,
+    },
   };
 }
