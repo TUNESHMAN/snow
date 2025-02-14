@@ -2,6 +2,8 @@ export const reportTemplate = (name: string, content: string): string => {
   return `<html>
   <head><style>
   p,ul{font-size: 16px; font-family: Inter, sans-serif;}
+  h1{font-size: 24px; padding-top: 9px; font-family: Inter, sans-serif;}
+  h2{font-size: 22px; padding-top: 9px; font-family: Inter, sans-serif;}
   h3{font-size: 20px; padding-top: 9px; font-family: Inter, sans-serif;}
   h4{font-size: 16px; padding-top: 9px; font-family: Inter, sans-serif;}
   </style></head>
