@@ -56,8 +56,6 @@ export const customFieldsReports = async (
     builtPreferences,
   );
 
-  logger.info(`prompt: ${prompt}`);
-
   const statusPrompt: ActionPromptDto = {
     messages: [
       {
