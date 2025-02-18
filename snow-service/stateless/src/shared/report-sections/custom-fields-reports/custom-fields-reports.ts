@@ -46,9 +46,7 @@ export const customFieldsReports = async (
   roleName?: string,
   communicationPreferences?: string[],
 ): Promise<string> => {
-  logger.info(`customFieldJSONData: ${customFieldJSONData}`);
   const sanitizedData = sanitizeJsonData(customFieldJSONData);
-  logger.info(`sanitizedData: ${sanitizedData}`);
 
   const builtPreferences = buildCommsPreferences(communicationPreferences);
 
