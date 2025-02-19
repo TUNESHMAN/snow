@@ -26,6 +26,10 @@ export function createCommentsReportsPrompt(
             <rule>If using headings and h3 hasnt been specified, use h4 tags</rule>
             <rule>If bullet points are asked for in the communication preferences then for all bullet points use <ul> and <li> tags, but don't use <ul> and <li> tags at all and don't use list format at all otherwise</rule>
             <rule>Do not use any color for highlighting or text styling. Avoid using inline styles or color codes.</rule>
+            <rule>Do not render any color code and its associated flag in the returned HTML.</rule>
+            <rule>If the comment has a body with a color code,remove the {color:#XXXXXX} formatting tags. Also, extract the text inside *[ ... ]* and move that extracted text to the end of the main comment, prefixed by a hyphen</rule>
+            <rule>If the comment contains an accountId. Put the accountId in front of the comment using the format comment (The user with accountId was tagged)</rule>
+            <rule>If the comment starts with *, make it a bullet point</rule>
             <rule>Always use the communication preferences of ${builtPreferences ? builtPreferences : 'concise paragraphs'}, and don't use json in the response and no bullet points unless specifically mentioned in the communication preferences.</rule>
             ${rules}
         </rules>
