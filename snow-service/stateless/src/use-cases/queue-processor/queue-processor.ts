@@ -168,7 +168,8 @@ export async function queueProcessorUseCase(
         customFields,
       );
     }
-    if (customFieldRules) {
+
+    if (Object.keys(customFieldRules).length === 0) {
       reportFragments.push(
         await customFieldsReports(
           customFieldRules,
