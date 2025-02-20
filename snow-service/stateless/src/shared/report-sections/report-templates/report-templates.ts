@@ -96,5 +96,9 @@ export const createCustomFieldsJSON = (
     }
   }
 
+  if (Object.keys(customFieldsOutput).length === 0) {
+    return '';
+  }
+
   return JSON.stringify(customFieldsOutput, null, 2);
 };
