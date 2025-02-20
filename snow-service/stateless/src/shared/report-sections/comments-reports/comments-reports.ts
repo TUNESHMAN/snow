@@ -22,7 +22,7 @@ export function createCommentsReportsPrompt(
         Rules for creating the output. 
         <rules>
             <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
-            <rule>Return the results using HTML elements, leaving no text outside of either headings tags or paragraph tags</rule>
+            <rule>Return the results using HTML elements, leaving no text outside of either headings tags or paragraph tags, and don't use <bold> or <b> or <strong> styling on anything other than h1, h2, h3, h4 tags</rule>
             <rule>If using headings and h3 hasnt been specified, use h4 tags</rule>
             <rule>If bullet points are asked for in the communication preferences then for all bullet points use <ul> and <li> tags, but don't use <ul> and <li> tags at all and don't use list format at all otherwise</rule>
             <rule>Do not use any color for highlighting or text styling. Avoid using inline styles or color codes.</rule>
