@@ -67,7 +67,7 @@ export async function queueProcessorUseCase(
   const reportFragments: string[] = [];
 
   for (const projectId of report.projectIds) {
-    reportFragments.push(`<h3>${projectId}</h3>`);
+    reportFragments.push(`<h2>${projectId}</h2>`);
     let customFieldRules = '';
     let sprintData: SprintDataResponse | undefined;
     let filteredIssueData;
@@ -123,7 +123,7 @@ export async function queueProcessorUseCase(
             jiraUserId,
           );
           sprintRules += createSprintGoalRules(
-            `Sprint Goal: ` + (sprintGoal ? sprintGoal : 'None'),
+            (sprintGoal ? sprintGoal : 'None')
           );
           break;
         case ContentTag.SprintStatus:

@@ -21,8 +21,8 @@ export function createSprintStatusPrompt(
         <rules>
           <rule>Add an h3 heading of 'Sprint Status' on a new line</rule>
           <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
-          <rule>Return the results using HTML elements, leaving no text outside of either headings tags or paragraph tags</rule>
-          <rule>If using headings and h3 hasnt been specified, use h4 tags</rule>
+          <rule>Return the results using HTML elements, leaving no text outside of either headings tags or paragraph tags, and don't use <bold> or <b> or <strong> styling on anything other than h1, h2, h3, h4 tags</rule>
+          <rule>If using headings and h3 hasn't been specified, use h4 tags</rule>
           <rule>If bullet points are asked for in the communication preferences then for all bullet points use <ul> and <li> tags, but don't use <ul> and <li> tags at all and don't use list format at all otherwise</rule>
           <rule>Always use the communication preferences of ${builtPreferences ? builtPreferences : 'concise paragraphs'}, and don't use json in the response and no bullet points unless specifically mentioned in the communication preferences.</rule>
           <rule>Use the issueCounts object to get the values for total counts and status-based counts. If issueCounts is returning 0 for any of these values, then fall back to using the issues array to calculate the counts.</rule>
