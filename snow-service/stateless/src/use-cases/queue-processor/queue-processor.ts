@@ -156,15 +156,16 @@ export async function queueProcessorUseCase(
               user.communicationPreferences,
             ),
           );
+        } else {
+          reportFragments.push(
+            await commentsReports(
+              filteredIssueData,
+              '',
+              role.name,
+              user.communicationPreferences,
+            ),
+          );
         }
-        reportFragments.push(
-          await commentsReports(
-            filteredIssueData,
-            '',
-            role.name,
-            user.communicationPreferences,
-          ),
-        );
       } catch (error) {
         logger.error(
           `error creating report from comments using Bedrock: ${error}`,
