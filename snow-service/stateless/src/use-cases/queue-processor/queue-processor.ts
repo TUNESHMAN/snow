@@ -147,10 +147,20 @@ export async function queueProcessorUseCase(
 
     if (filteredIssueData) {
       try {
+        if (sprintRules.length) {
+          reportFragments.push(
+            await commentsReports(
+              filteredIssueData,
+              sprintRules,
+              role.name,
+              user.communicationPreferences,
+            ),
+          );
+        }
         reportFragments.push(
           await commentsReports(
             filteredIssueData,
-            sprintRules,
+            '',
             role.name,
             user.communicationPreferences,
           ),
@@ -161,6 +171,8 @@ export async function queueProcessorUseCase(
         );
       }
     }
+
+    logger.debug(`REPORT FRAGMENTS: ${reportFragments}`);
 
     if (customFields.length) {
       customFieldRules = createCustomFieldsJSON(

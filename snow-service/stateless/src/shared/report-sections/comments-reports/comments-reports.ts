@@ -21,17 +21,26 @@ export function createCommentsReportsPrompt(
         Newer comments should override earlier comments and only use the most recent when creating the output.
         Rules for creating the output. 
         <rules>
-            <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
-            <rule>Return the results using HTML elements, leaving no text outside of either headings tags or paragraph tags, and don't use <bold> or <b> or <strong> styling on anything other than h1, h2, h3, h4 tags</rule>
-            <rule>If using headings and h3 hasnt been specified, use h4 tags</rule>
-            <rule>If bullet points are asked for in the communication preferences then for all bullet points use <ul> and <li> tags, but don't use <ul> and <li> tags at all and don't use list format at all otherwise</rule>
-            <rule>Do not use any color for highlighting or text styling. Avoid using inline styles or color codes.</rule>
-            <rule>Do not render any color code and its associated flag in the returned HTML.</rule>
-            <rule>If the comment has a body with a color code,remove the {color:#XXXXXX} formatting tags. Also, extract the text inside *[ ... ]* and move that extracted text to the end of the main comment, prefixed by a hyphen</rule>
-            <rule>If the comment contains an accountId. Put the accountId in front of the comment using the format comment (The user with accountId was tagged)</rule>
-            <rule>If the comment starts with *, make it a bullet point</rule>
-            <rule>Always use the communication preferences of ${builtPreferences ? builtPreferences : 'concise paragraphs'}, and don't use json in the response and no bullet points unless specifically mentioned in the communication preferences.</rule>
-            ${rules}
+            ${
+              rules.length
+                ? `
+                  <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
+                  <rule>Return the results using HTML elements, leaving no text outside of either headings tags or paragraph tags, and don't use <bold> or <b> or <strong> styling on anything other than h1, h2, h3, h4 tags</rule>
+                  <rule>If using headings and h3 hasnt been specified, use h4 tags</rule>
+                ${rules}`
+                : `
+                  <rule>Only return the results without any explanations or preamble but do describe the variables being asked for</rule>
+                  <rule>Return the results using HTML elements, leaving no text outside of either headings tags or paragraph tags, and don't use <bold> or <b> or <strong> styling on anything other than h1, h2, h3, h4 tags</rule>
+                  <rule>If using headings and h3 hasnt been specified, use h4 tags</rule>
+                  <rule>If bullet points are asked for in the communication preferences then for all bullet points use <ul> and <li> tags, but don't use <ul> and <li> tags at all and don't use list format at all otherwise</rule>
+                  <rule>Do not use any color for highlighting or text styling. Avoid using inline styles or color codes.</rule>
+                  <rule>Do not render any color code and its associated flag in the returned HTML.</rule>
+                  <rule>If the comment has a body with a color code,remove the {color:#XXXXXX} formatting tags. Also, extract the text inside *[ ... ]* and move that extracted text to the end of the main comment, prefixed by a hyphen</rule>
+                  <rule>If the comment contains an accountId. Put the accountId in front of the comment using the format comment (The user with accountId was tagged)</rule>
+                  <rule>If the comment starts with *, make it a bullet point</rule>
+                  <rule>Always use the communication preferences of ${builtPreferences ? builtPreferences : 'concise paragraphs'}, and don't use json in the response and no bullet points unless specifically mentioned in the communication preferences.</rule>
+              `
+            }
         </rules>
 
         Data: ${sanitizedData}
@@ -45,7 +54,13 @@ export const commentsReports = async (
   roleName?: string,
   communcationPreferences?: string[],
 ): Promise<string> => {
-  const sanitizedData = sanitizeJsonDataAsString(issues);
+  const issuesWithComments = Object.values(issues).filter(
+    (issue: any) => issue.comments && issue.comments.length > 0,
+  );
+  logger.debug(`ISSUES WITH COMMENTS START`);
+  logger.debug(`${JSON.stringify(issuesWithComments)}`);
+  logger.debug(`ISSUES WITH COMMENTS END`);
+  const sanitizedData = sanitizeJsonDataAsString(issuesWithComments);
   const builtPreferences = buildCommsPreferences(communcationPreferences);
 
   const prompt = createCommentsReportsPrompt(
@@ -70,6 +85,6 @@ export const commentsReports = async (
 
   const response = await invokeBedrockApi(statusPrompt);
 
-  logger.debug(`response: ${response}`);
+  logger.debug(`comments response: ${response}`);
   return response;
 };
