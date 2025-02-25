@@ -57,9 +57,7 @@ export const commentsReports = async (
   const issuesWithComments = Object.values(issues).filter(
     (issue: any) => issue.comments && issue.comments.length > 0,
   );
-  logger.debug(`ISSUES WITH COMMENTS START`);
-  logger.debug(`${JSON.stringify(issuesWithComments)}`);
-  logger.debug(`ISSUES WITH COMMENTS END`);
+
   const sanitizedData = sanitizeJsonDataAsString(issuesWithComments);
   const builtPreferences = buildCommsPreferences(communcationPreferences);
 
@@ -85,6 +83,6 @@ export const commentsReports = async (
 
   const response = await invokeBedrockApi(statusPrompt);
 
-  logger.debug(`comments response: ${response}`);
+  logger.debug(`response: ${response}`);
   return response;
 };

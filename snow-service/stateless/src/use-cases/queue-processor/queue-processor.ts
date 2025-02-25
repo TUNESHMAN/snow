@@ -172,8 +172,6 @@ export async function queueProcessorUseCase(
       }
     }
 
-    logger.debug(`REPORT FRAGMENTS: ${reportFragments}`);
-
     if (customFields.length) {
       customFieldRules = createCustomFieldsJSON(
         filteredIssueData,
