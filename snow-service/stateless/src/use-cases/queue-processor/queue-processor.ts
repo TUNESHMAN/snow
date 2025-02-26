@@ -122,9 +122,9 @@ export async function queueProcessorUseCase(
             projectId,
             jiraUserId,
           );
-          sprintRules += createSprintGoalRules(
-            sprintGoal ? sprintGoal : 'None',
-          );
+          if (sprintGoal) {
+            sprintRules += createSprintGoalRules(sprintGoal);
+          }
           break;
         case ContentTag.SprintStatus:
           reportContentOutput += await sprintStatus(
