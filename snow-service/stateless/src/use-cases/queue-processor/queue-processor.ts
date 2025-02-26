@@ -122,9 +122,9 @@ export async function queueProcessorUseCase(
             projectId,
             jiraUserId,
           );
-          sprintRules += createSprintGoalRules(
-            sprintGoal ? sprintGoal : 'None',
-          );
+          if (sprintGoal) {
+            sprintRules += createSprintGoalRules(sprintGoal);
+          }
           break;
         case ContentTag.SprintStatus:
           reportContentOutput += await sprintStatus(
@@ -147,14 +147,25 @@ export async function queueProcessorUseCase(
 
     if (filteredIssueData) {
       try {
-        reportFragments.push(
-          await commentsReports(
-            filteredIssueData,
-            sprintRules,
-            role.name,
-            user.communicationPreferences,
-          ),
-        );
+        if (sprintRules.length) {
+          reportFragments.push(
+            await commentsReports(
+              filteredIssueData,
+              sprintRules,
+              role.name,
+              user.communicationPreferences,
+            ),
+          );
+        } else {
+          reportFragments.push(
+            await commentsReports(
+              filteredIssueData,
+              '',
+              role.name,
+              user.communicationPreferences,
+            ),
+          );
+        }
       } catch (error) {
         logger.error(
           `error creating report from comments using Bedrock: ${error}`,
