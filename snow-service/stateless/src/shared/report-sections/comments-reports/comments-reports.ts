@@ -9,7 +9,6 @@ import {
 
 export function createCommentsReportsPrompt(
   sanitizedData: string,
-  rules: string,
   roleName?: string,
   builtPreferences?: string,
 ): string {
@@ -31,7 +30,6 @@ export function createCommentsReportsPrompt(
           <rule>If the comment contains an accountId. Put the accountId in front of the comment using the format comment (The user with accountId was tagged)</rule>
           <rule>If the comment starts with *, make it a bullet point</rule>
           <rule>Always use the communication preferences of ${builtPreferences ? builtPreferences : 'concise paragraphs'}, and don't use json in the response and no bullet points unless specifically mentioned in the communication preferences.</rule>
-          ${rules.length ? rules : ''}
         </rules>
 
         Data: ${sanitizedData}
@@ -41,7 +39,6 @@ export function createCommentsReportsPrompt(
 
 export const commentsReports = async (
   issues: Record<string, any>,
-  rules: string,
   roleName?: string,
   communcationPreferences?: string[],
 ): Promise<string> => {
@@ -49,31 +46,34 @@ export const commentsReports = async (
     (issue: any) => issue.comments && issue.comments.length > 0,
   );
 
-  const sanitizedData = sanitizeJsonDataAsString(issuesWithComments);
-  const builtPreferences = buildCommsPreferences(communcationPreferences);
+  if (Object.values(issuesWithComments).length > 0) {
+    const sanitizedData = sanitizeJsonDataAsString(issuesWithComments);
+    const builtPreferences = buildCommsPreferences(communcationPreferences);
 
-  const prompt = createCommentsReportsPrompt(
-    sanitizedData,
-    rules,
-    roleName,
-    builtPreferences,
-  );
+    const prompt = createCommentsReportsPrompt(
+      sanitizedData,
+      roleName,
+      builtPreferences,
+    );
 
-  const statusPrompt: ActionPromptDto = {
-    messages: [
-      {
-        role: 'user',
-        content: [
-          {
-            text: prompt,
-          },
-        ],
-      },
-    ],
-  };
+    const statusPrompt: ActionPromptDto = {
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              text: prompt,
+            },
+          ],
+        },
+      ],
+    };
 
-  const response = await invokeBedrockApi(statusPrompt);
+    const response = await invokeBedrockApi(statusPrompt);
 
-  logger.debug(`response: ${response}`);
-  return response;
+    logger.debug(`response: ${response}`);
+    return response;
+  } else {
+    return '';
+  }
 };

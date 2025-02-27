@@ -19,7 +19,6 @@ exports[`project-status create-prompt should create the correct prompt with miss
           <rule>If the comment contains an accountId. Put the accountId in front of the comment using the format comment (The user with accountId was tagged)</rule>
           <rule>If the comment starts with *, make it a bullet point</rule>
           <rule>Always use the communication preferences of concise paragraphs, and don't use json in the response and no bullet points unless specifically mentioned in the communication preferences.</rule>
-          
         </rules>
 
         Data: { test: 123 }
@@ -48,7 +47,6 @@ exports[`project-status create-prompt should create the correct prompt with role
           <rule>If the comment contains an accountId. Put the accountId in front of the comment using the format comment (The user with accountId was tagged)</rule>
           <rule>If the comment starts with *, make it a bullet point</rule>
           <rule>Always use the communication preferences of CTO, and don't use json in the response and no bullet points unless specifically mentioned in the communication preferences.</rule>
-          
         </rules>
 
         Data: { test: 123 }
