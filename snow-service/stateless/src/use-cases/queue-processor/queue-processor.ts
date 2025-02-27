@@ -22,7 +22,6 @@ import { logger } from '@shared/index';
 import { commentsReports } from '@shared/report-sections/comments-reports';
 import { customFieldsReports } from '@shared/report-sections/custom-fields-reports';
 import { createCustomFieldsJSON } from '@shared/report-sections/report-templates';
-import { createSprintGoalRules } from '@shared/report-sections/sprint-goal';
 import { sprintStatus } from '@shared/report-sections/sprint-status';
 import { reportTemplate } from '@shared/templates/report-template';
 import { SQSRecord } from 'aws-lambda';
@@ -71,7 +70,7 @@ export async function queueProcessorUseCase(
     let customFieldRules = '';
     let sprintData: SprintDataResponse | undefined;
     let filteredIssueData;
-    let sprintRules = '';
+    let commentWithIssues: string;
 
     const { items } = await query<CustomField>(
       serviceTableName,
@@ -123,7 +122,7 @@ export async function queueProcessorUseCase(
             jiraUserId,
           );
           if (sprintGoal) {
-            sprintRules += createSprintGoalRules(sprintGoal);
+            reportContentOutput += `<h3>Sprint Goal</h3><p>${sprintGoal}</p>`;
           }
           break;
         case ContentTag.SprintStatus:
@@ -147,24 +146,14 @@ export async function queueProcessorUseCase(
 
     if (filteredIssueData) {
       try {
-        if (sprintRules.length) {
-          reportFragments.push(
-            await commentsReports(
-              filteredIssueData,
-              sprintRules,
-              role.name,
-              user.communicationPreferences,
-            ),
-          );
-        } else {
-          reportFragments.push(
-            await commentsReports(
-              filteredIssueData,
-              '',
-              role.name,
-              user.communicationPreferences,
-            ),
-          );
+        commentWithIssues = await commentsReports(
+          filteredIssueData,
+          role.name,
+          user.communicationPreferences,
+        );
+
+        if (commentWithIssues.length) {
+          reportFragments.push('<h3>Comments</h3>', commentWithIssues);
         }
       } catch (error) {
         logger.error(

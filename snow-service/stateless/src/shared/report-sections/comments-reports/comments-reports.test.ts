@@ -7,7 +7,7 @@ describe('project-status', () => {
       const data = '{ test: 123 }';
 
       // act
-      const result = createCommentsReportsPrompt(data, '');
+      const result = createCommentsReportsPrompt(data);
 
       // assert
       expect(result).toMatchSnapshot();
@@ -20,7 +20,6 @@ describe('project-status', () => {
       // act
       const result = createCommentsReportsPrompt(
         data,
-        '',
         'bullet points, concise',
         'CTO',
       );
