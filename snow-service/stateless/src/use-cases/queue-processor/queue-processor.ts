@@ -124,27 +124,18 @@ export async function queueProcessorUseCase(
           }
           break;
         case ContentTag.SprintStatus:
-          const issuesNotEpics = filteredIssueData?.filter((issue) => {
-            for (let key in issue.fields) {
-              if (/customfield_\d+/.test(key)) {
-                let fieldData = issue.fields[key];
-
-                if (
+          const issuesNotEpics = filteredIssueData?.filter((issue) =>
+            Object.values(issue.fields).every(
+              (fieldData) =>
+                !(
                   fieldData &&
                   typeof fieldData === 'object' &&
-                  'value' in fieldData
-                ) {
-                  if (
-                    typeof fieldData.value === 'string' &&
-                    fieldData.value.toLowerCase().includes('schedule')
-                  ) {
-                    return false;
-                  }
-                }
-              }
-            }
-            return true;
-          });
+                  'value' in fieldData &&
+                  typeof fieldData.value === 'string' &&
+                  fieldData.value.toLowerCase().includes('schedule')
+                ),
+            ),
+          );
           reportContentOutput += await sprintStatus(
             {
               issues: issuesNotEpics?.map((issue) => ({
