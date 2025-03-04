@@ -11,6 +11,7 @@ export const filterIssueData = (issueData: Issue[]) => {
       comments,
       fields: issue.fields,
       status: { name: issue.fields?.status?.name },
+      issuetype: { name: issue.fields?.issuetype?.name },
     };
   });
 };
