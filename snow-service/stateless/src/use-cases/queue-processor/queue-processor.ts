@@ -19,7 +19,6 @@ import { schema as reportAuditSchema } from '@schemas/report-audit';
 import { getISOString, schemaValidator } from '@shared';
 import { filterIssueData } from '@shared/filters/filter-issues';
 import { logger } from '@shared/index';
-import { commentsReports } from '@shared/report-sections/comments-reports';
 import { customFieldsReports } from '@shared/report-sections/custom-fields-reports';
 import { createCustomFieldsJSON } from '@shared/report-sections/report-templates';
 import { sprintStatus } from '@shared/report-sections/sprint-status';
@@ -70,7 +69,6 @@ export async function queueProcessorUseCase(
     let customFieldRules = '';
     let sprintData: SprintDataResponse | undefined;
     let filteredIssueData;
-    let commentWithIssues: string;
 
     const { items } = await query<CustomField>(
       serviceTableName,
@@ -126,9 +124,21 @@ export async function queueProcessorUseCase(
           }
           break;
         case ContentTag.SprintStatus:
+          const issuesNotEpics = filteredIssueData?.filter((issue) =>
+            Object.values(issue.fields).every(
+              (fieldData) =>
+                !(
+                  fieldData &&
+                  typeof fieldData === 'object' &&
+                  'value' in fieldData &&
+                  typeof fieldData.value === 'string' &&
+                  fieldData.value.toLowerCase().includes('schedule')
+                ),
+            ),
+          );
           reportContentOutput += await sprintStatus(
             {
-              issues: filteredIssueData?.map((issue) => ({
+              issues: issuesNotEpics?.map((issue) => ({
                 summary: issue.summary,
                 status: issue.status,
               })),
@@ -142,24 +152,6 @@ export async function queueProcessorUseCase(
           break;
       }
       reportFragments.push(reportContentOutput);
-    }
-
-    if (filteredIssueData) {
-      try {
-        commentWithIssues = await commentsReports(
-          filteredIssueData,
-          role.name,
-          user.communicationPreferences,
-        );
-
-        if (commentWithIssues.length) {
-          reportFragments.push('<h3>Comments</h3>', commentWithIssues);
-        }
-      } catch (error) {
-        logger.error(
-          `error creating report from comments using Bedrock: ${error}`,
-        );
-      }
     }
 
     if (customFields.length) {
