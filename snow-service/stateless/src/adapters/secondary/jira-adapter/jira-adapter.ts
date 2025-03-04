@@ -201,7 +201,7 @@ export const getSprint = async (
     );
     const sprintResponse: Record<string, any> = await get(
       token,
-      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status,${customFieldKeys.join(',')}`,
+      `rest/agile/1.0/board/${boardId}/sprint/${sprintId}/issue?fields=comment,summary,status,issuetype,${customFieldKeys.join(',')}`,
       client,
       0,
       jiraUserId,

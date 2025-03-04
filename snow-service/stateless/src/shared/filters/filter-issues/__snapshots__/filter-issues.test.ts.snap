@@ -70,6 +70,9 @@ Next Steps: If Blocker is not removed in XX days, the team will escalate this is
           },
         ],
       },
+      "issuetype": {
+        "name": "Story",
+      },
       "status": {
         "description": "This issue is being actively worked on at the moment by the assignee.",
         "id": "10001",
@@ -84,6 +87,9 @@ Next Steps: If Blocker is not removed in XX days, the team will escalate this is
         },
       },
       "summary": "Create Prompt 1",
+    },
+    "issuetype": {
+      "name": "Story",
     },
     "status": {
       "name": "In Progress",

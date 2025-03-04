@@ -10,6 +10,7 @@ describe('filter issues', () => {
         key: 'KPROJ-6',
         expand: '',
         fields: {
+          issuetype: { name: 'Story' },
           summary: 'Create Prompt 1',
           status: {
             self: 'https://test-dev.atlassian.net/rest/api/2/status/10001',

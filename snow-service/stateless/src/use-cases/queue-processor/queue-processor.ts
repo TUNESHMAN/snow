@@ -124,17 +124,8 @@ export async function queueProcessorUseCase(
           }
           break;
         case ContentTag.SprintStatus:
-          const issuesNotEpics = filteredIssueData?.filter((issue) =>
-            Object.values(issue.fields).every(
-              (fieldData) =>
-                !(
-                  fieldData &&
-                  typeof fieldData === 'object' &&
-                  'value' in fieldData &&
-                  typeof fieldData.value === 'string' &&
-                  fieldData.value.toLowerCase().includes('schedule')
-                ),
-            ),
+          const issuesNotEpics = filteredIssueData?.filter(
+            (issue) => issue.issuetype?.name !== 'Epic',
           );
           reportContentOutput += await sprintStatus(
             {
